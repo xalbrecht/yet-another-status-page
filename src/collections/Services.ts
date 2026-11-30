@@ -1,5 +1,6 @@
-import { APIError, type CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'payload'
 import { publicRead, rolesAccess, rolesFieldAccess } from '@/lib/access'
+import { refusal } from '@/lib/api-refusal'
 import { ta } from '@/lib/i18n/admin'
 import { invalidateLagebild } from '@/lib/lagebild-invalidate'
 import { localizedDateAdmin } from '@/lib/localizedDateAdmin'
@@ -66,11 +67,10 @@ export const Services: CollectionConfig = {
         const service = await req.payload.findByID({ collection: 'services', id, depth: 0, req })
         const verdict = canDeleteService(service, Date.now())
         if (!verdict.ok) {
-          throw new APIError(
+          throw refusal(
             verdict.reason === 'active'
               ? ta('The service is active. Set an end date first, then delete it after the end')
               : ta('The end date of the service has not passed yet. Delete it after the end'),
-            409,
           )
         }
         await req.payload.delete({

@@ -1,5 +1,6 @@
-import { APIError, type CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'payload'
 import { publicRead, rolesAccess } from '@/lib/access'
+import { refusal } from '@/lib/api-refusal'
 import { ta } from '@/lib/i18n/admin'
 import { DEFAULT_GROUP_ICON } from '@/lib/group-icons'
 import { groupIconOptions } from '@/lib/group-icon-options'
@@ -38,7 +39,7 @@ export const ServiceGroups: CollectionConfig = {
           req,
         })
         if (totalDocs > 0) {
-          throw new APIError(ta('The group still contains services. Move or delete the services first'), 409)
+          throw refusal(ta('The group still contains services. Move or delete the services first'))
         }
       },
     ],

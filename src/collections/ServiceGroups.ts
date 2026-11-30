@@ -1,4 +1,4 @@
-import type { CollectionConfig } from 'payload'
+import { APIError, type CollectionConfig } from 'payload'
 import { publicRead, rolesAccess } from '@/lib/access'
 import { ta } from '@/lib/i18n/admin'
 import { DEFAULT_GROUP_ICON } from '@/lib/group-icons'
@@ -26,6 +26,20 @@ export const ServiceGroups: CollectionConfig = {
       ({ doc }) => {
         invalidateLagebild()
         return doc
+      },
+    ],
+    // Der Fremdschlüssel der Dienste steht auf „ON DELETE SET NULL“, die Spalte ist aber NOT NULL. Ohne diese Prüfung scheitert
+    // das Löschen einer Gruppe mit Diensten in der Datenbank (HTTP 500), und der Admin-Bereich zeigt keinen Grund.
+    beforeDelete: [
+      async ({ id, req }) => {
+        const { totalDocs } = await req.payload.count({
+          collection: 'services',
+          where: { group: { equals: id } },
+          req,
+        })
+        if (totalDocs > 0) {
+          throw new APIError(ta('The group still contains services. Move or delete the services first'), 409)
+        }
       },
     ],
     // Abonnenten, deren letzte gewählte Gruppe gelöscht wird, hätten sonst keine Gruppe mehr und erhielten nichts:

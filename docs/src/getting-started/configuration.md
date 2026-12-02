@@ -125,8 +125,12 @@ To restrict access to specific groups from your identity provider:
 
 ```env
 OIDC_SCOPES=openid profile email groups
-OIDC_ALLOWED_GROUPS=status-page-admins,status-page-editors
+OIDC_ALLOWED_GROUPS=status-page-admins,status-page-servicedesk
 ```
+
+#### Roles of SSO Users
+
+`OIDC_ALLOWED_GROUPS` only decides who may sign in. It does not assign roles. A user that OIDC creates at the first login has **no role** and sees nothing in the admin area until an admin sets roles under **Administration → Users**. Only the very first user of an empty installation becomes admin. See [Roles and Service Groups](../admin/roles.md).
 
 #### SSO-Only Mode
 

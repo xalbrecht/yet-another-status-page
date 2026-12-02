@@ -13,6 +13,7 @@
 # Admin Guide
 
 - [Overview](./admin/overview.md)
+- [Roles and Service Groups](./admin/roles.md)
 - [Managing Services](./admin/services.md)
 - [Situation Overview](./admin/situation-overview.md)
 - [Maintaining the Status Log](./admin/status-log-maintenance.md)

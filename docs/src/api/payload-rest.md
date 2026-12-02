@@ -25,7 +25,7 @@ API keys are per user and use Payload's built-in API key strategy. Requests auth
 2. Enable **Enable API Key**
 3. Save, then copy the generated API key and treat it like a password
 
-Prefer a dedicated service user with the minimum role you need (`editor` or `admin`) instead of reusing a personal account.
+A key carries the roles and service group scope of its user (see [Roles and Service Groups](../admin/roles.md)). Prefer a dedicated service user with only the role and scope the script needs instead of reusing a personal account.
 
 Send the case-sensitive `Authorization` header in this format:
 

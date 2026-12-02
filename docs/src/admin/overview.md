@@ -68,6 +68,10 @@ The admin panel uses the interface language of the server (`DEFAULT_LANGUAGE`, d
 
 Field names, descriptions, buttons and messages of the admin panel are translated as well. Texts that editors enter themselves (titles, update messages) stay as entered.
 
+## Roles
+
+What a user sees and changes depends on the user's roles (admin, service desk, product manager) and on the service groups assigned to them. See [Roles and Service Groups](roles.md).
+
 ## Workflow Overview
 
 ```

@@ -183,16 +183,15 @@ The admin panel has three configuration sections under **Configuration**:
 
 ### Site Settings
 
-Access **Configuration → Site Settings** (Konfiguration → Website-Einstellungen) to configure:
+Access **Configuration → Site Settings** (Konfiguration → Website-Einstellungen). The page has seven tabs:
 
-- **Site Name**: Displayed in the header and emails
-- **Site Description**: Meta description for SEO
-- **Favicon**: Custom favicon for your status page
-- **Logos**: Light and dark theme logos
-- **SEO**: Meta titles and descriptions
-- **Status Override**: Maintenance mode and custom messages
-- **Situation overview** (Lagebild): **Display** (List (original), Situation overview A, or Situation overview B), **Look-back period**, **Bar period** and, for the situation overview options (A and B), **Entries per box**, **Content of the boxes** and **Boxes on narrow screens** (see [Situation Overview](../admin/situation-overview.md))
-- **Localization**: Timezone, locale, and week start (see below)
+- **General** (Allgemein): **Site Name**, **Site Description**, **Footer Text** and, in a collapsed section, the **SEO** meta titles and descriptions
+- **Start page** (Startseite): **Display** (List (original), Situation overview A, or Situation overview B), **Look-back period**, **Bar period**, **Entries per box**, **Content of the boxes**, **Boxes on narrow screens** and **Maintenance retention (hours)**. The fields for the situation overview are hidden for "List (original)" (see [Situation Overview](../admin/situation-overview.md))
+- **Refresh** (Aktualisierung): **Reload the page automatically**, **Name the interval in the display** and **Cache of the situation overview**
+- **Appearance** (Erscheinungsbild): **Favicon** and the light and dark theme **Logos**
+- **Localization** (Lokalisierung): Timezone, locale, and week start (see below)
+- **Status message** (Statusmeldung): Maintenance mode and custom status message
+- **Availability report** (Verfügbarkeitsbericht): availability target, display of ended services and active marks, and the rules that classify old incidents
 
 #### Localization
 

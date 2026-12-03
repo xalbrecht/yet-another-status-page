@@ -65,7 +65,7 @@ test('die Umwandlung bleibt nach der Vorschau gesperrt, bis die Sicherung bestä
 test('die Seite nennt die Zahl der gespeicherten Regeln und verlinkt die Einstellungen', () => {
   const markup = renderToStaticMarkup(<StatusLogView rebuild={null} conversion={null} busy={false} ruleCount={5} />)
   assert.match(markup, /data-testid="rule-count">\(5 /)
-  assert.match(markup, /href="\/admin\/globals\/settings"/)
+  assert.match(markup, /href="\/admin\/globals\/availability-settings"/)
 })
 
 test('nach dem Ausführen ist Ausführen wieder gesperrt, bis eine neue Vorschau da ist', () => {

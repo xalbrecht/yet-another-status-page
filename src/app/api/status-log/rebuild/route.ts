@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
     }
 
     const db = (payload.db as unknown as { drizzle: SqlRunner }).drizzle
-    const rules = normalizeRules((await payload.findGlobal({ slug: 'settings' })).classificationRules)
+    const rules = normalizeRules((await payload.findGlobal({ slug: 'availability-settings' })).classificationRules)
     const result = await rebuildStatusLog(db, { dryRun, rules, expect })
     if (!dryRun) invalidateLagebild()
     return NextResponse.json(result)

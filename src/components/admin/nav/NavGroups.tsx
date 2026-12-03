@@ -24,13 +24,17 @@ async function openState(payload: Payload, user: NavProps['user']): Promise<Reco
 
 /** Gruppe „Verfügbarkeit“ im Menü. Die Reihenfolge im Menü setzt `custom.scss`. */
 export const AvailabilityNavGroup: React.FC<NavProps> = async ({ user, payload }) => {
-  if (!adminMenuVisibility(user).availability) return null
+  const visible = adminMenuVisibility(user)
+  if (!visible.availability) return null
   const label = ta('Availability')
   const groups = await openState(payload, user)
   return (
     <div className="nav-custom nav-custom--availability">
       <NavGroup label={label} isOpen={groups[label]?.open}>
         <NavItem id="nav-availability-report" href="/admin/verfuegbarkeitsbericht">{ta('Availability report')}</NavItem>
+        {visible.reportSettings && (
+          <NavItem id="nav-availability-settings" href="/admin/globals/availability-settings">{ta('Availability report settings')}</NavItem>
+        )}
       </NavGroup>
     </div>
   )

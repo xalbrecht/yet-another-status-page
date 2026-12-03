@@ -42,9 +42,9 @@ async function createMaintenanceIncident(title: string, serviceId: number, extra
   return { incident, start, end }
 }
 
-/** Regeln der automatischen Einordnung in den Einstellungen setzen (leere Liste: keine Regeln). */
+/** Regeln der automatischen Einordnung (Einstellungen Verfügbarkeitsbericht) setzen (leere Liste: keine Regeln). */
 async function setRules(request: APIRequestContext, rules: Array<Record<string, string>>) {
-  const response = await request.post('/api/globals/settings', { data: { classificationRules: rules } })
+  const response = await request.post('/api/globals/availability-settings', { data: { classificationRules: rules } })
   expect(response.ok(), await response.text()).toBe(true)
 }
 

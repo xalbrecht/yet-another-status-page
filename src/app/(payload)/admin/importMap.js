@@ -18,6 +18,7 @@ import { ParagraphFeatureClient as ParagraphFeatureClient_e70f5e05f09f93e00b997e
 import { NewMaintenanceWithTemplateButton as NewMaintenanceWithTemplateButton_06d16fae53404081c552d973d02d1fdc } from '@/components/admin/incident-wizard/NewWithTemplateButton'
 import { SendNotificationCollectionButton as SendNotificationCollectionButton_d01a4935353b96154d106bbf01b3d3d7 } from '@/components/admin/SendNotificationCollectionButton'
 import { RecipientCountField as RecipientCountField_a92dd7a84f1ac5bf2f0c7a2ae42e7fcd } from '@/components/admin/RecipientCountField'
+import { RecalculateLink as RecalculateLink_1fd4d690d50fd1620b62d4c8059c2208 } from '@/components/admin/availability-settings/RecalculateLink'
 import { AvailabilityNavGroup as AvailabilityNavGroup_41ce3692e6fe5cf4fbab0367638791a7 } from '@/components/admin/nav/NavGroups'
 import { HelpersNavGroup as HelpersNavGroup_41ce3692e6fe5cf4fbab0367638791a7 } from '@/components/admin/nav/NavGroups'
 import { SystemNavLine as SystemNavLine_46c0d64f8848b895e6aede541fc021c5 } from '@/components/admin/SystemInfo'
@@ -51,6 +52,7 @@ export const importMap = {
   "@/components/admin/incident-wizard/NewWithTemplateButton#NewMaintenanceWithTemplateButton": NewMaintenanceWithTemplateButton_06d16fae53404081c552d973d02d1fdc,
   "@/components/admin/SendNotificationCollectionButton#SendNotificationCollectionButton": SendNotificationCollectionButton_d01a4935353b96154d106bbf01b3d3d7,
   "@/components/admin/RecipientCountField#RecipientCountField": RecipientCountField_a92dd7a84f1ac5bf2f0c7a2ae42e7fcd,
+  "@/components/admin/availability-settings/RecalculateLink#RecalculateLink": RecalculateLink_1fd4d690d50fd1620b62d4c8059c2208,
   "@/components/admin/nav/NavGroups#AvailabilityNavGroup": AvailabilityNavGroup_41ce3692e6fe5cf4fbab0367638791a7,
   "@/components/admin/nav/NavGroups#HelpersNavGroup": HelpersNavGroup_41ce3692e6fe5cf4fbab0367638791a7,
   "@/components/admin/SystemInfo#SystemNavLine": SystemNavLine_46c0d64f8848b895e6aede541fc021c5,

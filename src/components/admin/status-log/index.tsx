@@ -20,7 +20,8 @@ export async function StatusLogAdminView({ initPageResult, params, searchParams 
   if (!hasRole(user as RoleUser, 'admin')) notFound()
   const disabled = isStatusLogMaintenanceDisabled()
   const settings = disabled ? null : await initPageResult.req.payload.findGlobal({ slug: 'settings' })
-  const ruleCount = settings ? normalizeRules(settings.classificationRules).length : 0
+  const reportSettings = disabled ? null : await initPageResult.req.payload.findGlobal({ slug: 'availability-settings' })
+  const ruleCount = reportSettings ? normalizeRules(reportSettings.classificationRules).length : 0
   const timeZone = safeTimeZone(settings?.timezone || 'UTC')
   const locale = safeLocale(settings?.locale || translatorsFor('').dateLocale)
   return (

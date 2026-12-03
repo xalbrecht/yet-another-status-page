@@ -34,6 +34,7 @@ export async function AvailabilityReportView({ initPageResult, params, searchPar
   const search = (searchParams ?? {}) as Record<string, string | string[] | undefined>
   const now = currentTime()
   const settings = await req.payload.findGlobal({ slug: 'settings' })
+  const reportSettings = await req.payload.findGlobal({ slug: 'availability-settings' })
   const dt = resolveDateTimeConfig(settings)
   // Empfänger des Berichts: nur angemeldete Nutzer erreichen diese Seite, die lokale API liest das Feld ohne Feldrechte
   const emailSettings = await req.payload.findGlobal({ slug: 'email-settings' })
@@ -79,7 +80,7 @@ export async function AvailabilityReportView({ initPageResult, params, searchPar
                     locale={dt.locale}
                   />
                   <div className="availability-report__layout-main">
-                    <GroupSheet data={result.data} locale={dt.locale} timeZone={dt.timezone} display={reportDisplayOf(settings)} />
+                    <GroupSheet data={result.data} locale={dt.locale} timeZone={dt.timezone} display={reportDisplayOf(reportSettings)} />
                   </div>
                 </div>
               ))}

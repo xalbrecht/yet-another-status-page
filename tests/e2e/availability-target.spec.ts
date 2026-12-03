@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { updateSettings } from '../utils/payload-helpers'
+import { updateAvailabilityReportSettings } from '../utils/payload-helpers'
 
 /**
  * Gesamtzielwert der Verfügbarkeit: Standard 99, im Admin änderbar.
@@ -9,24 +9,24 @@ test.describe('Zielwert der Verfügbarkeit', { tag: ['@admin', '@bericht'] }, ()
   test.describe.configure({ mode: 'serial' })
 
   test.afterAll(async () => {
-    await updateSettings({ availabilityTarget: 99 })
+    await updateAvailabilityReportSettings({ availabilityTarget: 99 })
   })
 
   test('Standardwert ist 99 Prozent', async ({ request }) => {
-    await updateSettings({ availabilityTarget: 99 })
-    const response = await request.get('/api/globals/settings')
+    await updateAvailabilityReportSettings({ availabilityTarget: 99 })
+    const response = await request.get('/api/globals/availability-settings')
     expect(response.ok()).toBe(true)
     expect((await response.json()).availabilityTarget).toBe(99)
   })
 
   test('geänderter Wert wird gespeichert', async ({ request }) => {
-    await updateSettings({ availabilityTarget: 99.5 })
-    const response = await request.get('/api/globals/settings')
+    await updateAvailabilityReportSettings({ availabilityTarget: 99.5 })
+    const response = await request.get('/api/globals/availability-settings')
     expect((await response.json()).availabilityTarget).toBe(99.5)
   })
 
   test('Wert über 100 wird abgelehnt', async ({ request }) => {
-    const response = await request.post('/api/globals/settings', { data: { availabilityTarget: 101 } })
+    const response = await request.post('/api/globals/availability-settings', { data: { availabilityTarget: 101 } })
     expect(response.ok()).toBe(false)
   })
 })

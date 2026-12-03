@@ -183,14 +183,13 @@ The admin panel has three configuration sections under **Configuration**:
 
 ### Site Settings
 
-Access **Configuration → Site Settings** (Konfiguration → Website-Einstellungen). The page has six tabs:
+Access **Configuration → Site Settings** (Konfiguration → Website-Einstellungen). The page has five tabs:
 
 - **General** (Allgemein): **Site Name**, **Site Description**, **Footer Text** and, in a collapsed section, the **SEO** meta titles and descriptions
 - **Start page** (Startseite): **Display** (List (original), Situation overview A, or Situation overview B), **Look-back period**, **Bar period**, **Entries per box**, **Content of the boxes**, **Boxes on narrow screens** and **Maintenance retention (hours)**. The fields for the situation overview are hidden for "List (original)" (see [Situation Overview](../admin/situation-overview.md))
 - **Refresh** (Aktualisierung): **Reload the page automatically**, **Name the interval in the display** and **Cache of the situation overview**
 - **Appearance** (Erscheinungsbild): **Favicon** and the light and dark theme **Logos**
 - **Localization** (Lokalisierung): Timezone, locale, and week start (see below)
-- **Availability report** (Verfügbarkeitsbericht): availability target, display of ended services and active marks, and the rules that classify old incidents
 
 #### Status message
 
@@ -202,6 +201,17 @@ Maintenance mode and the custom status message have their own page: **Status →
 | **Custom Status Message** (Eigene Statusmeldung) | Replaces the text of the status banner. Leave it empty to restore the automatic message. |
 
 The public status endpoint (`GET /api/v1/status`) reports both: `status` is `maintenance` while the mode is on, and `message` carries the custom text or `null`.
+
+#### Availability report settings
+
+The settings of the availability report have their own page: **Availability → Availability report settings** (Verfügbarkeit → Einstellungen Verfügbarkeitsbericht), directly below the report. Only administrators see it. Product managers still read the report, but can neither read nor change these settings, also not through the API. Before this change the fields sat in the site settings, which every signed-in user can read. The values and the order of the rules moved to the new page automatically with the update.
+
+| Field | Effect |
+|---|---|
+| **Availability target (%)** (Zielwert Verfügbarkeit) | Applies to all services until a group or a service has its own value. |
+| **Ended services in the heat map** (Beendete Dienste in der Wärmekarte) | Grey row title with note, or hatching only. |
+| **Active marks in the group sheet** (Aktiv-Kennzeichnung im Gruppenblatt) | Two fields in every row, or a note only where it differs. |
+| **Classify old incidents automatically** (Alte Störungen automatisch einordnen) | Rules that read title and text of old incidents (see [Status Log](../admin/status-log-maintenance.md)). The page links to **Recalculate old incidents**, because changed rules take effect only after that. |
 
 #### Localization
 

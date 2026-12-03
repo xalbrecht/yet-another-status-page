@@ -21,11 +21,11 @@ Run the reconstruction again after you have reworked incidents. It deletes the r
 An incident is classified as follows:
 
 1. A classification set by hand on the incident (**Classification for the availability report**, Einordnung für den Verfügbarkeitsbericht) always applies: No impact, Degraded Performance, Partial Outage or Major Outage. It counts as clear.
-2. With **Automatic** (the default), the rules from the site settings decide (see below). If no rule matches, or if there are no rules, the incident counts as Partial Outage and is reported as not clearly classified.
+2. With **Automatic** (the default), the rules from the availability report settings decide (see below). If no rule matches, or if there are no rules, the incident counts as Partial Outage and is reported as not clearly classified.
 
 ### Rules for the automatic classification
 
-The rules are in **Settings → Site Settings**, field **Classify old incidents automatically**. Each rule has four parts:
+The rules are on the page **Availability → Availability report settings** (Verfügbarkeit → Einstellungen Verfügbarkeitsbericht), field **Classify old incidents automatically**. Only administrators see the page. Changed rules take effect when you start the reconstruction on this page. Each rule has four parts:
 
 | Part | Values |
 |---|---|

@@ -343,6 +343,21 @@ export async function updateSettings(data: Record<string, unknown>): Promise<voi
 }
 
 /**
+ * Einstellungen des Verfügbarkeitsberichts setzen (Global `availability-settings`, Issue #312).
+ */
+export async function updateAvailabilityReportSettings(data: Record<string, unknown>): Promise<void> {
+  const response = await fetch(`${API_BASE}/api/globals/availability-settings`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  })
+  if (!response.ok) {
+    const errorBody = await response.text()
+    throw new Error(`Failed to update availability report settings: ${response.status} ${response.statusText} - ${errorBody}`)
+  }
+}
+
+/**
  * Create a subscriber (for testing unsubscribe flow)
  */
 export async function createSubscriber(data: {

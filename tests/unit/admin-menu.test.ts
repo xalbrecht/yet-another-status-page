@@ -6,20 +6,20 @@ import { adminMenuVisibility } from '@/lib/admin-menu'
 const user = (...roles: Array<'admin' | 'servicedesk' | 'produktmanager'>) => ({ roles })
 
 test('Administrator sieht Verfügbarkeit und alle Hilfsfunktionen', () => {
-  assert.deepEqual(adminMenuVisibility(user('admin')), { availability: true, statusLog: true, recompute: true, helpers: true })
+  assert.deepEqual(adminMenuVisibility(user('admin')), { availability: true, reportSettings: true, statusLog: true, recompute: true, helpers: true })
 })
 
 test('Produktmanager sieht Verfügbarkeit und das Statusprotokoll, nicht die Nachrechnung', () => {
-  assert.deepEqual(adminMenuVisibility(user('produktmanager')), { availability: true, statusLog: true, recompute: false, helpers: true })
+  assert.deepEqual(adminMenuVisibility(user('produktmanager')), { availability: true, reportSettings: false, statusLog: true, recompute: false, helpers: true })
 })
 
 test('ServiceDesk sieht keine der drei Punkte, die Gruppen entfallen', () => {
-  assert.deepEqual(adminMenuVisibility(user('servicedesk')), { availability: false, statusLog: false, recompute: false, helpers: false })
+  assert.deepEqual(adminMenuVisibility(user('servicedesk')), { availability: false, reportSettings: false, statusLog: false, recompute: false, helpers: false })
 })
 
 test('ohne Rolle und ohne Benutzer ist nichts sichtbar', () => {
-  assert.deepEqual(adminMenuVisibility(user()), { availability: false, statusLog: false, recompute: false, helpers: false })
-  assert.deepEqual(adminMenuVisibility(null), { availability: false, statusLog: false, recompute: false, helpers: false })
+  assert.deepEqual(adminMenuVisibility(user()), { availability: false, reportSettings: false, statusLog: false, recompute: false, helpers: false })
+  assert.deepEqual(adminMenuVisibility(null), { availability: false, reportSettings: false, statusLog: false, recompute: false, helpers: false })
 })
 
 test('mehrere Rollen addieren sich', () => {
@@ -28,6 +28,6 @@ test('mehrere Rollen addieren sich', () => {
 
 test('gesperrte Nachrechnung: Administrator behält das Statusprotokoll, die Nachrechnung fehlt', () => {
   assert.deepEqual(adminMenuVisibility(user('admin'), { statusLogMaintenanceDisabled: true }), {
-    availability: true, statusLog: true, recompute: false, helpers: true,
+    availability: true, reportSettings: true, statusLog: true, recompute: false, helpers: true,
   })
 })

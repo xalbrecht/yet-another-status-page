@@ -46,6 +46,7 @@ Admins have no scope: the rules above never restrict them.
 | Users | yes | own record only | own record only |
 | Media | yes | yes | no |
 | Settings, email settings, SMS settings | yes | no | no |
+| Availability report settings, status message | yes | no | no |
 | System information, status log rebuild | yes | no | no |
 
 "Scope" means: only for services in the service groups of the user. Reports of a user with a scope contain only these services, and the figures are calculated from them, not taken from the overall report.

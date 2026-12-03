@@ -87,7 +87,7 @@ export function StatusLogView(props: StatusLogViewProps) {
           <li>
             {ta('After the rules in the settings were changed.')}{' '}
             <span data-testid="rule-count">({ta('{count} rules saved').replace('{count}', String(props.ruleCount ?? 0))})</span>{' '}
-            <Link href="/admin/globals/settings">{ta('Open the settings')}</Link>
+            <Link href="/admin/globals/availability-settings">{ta('Open the settings')}</Link>
           </li>
         </ul>
         <h3>{ta('What is changed?')}</h3>

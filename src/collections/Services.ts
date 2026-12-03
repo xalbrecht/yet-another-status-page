@@ -194,6 +194,7 @@ export const Services: CollectionConfig = {
       admin: localizedDateAdmin({
         position: 'sidebar',
         pickerAppearance: 'dayOnly',
+        startField: 'startsAt',
         description: ta('Last day the service is operated. The end day still counts. Leave empty while the service is operated'),
       }),
     },

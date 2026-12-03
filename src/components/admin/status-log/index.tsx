@@ -37,7 +37,7 @@ export async function StatusLogAdminView({ initPageResult, params, searchParams 
       <Gutter>
         {disabled ? (
           <div className="status-log">
-            <h1>{ta('Maintain the status log')}</h1>
+            <h1>{ta('Recalculate old incidents')}</h1>
             <div className="status-log__notice" role="note" data-testid="status-log-disabled">
               <strong>{ta('This function is switched off on this installation.')}</strong>{' '}
               {ta(

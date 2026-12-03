@@ -16,7 +16,7 @@
 - [Roles and Service Groups](./admin/roles.md)
 - [Managing Services](./admin/services.md)
 - [Situation Overview](./admin/situation-overview.md)
-- [Maintaining the Status Log](./admin/status-log-maintenance.md)
+- [Recalculating Old Incidents](./admin/status-log-maintenance.md)
 - [Availability Report](./admin/availability-report.md)
 - [Incidents](./admin/incidents.md)
 - [Maintenances](./admin/maintenances.md)

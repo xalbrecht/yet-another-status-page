@@ -18,6 +18,8 @@ export const ServiceStatusEvents: CollectionConfig = {
   admin: {
     useAsTitle: 'changedAt',
     defaultColumns: ['service', 'status', 'changedAt'],
+    // Der Menüpunkt steht in der Gruppe „Hilfsfunktionen“ (src/components/admin/nav/NavGroups.tsx), nicht in der Gruppe „Status“
+    hidden: true,
     group: ta('Status'),
     description: ta('Automatic log of service status changes. Used for the situation overview.'),
   },

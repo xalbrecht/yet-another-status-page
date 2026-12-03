@@ -1,10 +1,12 @@
 'use client'
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import { DatePicker, useField } from '@payloadcms/ui'
+import { DatePicker, useField, useFormFields } from '@payloadcms/ui'
 import { FieldDescription } from '@payloadcms/ui/fields/FieldDescription'
 import { FieldError } from '@payloadcms/ui/fields/FieldError'
 import { FieldLabel } from '@payloadcms/ui/fields/FieldLabel'
+import { useAdminText } from '@/lib/i18n/admin-client'
+import { endsAtBeforeStart } from '@/lib/service-lifecycle'
 import {
   DEFAULT_DATETIME_CONFIG,
   pickerDateToUtc,
@@ -32,10 +34,18 @@ type DateFieldProps = {
     required?: boolean
   }
   readOnly?: boolean
+  /** Name des Feldes mit dem Beginn. Gesetzt: Das Ende darf nicht davor liegen (Prüfung wie im Server, Issue #308). */
+  startField?: string
 }
 
-export const LocalizedDateField: React.FC<DateFieldProps> = ({ field, path, readOnly }) => {
+export const LocalizedDateField: React.FC<DateFieldProps> = ({ field, path, readOnly, startField }) => {
+  const t = useAdminText()
   const { value, setValue, showError, disabled } = useField<string>({ path })
+  const start = useFormFields(([fields]) => (startField ? (fields?.[startField]?.value as string | undefined) : undefined))
+  // Die `validate`-Funktion der Sammlung läuft nur auf dem Server. Nach der Antwort des Servers ersetzt Payload den
+  // Feldzustand ohne Meldung, der Grund verschwand nach einem Wimpernschlag (Issue #308). Darum leitet die Komponente
+  // die Meldung bei jedem Rendern aus Beginn und Ende ab.
+  const reason = value && start && endsAtBeforeStart(start, value) ? t('The end must not be before the start') : undefined
   const [config, setConfig] = useState<DateTimeConfig>(DEFAULT_DATETIME_CONFIG)
 
   useEffect(() => {
@@ -79,7 +89,7 @@ export const LocalizedDateField: React.FC<DateFieldProps> = ({ field, path, read
 
   return (
     <div
-      className={['field-type', 'date-time-field', field.admin?.className, showError && 'date-time-field--has-error']
+      className={['field-type', 'date-time-field', field.admin?.className, (showError || reason) && 'date-time-field--has-error']
         .filter(Boolean)
         .join(' ')}
     >
@@ -90,7 +100,7 @@ export const LocalizedDateField: React.FC<DateFieldProps> = ({ field, path, read
         required={field.required}
       />
       <div className="field-type__wrap" id={`field-${path.replace(/\./g, '__')}`}>
-        <FieldError path={path} showError={showError} />
+        <FieldError path={path} message={reason} showError={showError || !!reason} />
         <DatePicker
           displayFormat={displayFormat}
           onChange={onChange}

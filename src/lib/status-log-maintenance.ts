@@ -1,5 +1,5 @@
 /**
- * Schalter für „Statusprotokoll pflegen“. `DISABLE_STATUS_LOG_MAINTENANCE=true` sperrt die Seite und die beiden
+ * Schalter für „Alte Störungen nachrechnen“. `DISABLE_STATUS_LOG_MAINTENANCE=true` sperrt die Seite und die beiden
  * Routen, die das Protokoll ändern (`/api/status-log/rebuild`, `/api/status-log/convert-maintenance`). Ohne die
  * Variable bleibt die Funktion aktiv. Die Berichtsseite liest das Protokoll weiter wie bisher.
  *

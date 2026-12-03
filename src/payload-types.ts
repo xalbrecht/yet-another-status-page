@@ -1249,7 +1249,7 @@ export interface Setting {
    */
   reportSheetActiveStyle?: ('marks' | 'hints') | null;
   /**
-   * For the time before the status log, these rules read the title and the text of an old incident and decide how it counts in the availability report. They apply from top to bottom, the first matching rule decides. Upper and lower case do not matter. A classification set by hand on an incident always applies. New incidents are not affected. Changed rules take effect when the reconstruction is started under "Maintain the status log". Without rules every old incident counts as a partial outage that is not clearly classified.
+   * For the time before the status log, these rules read the title and the text of an old incident and decide how it counts in the availability report. They apply from top to bottom, the first matching rule decides. Upper and lower case do not matter. A classification set by hand on an incident always applies. New incidents are not affected. Changed rules take effect when the reconstruction is started under "Recalculate old incidents". Without rules every old incident counts as a partial outage that is not clearly classified.
    */
   classificationRules?:
     | {

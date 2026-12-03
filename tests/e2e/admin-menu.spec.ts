@@ -1,0 +1,139 @@
+import { test, expect, type Browser, type APIRequestContext } from '@playwright/test'
+import { ADMIN_STORAGE_STATE, warmUpAdmin } from '../utils/admin-auth'
+
+/**
+ * Menü der Pflegeoberfläche (Issue #309): Gruppen je Rolle, Reihenfolge, zugeklappte Hilfsfunktionen, Kontrast der Überschriften.
+ * Die Tests legen Benutzer je Rolle an und löschen sie am Ende. Sprache der Texte: Englisch oder Deutsch (DEFAULT_LANGUAGE).
+ */
+const ORIGIN = process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:3000'
+test.use({ storageState: ADMIN_STORAGE_STATE, extraHTTPHeaders: { Origin: ORIGIN } })
+
+const PASSWORD = 'e2e-menue-Passwort-1'
+const unique = () => `${Date.now()}-${Math.floor(Math.random() * 1e6)}`
+
+type Role = 'servicedesk' | 'produktmanager'
+
+async function userContext(browser: Browser, request: APIRequestContext, role: Role) {
+  const email = `menue-${role}-${unique()}@example.com`
+  const created = await request.post('/api/users', {
+    data: { email, password: PASSWORD, roles: [role], [`${role}AlleGruppen`]: true },
+  })
+  expect(created.status()).toBe(201)
+  const id = (await created.json()).doc.id as number
+  const login = await request.post('/api/users/login', { data: { email, password: PASSWORD } })
+  expect(login.status()).toBe(200)
+  const token = (await login.json()).token as string
+  const context = await browser.newContext({
+    baseURL: ORIGIN,
+    storageState: { cookies: [{ name: 'payload-token', value: token, domain: new URL(ORIGIN).hostname, path: '/', httpOnly: true, secure: false, sameSite: 'Lax', expires: -1 }], origins: [] },
+  })
+  return { context, cleanup: async () => { await context.close(); await request.delete(`/api/users/${id}`) } }
+}
+
+/** Gruppen in Anzeigereihenfolge mit ihren Menüpunkten. */
+async function readMenu(page: import('@playwright/test').Page) {
+  await page.goto('/admin', { waitUntil: 'load' })
+  await page.waitForSelector('.nav-group__toggle', { timeout: 120000 })
+  return page.evaluate(() => {
+    const wrap = document.querySelector('.nav__wrap')!
+    const groups = [...wrap.querySelectorAll('.nav-group')]
+    return groups
+      .sort((a, b) => Number(getComputedStyle(a.parentElement!.classList.contains('nav-custom') ? a.parentElement! : a).order) - Number(getComputedStyle(b.parentElement!.classList.contains('nav-custom') ? b.parentElement! : b).order))
+      .map((g) => ({
+        label: g.querySelector('.nav-group__label')!.textContent!.trim(),
+        open: g.querySelector('.nav-group__toggle')!.classList.contains('nav-group__toggle--open'),
+        items: [...g.querySelectorAll('.nav__link')].map((a) => (a as HTMLElement).id),
+      }))
+  })
+}
+
+test.describe('Admin: Menü', { tag: ['@admin', '@system'] }, () => {
+  test.describe.configure({ timeout: 120_000 })
+  test.beforeAll(async ({ browser }) => {
+    test.setTimeout(240000)
+    const page = await browser.newPage({ storageState: ADMIN_STORAGE_STATE })
+    await warmUpAdmin(page)
+    await page.close()
+  })
+
+  test('Administrator: sechs Gruppen in fester Reihenfolge, Hilfsfunktionen zugeklappt', async ({ page }) => {
+    const menu = await readMenu(page)
+    expect(menu.map((g) => g.items.length > 0)).toEqual([true, true, true, true, true, true])
+    // Status zuerst, Verfügbarkeit gleich danach, Hilfsfunktionen zuletzt
+    expect(menu[0].items).toEqual(['nav-service-groups', 'nav-services', 'nav-incidents', 'nav-maintenances', 'nav-message-templates'])
+    expect(menu[1].items).toEqual(['nav-availability-report'])
+    expect(menu[5].items).toEqual(['nav-service-status-events', 'nav-recompute'])
+    expect(menu[5].open).toBe(false)
+    expect(menu.slice(0, 5).every((g) => g.open)).toBe(true)
+    // Das Statusprotokoll steht nicht mehr in der Gruppe „Status“
+    expect(menu[0].items).not.toContain('nav-service-status-events')
+  })
+
+  test('Hilfsfunktionen klappen auf Klick auf, die Punkte öffnen ihre Seiten', async ({ page }) => {
+    await page.goto('/admin', { waitUntil: 'load' })
+    await page.waitForSelector('.nav-group__toggle')
+    // Im schmalen Fenster ist das Menü zugeklappt: über den Knopf oben links öffnen
+    if (!(await page.locator('.nav--nav-open').count())) await page.locator('.nav-toggler').first().click()
+    const link = page.locator('#nav-recompute')
+    await expect(link).toBeHidden()
+    await page.locator('.nav-custom--helpers .nav-group__toggle').click()
+    await expect(link).toBeVisible()
+    await link.click()
+    await expect(page).toHaveURL(/\/admin\/protokoll-pflege$/)
+    await page.goto('/admin/collections/service-status-events')
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await page.goto('/admin/verfuegbarkeitsbericht')
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  })
+
+  test('ServiceDesk: keine Gruppen Verfügbarkeit und Hilfsfunktionen, keine leere Gruppe', async ({ browser, request }) => {
+    const { context, cleanup } = await userContext(browser, request, 'servicedesk')
+    try {
+      const menu = await readMenu(await context.newPage())
+      const ids = menu.flatMap((g) => g.items)
+      expect(ids).not.toContain('nav-availability-report')
+      expect(ids).not.toContain('nav-service-status-events')
+      expect(ids).not.toContain('nav-recompute')
+      expect(menu.every((g) => g.items.length > 0)).toBe(true)
+      expect(menu[0].items).toContain('nav-incidents')
+    } finally {
+      await cleanup()
+    }
+  })
+
+  test('Produktmanager: Verfügbarkeit und Hilfsfunktionen nur mit dem Statusprotokoll', async ({ browser, request }) => {
+    const { context, cleanup } = await userContext(browser, request, 'produktmanager')
+    try {
+      const menu = await readMenu(await context.newPage())
+      expect(menu[1].items).toEqual(['nav-availability-report'])
+      expect(menu[menu.length - 1].items).toEqual(['nav-service-status-events'])
+      expect(menu.flatMap((g) => g.items)).not.toContain('nav-recompute')
+      expect(menu.every((g) => g.items.length > 0)).toBe(true)
+    } finally {
+      await cleanup()
+    }
+  })
+
+  for (const scheme of ['light', 'dark'] as const) {
+    test(`Gruppenüberschriften erreichen im ${scheme === 'light' ? 'hellen' : 'dunklen'} Design 4,5 : 1`, async ({ browser }) => {
+      const context = await browser.newContext({ storageState: ADMIN_STORAGE_STATE, colorScheme: scheme, baseURL: ORIGIN })
+      await context.addCookies([{ name: 'payload-theme', value: scheme, domain: new URL(ORIGIN).hostname, path: '/' }])
+      const page = await context.newPage()
+      await page.goto('/admin', { waitUntil: 'load' })
+      await page.waitForSelector('.nav-group__toggle')
+      const ratio = await page.evaluate(() => {
+        const rgb = (c: string) => (c.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number)
+        const lum = (c: number[]) => { const a = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 }); return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2] }
+        const label = document.querySelector('.nav-group__label')!
+        // Hintergrund: erster nicht durchsichtiger Vorfahr
+        let el: Element | null = label
+        let bg = 'rgba(0, 0, 0, 0)'
+        while (el && /rgba\(.*, 0\)$|transparent/.test(bg)) { bg = getComputedStyle(el).backgroundColor; el = el.parentElement }
+        const [l1, l2] = [lum(rgb(getComputedStyle(label).color)), lum(rgb(bg))]
+        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)
+      })
+      expect(ratio).toBeGreaterThanOrEqual(4.5)
+      await context.close()
+    })
+  }
+})

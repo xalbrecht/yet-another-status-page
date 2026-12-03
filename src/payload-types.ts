@@ -108,12 +108,14 @@ export interface Config {
   globals: {
     settings: Setting;
     'status-message': StatusMessage;
+    'availability-settings': AvailabilitySetting;
     'email-settings': EmailSetting;
     'sms-settings': SmsSetting;
   };
   globalsSelect: {
     settings: SettingsSelect<false> | SettingsSelect<true>;
     'status-message': StatusMessageSelect<false> | StatusMessageSelect<true>;
+    'availability-settings': AvailabilitySettingsSelect<false> | AvailabilitySettingsSelect<true>;
     'email-settings': EmailSettingsSelect<false> | EmailSettingsSelect<true>;
     'sms-settings': SmsSettingsSelect<false> | SmsSettingsSelect<true>;
   };
@@ -1298,6 +1300,32 @@ export interface Setting {
    * First day of the week for incident history and admin date pickers.
    */
   weekStartsOn?: ('monday' | 'sunday') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "status-message".
+ */
+export interface StatusMessage {
+  id: number;
+  /**
+   * Shows the maintenance notice on the whole status page and overrides the status of all services. Applies to the status page as a whole, not to the maintenance of single services.
+   */
+  maintenanceModeEnabled?: boolean | null;
+  /**
+   * Replaces the text of the status banner. Leave empty to restore the automatic message.
+   */
+  customStatusMessage?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "availability-settings".
+ */
+export interface AvailabilitySetting {
+  id: number;
   /**
    * Applies to all services until a group or a service has its own value. Used by the availability report.
    */
@@ -1325,23 +1353,6 @@ export interface Setting {
         id?: string | null;
       }[]
     | null;
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "status-message".
- */
-export interface StatusMessage {
-  id: number;
-  /**
-   * Shows the maintenance notice on the whole status page and overrides the status of all services. Applies to the status page as a whole, not to the maintenance of single services.
-   */
-  maintenanceModeEnabled?: boolean | null;
-  /**
-   * Replaces the text of the status banner. Leave empty to restore the automatic message.
-   */
-  customStatusMessage?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1484,6 +1495,26 @@ export interface SettingsSelect<T extends boolean = true> {
   dateLocale?: T;
   locale?: T;
   weekStartsOn?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "status-message_select".
+ */
+export interface StatusMessageSelect<T extends boolean = true> {
+  maintenanceModeEnabled?: T;
+  customStatusMessage?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "availability-settings_select".
+ */
+export interface AvailabilitySettingsSelect<T extends boolean = true> {
   availabilityTarget?: T;
   reportHeatEndedStyle?: T;
   reportSheetActiveStyle?: T;
@@ -1496,17 +1527,6 @@ export interface SettingsSelect<T extends boolean = true> {
         words?: T;
         id?: T;
       };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "status-message_select".
- */
-export interface StatusMessageSelect<T extends boolean = true> {
-  maintenanceModeEnabled?: T;
-  customStatusMessage?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

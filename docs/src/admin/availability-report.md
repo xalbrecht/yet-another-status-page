@@ -104,7 +104,7 @@ Example for a month of 31 days (44,640 minutes) with an outage of 90 minutes out
 
 ## Target
 
-The availability target applies to a month. It is taken from the service, else from its group, else from the setting **Availability target** (default 99 %). The key figure **Months with target met** counts the calendar months of the selected period whose value reaches the target. In the ranking, a service below its target is marked "below target".
+The availability target applies to a month. It is taken from the service, else from its group, else from the setting **Availability target** on the page **Availability report settings** (default 99 %). The key figure **Months with target met** counts the calendar months of the selected period whose value reaches the target. In the ranking, a service below its target is marked "below target".
 
 ## Footnotes
 

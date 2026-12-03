@@ -48,6 +48,7 @@ export async function loadReportContext(
   scope: GroupScope = 'all',
 ): Promise<{ ok: true; context: ReportContext } | { ok: false; error: string }> {
   const settings = await payload.findGlobal({ slug: 'settings' })
+  const reportSettings = await payload.findGlobal({ slug: 'availability-settings' })
   const dt = resolveDateTimeConfig(settings)
   const params = parseReportParams(search)
   const resolved = resolvePeriod({ period: params.period, from: params.from, to: params.to }, now, dt.timezone, dt.locale)
@@ -107,8 +108,8 @@ export async function loadReportContext(
   const groups = groupDocs.docs
     .filter((group) => inScope(Number(group.id)))
     .map((group) => ({ id: Number(group.id), name: group.name, target: group.availabilityTarget ?? null }))
-  const globalTarget = settings.availabilityTarget ?? DEFAULT_AVAILABILITY_TARGET
-  const rules = normalizeRules(settings.classificationRules)
+  const globalTarget = reportSettings.availabilityTarget ?? DEFAULT_AVAILABILITY_TARGET
+  const rules = normalizeRules(reportSettings.classificationRules)
   // Dienste im Bericht: am Berichtsdatum aktive, mit Schalter auch beendete. Dienste mit Beginn in der Zukunft nie.
   const scopedServiceDocs = serviceDocs.docs.filter((service) => inScope(idOf(service.group)))
   const reportedDocs = scopedServiceDocs.filter((service) => isServiceActive(service, now) || (params.ended && isServiceEnded(service, now)))

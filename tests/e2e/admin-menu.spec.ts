@@ -64,7 +64,7 @@ test.describe('Admin: Menü', { tag: ['@admin', '@system'] }, () => {
     expect(menu.map((g) => g.items.length > 0)).toEqual([true, true, true, true, true, true])
     // Status zuerst, Verfügbarkeit gleich danach, Hilfsfunktionen zuletzt
     expect(menu[0].items).toEqual(['nav-service-groups', 'nav-services', 'nav-incidents', 'nav-maintenances', 'nav-message-templates', 'nav-global-status-message'])
-    expect(menu[1].items).toEqual(['nav-availability-report'])
+    expect(menu[1].items).toEqual(['nav-availability-report', 'nav-availability-settings'])
     expect(menu[5].items).toEqual(['nav-service-status-events', 'nav-recompute'])
     expect(menu[5].open).toBe(false)
     expect(menu.slice(0, 5).every((g) => g.open)).toBe(true)
@@ -83,10 +83,12 @@ test.describe('Admin: Menü', { tag: ['@admin', '@system'] }, () => {
     await expect(link).toBeVisible()
     await link.click()
     await expect(page).toHaveURL(/\/admin\/protokoll-pflege$/)
-    await page.goto('/admin/collections/service-status-events')
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-    await page.goto('/admin/verfuegbarkeitsbericht')
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    // Jeder Menüpunkt führt auf eine vorhandene Seite: „Nothing found“ hat auch eine Überschrift (Fehler aus #309: hidden: true)
+    for (const path of ['/admin/collections/service-status-events', '/admin/verfuegbarkeitsbericht', '/admin/globals/availability-settings', '/admin/protokoll-pflege']) {
+      await page.goto(path, { waitUntil: 'load', timeout: 120000 })
+      await expect(page.getByRole('heading', { level: 1 }).first(), path).toBeVisible({ timeout: 60000 })
+      await expect(page.getByRole('heading', { level: 1 }).first(), path).not.toHaveText(/Nothing found|Nichts gefunden|Not found/i)
+    }
   })
 
   test('ServiceDesk: keine Gruppen Verfügbarkeit und Hilfsfunktionen, keine leere Gruppe', async ({ browser, request }) => {
@@ -95,6 +97,7 @@ test.describe('Admin: Menü', { tag: ['@admin', '@system'] }, () => {
       const menu = await readMenu(await context.newPage())
       const ids = menu.flatMap((g) => g.items)
       expect(ids).not.toContain('nav-availability-report')
+      expect(ids).not.toContain('nav-availability-settings')
       expect(ids).not.toContain('nav-service-status-events')
       expect(ids).not.toContain('nav-recompute')
       expect(ids).not.toContain('nav-global-status-message')
@@ -110,6 +113,7 @@ test.describe('Admin: Menü', { tag: ['@admin', '@system'] }, () => {
     try {
       const menu = await readMenu(await context.newPage())
       expect(menu[1].items).toEqual(['nav-availability-report'])
+      expect(menu.flatMap((g) => g.items)).not.toContain('nav-availability-settings')
       expect(menu[menu.length - 1].items).toEqual(['nav-service-status-events'])
       expect(menu.flatMap((g) => g.items)).not.toContain('nav-recompute')
       expect(menu.flatMap((g) => g.items)).not.toContain('nav-global-status-message')

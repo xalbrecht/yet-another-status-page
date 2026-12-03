@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: ta('Run the preview first.') }, { status: 400 })
     }
 
-    const rules = normalizeRules((await payload.findGlobal({ slug: 'settings' })).classificationRules)
+    const rules = normalizeRules((await payload.findGlobal({ slug: 'availability-settings' })).classificationRules)
     const result = await convertMaintenanceIncidents(payload, { dryRun, rules, expect })
     if (!dryRun) invalidateLagebild()
     return NextResponse.json(result)

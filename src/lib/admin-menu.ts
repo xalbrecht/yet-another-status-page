@@ -5,6 +5,8 @@ import { isStatusLogMaintenanceDisabled } from '@/lib/status-log-maintenance'
 export type AdminMenuVisibility = {
   /** Gruppe „Verfügbarkeit“ mit dem Verfügbarkeitsbericht: Administrator und Produktmanager. */
   availability: boolean
+  /** Einstellungen Verfügbarkeitsbericht (Global `availability-settings`): nur Administrator. */
+  reportSettings: boolean
   /** Statusprotokoll (Sammlung `service-status-events`): Administrator und Produktmanager. */
   statusLog: boolean
   /** „Alte Störungen nachrechnen“: nur Administrator, und nur solange die Pflege nicht abgeschaltet ist. */
@@ -20,5 +22,5 @@ export function adminMenuVisibility(
   const disabled = options.statusLogMaintenanceDisabled ?? isStatusLogMaintenanceDisabled()
   const reportReaders = hasAnyRole(user, ['admin', 'produktmanager'])
   const recompute = !disabled && hasRole(user, 'admin')
-  return { availability: reportReaders, statusLog: reportReaders, recompute, helpers: reportReaders || recompute }
+  return { availability: reportReaders, reportSettings: hasRole(user, 'admin'), statusLog: reportReaders, recompute, helpers: reportReaders || recompute }
 }

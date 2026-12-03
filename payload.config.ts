@@ -30,7 +30,7 @@ import {
 } from '@/collections'
 
 // Globals
-import { EmailSettings, Settings, SmsSettings, StatusMessage } from '@/globals'
+import { AvailabilityReportSettings, EmailSettings, Settings, SmsSettings, StatusMessage } from '@/globals'
 
 // Tasks
 import { sendNotificationFromCollectionHandler } from '@/tasks/sendNotificationFromCollection'
@@ -145,7 +145,7 @@ export default buildConfig({
     Users,
     Media,
   ],
-  globals: [Settings, StatusMessage, EmailSettings, SmsSettings],
+  globals: [Settings, StatusMessage, AvailabilityReportSettings, EmailSettings, SmsSettings],
   plugins,
   editor: lexicalEditor({
     features: () => [

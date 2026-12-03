@@ -1,5 +1,5 @@
 import { test, expect, type Browser, type APIRequestContext } from '@playwright/test'
-import { ADMIN_STORAGE_STATE, warmUpAdmin } from '../utils/admin-auth'
+import { ADMIN_STORAGE_STATE, resetAdminPreferences, warmUpAdmin } from '../utils/admin-auth'
 
 /**
  * Menü der Pflegeoberfläche (Issue #309): Gruppen je Rolle, Reihenfolge, zugeklappte Hilfsfunktionen, Kontrast der Überschriften.
@@ -55,6 +55,9 @@ test.describe('Admin: Menü', { tag: ['@admin', '@system'] }, () => {
     await warmUpAdmin(page)
     await page.close()
   })
+
+  // Payload merkt sich je Benutzer, welche Gruppen zu sind: vor jedem Test auf den Ausgangszustand
+  test.beforeEach(async ({ request }) => { await resetAdminPreferences(request) })
 
   test('Administrator: sechs Gruppen in fester Reihenfolge, Hilfsfunktionen zugeklappt', async ({ page }) => {
     const menu = await readMenu(page)

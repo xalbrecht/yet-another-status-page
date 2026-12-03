@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
-import { ADMIN_STORAGE_STATE, warmUpAdmin } from '../utils/admin-auth'
+import { ADMIN_STORAGE_STATE, resetAdminPreferences, warmUpAdmin } from '../utils/admin-auth'
 import { updateSettings } from '../utils/payload-helpers'
 
 /**
@@ -40,6 +40,9 @@ test.describe('Admin: Website-Einstellungen in Reitern', { tag: ['@admin', '@sys
     await warmUpAdmin(page)
     await page.close()
   })
+
+  // Payload merkt sich je Benutzer, welche Abschnitte zu sind: vor jedem Test auf den Ausgangszustand
+  test.beforeEach(async ({ request }) => { await resetAdminPreferences(request) })
 
   test('sieben Reiter, jedes Feld steht unter seinem Reiter', async ({ page }) => {
     await updateSettings({ lagebildVariant: 'a', autoRefreshMinutes: 'off' })

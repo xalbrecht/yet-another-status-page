@@ -42,3 +42,34 @@
 .payload-settings__language {
   display: none;
 }
+
+/* Menü der Pflegeoberfläche (Issue #309). Die Gruppen von Payload (Status, Benachrichtigungen, Administration,
+   Konfiguration) und unsere eigenen Gruppen (Verfügbarkeit, Hilfsfunktionen) sind Kinder desselben Flex-Containers.
+   Die Reihenfolge setzt `order`: Status, Verfügbarkeit, übrige Gruppen, Hilfsfunktionen, Rest (Systemzeile), Steuerung. */
+.nav__wrap {
+  > * { order: 50; }
+  > .nav-group { order: 30; }
+  > .nav-group:first-of-type { order: 10; }
+  > .nav-custom { align-self: stretch; }
+  > .nav-custom--availability { order: 20; }
+  > .nav-custom--helpers { order: 45; }
+  > .nav__controls { order: 99; }
+}
+
+/* Gruppenüberschrift: Großbuchstaben, halbfett, Farbstufe 600 des Designs. Gemessen auf Dev vorher: 2,81 : 1 (hell)
+   und 5,55 : 1 (dunkel) mit Stufe 400, jetzt 5,9 : 1 und 8,98 : 1. Die Menüpunkte darunter sind eingerückt. */
+.nav-group__label {
+  color: var(--theme-elevation-600);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.nav-group__toggle .nav-group__indicator {
+  color: var(--theme-elevation-600);
+}
+
+.nav-group__content {
+  padding-left: 14px;
+}

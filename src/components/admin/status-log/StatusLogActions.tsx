@@ -8,7 +8,7 @@ import { useAdminText } from '@/lib/i18n/admin-client'
 import { failureMessage, parseJsonBody } from '@/lib/response-body'
 import { StatusLogView } from './StatusLogView'
 
-/** Zustand und Aufrufe der Seite „Statusprotokoll pflegen“. Ausführen erst nach Vorschau und Bestätigung, die Umwandlung zusätzlich erst mit dem Haken zur Sicherung. */
+/** Zustand und Aufrufe der Seite „Alte Störungen nachrechnen“. Ausführen erst nach Vorschau und Bestätigung, die Umwandlung zusätzlich erst mit dem Haken zur Sicherung. */
 export const StatusLogActions: React.FC<{ ruleCount: number; timeZone: string; locale: string }> = ({ ruleCount, timeZone, locale }) => {
   const ta = useAdminText()
   const [rebuild, setRebuild] = useState<RebuildResult | null>(null)

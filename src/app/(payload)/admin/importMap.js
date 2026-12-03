@@ -18,8 +18,8 @@ import { ParagraphFeatureClient as ParagraphFeatureClient_e70f5e05f09f93e00b997e
 import { NewMaintenanceWithTemplateButton as NewMaintenanceWithTemplateButton_06d16fae53404081c552d973d02d1fdc } from '@/components/admin/incident-wizard/NewWithTemplateButton'
 import { SendNotificationCollectionButton as SendNotificationCollectionButton_d01a4935353b96154d106bbf01b3d3d7 } from '@/components/admin/SendNotificationCollectionButton'
 import { RecipientCountField as RecipientCountField_a92dd7a84f1ac5bf2f0c7a2ae42e7fcd } from '@/components/admin/RecipientCountField'
-import { AvailabilityReportNavLink as AvailabilityReportNavLink_a4d90559fc0de3f416b799fd68d772c9 } from '@/components/admin/availability-report/AvailabilityReportNavLink'
-import { StatusLogNavLink as StatusLogNavLink_aaf557aedce5b7e65dd708b4b56f4d66 } from '@/components/admin/status-log/StatusLogNavLink'
+import { AvailabilityNavGroup as AvailabilityNavGroup_41ce3692e6fe5cf4fbab0367638791a7 } from '@/components/admin/nav/NavGroups'
+import { HelpersNavGroup as HelpersNavGroup_41ce3692e6fe5cf4fbab0367638791a7 } from '@/components/admin/nav/NavGroups'
 import { SystemNavLine as SystemNavLine_46c0d64f8848b895e6aede541fc021c5 } from '@/components/admin/SystemInfo'
 import { DashboardWidgets as DashboardWidgets_55e8c9f1aba7d352d950aef48719be05 } from '@/components/admin/DashboardWidgets'
 import { SystemCard as SystemCard_46c0d64f8848b895e6aede541fc021c5 } from '@/components/admin/SystemInfo'
@@ -51,8 +51,8 @@ export const importMap = {
   "@/components/admin/incident-wizard/NewWithTemplateButton#NewMaintenanceWithTemplateButton": NewMaintenanceWithTemplateButton_06d16fae53404081c552d973d02d1fdc,
   "@/components/admin/SendNotificationCollectionButton#SendNotificationCollectionButton": SendNotificationCollectionButton_d01a4935353b96154d106bbf01b3d3d7,
   "@/components/admin/RecipientCountField#RecipientCountField": RecipientCountField_a92dd7a84f1ac5bf2f0c7a2ae42e7fcd,
-  "@/components/admin/availability-report/AvailabilityReportNavLink#AvailabilityReportNavLink": AvailabilityReportNavLink_a4d90559fc0de3f416b799fd68d772c9,
-  "@/components/admin/status-log/StatusLogNavLink#StatusLogNavLink": StatusLogNavLink_aaf557aedce5b7e65dd708b4b56f4d66,
+  "@/components/admin/nav/NavGroups#AvailabilityNavGroup": AvailabilityNavGroup_41ce3692e6fe5cf4fbab0367638791a7,
+  "@/components/admin/nav/NavGroups#HelpersNavGroup": HelpersNavGroup_41ce3692e6fe5cf4fbab0367638791a7,
   "@/components/admin/SystemInfo#SystemNavLine": SystemNavLine_46c0d64f8848b895e6aede541fc021c5,
   "@/components/admin/DashboardWidgets#DashboardWidgets": DashboardWidgets_55e8c9f1aba7d352d950aef48719be05,
   "@/components/admin/SystemInfo#SystemCard": SystemCard_46c0d64f8848b895e6aede541fc021c5,

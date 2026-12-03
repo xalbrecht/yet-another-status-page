@@ -63,7 +63,7 @@ test.describe('Admin: Menü', { tag: ['@admin', '@system'] }, () => {
     const menu = await readMenu(page)
     expect(menu.map((g) => g.items.length > 0)).toEqual([true, true, true, true, true, true])
     // Status zuerst, Verfügbarkeit gleich danach, Hilfsfunktionen zuletzt
-    expect(menu[0].items).toEqual(['nav-service-groups', 'nav-services', 'nav-incidents', 'nav-maintenances', 'nav-message-templates'])
+    expect(menu[0].items).toEqual(['nav-service-groups', 'nav-services', 'nav-incidents', 'nav-maintenances', 'nav-message-templates', 'nav-global-status-message'])
     expect(menu[1].items).toEqual(['nav-availability-report'])
     expect(menu[5].items).toEqual(['nav-service-status-events', 'nav-recompute'])
     expect(menu[5].open).toBe(false)
@@ -97,6 +97,7 @@ test.describe('Admin: Menü', { tag: ['@admin', '@system'] }, () => {
       expect(ids).not.toContain('nav-availability-report')
       expect(ids).not.toContain('nav-service-status-events')
       expect(ids).not.toContain('nav-recompute')
+      expect(ids).not.toContain('nav-global-status-message')
       expect(menu.every((g) => g.items.length > 0)).toBe(true)
       expect(menu[0].items).toContain('nav-incidents')
     } finally {
@@ -111,6 +112,7 @@ test.describe('Admin: Menü', { tag: ['@admin', '@system'] }, () => {
       expect(menu[1].items).toEqual(['nav-availability-report'])
       expect(menu[menu.length - 1].items).toEqual(['nav-service-status-events'])
       expect(menu.flatMap((g) => g.items)).not.toContain('nav-recompute')
+      expect(menu.flatMap((g) => g.items)).not.toContain('nav-global-status-message')
       expect(menu.every((g) => g.items.length > 0)).toBe(true)
     } finally {
       await cleanup()

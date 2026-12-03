@@ -107,11 +107,13 @@ export interface Config {
   fallbackLocale: null;
   globals: {
     settings: Setting;
+    'status-message': StatusMessage;
     'email-settings': EmailSetting;
     'sms-settings': SmsSetting;
   };
   globalsSelect: {
     settings: SettingsSelect<false> | SettingsSelect<true>;
+    'status-message': StatusMessageSelect<false> | StatusMessageSelect<true>;
     'email-settings': EmailSettingsSelect<false> | EmailSettingsSelect<true>;
     'sms-settings': SmsSettingsSelect<false> | SmsSettingsSelect<true>;
   };
@@ -1171,14 +1173,6 @@ export interface Setting {
     [k: string]: unknown;
   } | null;
   /**
-   * How often the public page updates itself in the visitor's browser. Off: no update, the cache of the situation overview applies (field "Cache of the situation overview" below). Otherwise this interval is also the cache duration and a display below the header shows when the data was calculated. Reloading pauses while a window is open, an input field has focus or the tab is not visible.
-   */
-  autoRefreshMinutes?: ('off' | '1' | '3' | '5' | '10') | null;
-  /**
-   * The display below the header shows "As of 10:42". With this option it adds how often the page updates itself ("updates every 5 minutes").
-   */
-  autoRefreshShowInterval?: boolean | null;
-  /**
    * Title shown in browser tabs and search results (leave empty to use Site Name)
    */
   metaTitle?: string | null;
@@ -1195,26 +1189,6 @@ export interface Setting {
    */
   historyMetaDescription?: string | null;
   /**
-   * Site favicon (recommended: 32x32 or 64x64 PNG, ICO, or SVG). Leave empty to use default favicon.
-   */
-  favicon?: (number | null) | Media;
-  /**
-   * Logo to display on light backgrounds (recommended: SVG or PNG with transparent background)
-   */
-  logoLight?: (number | null) | Media;
-  /**
-   * Logo to display on dark backgrounds (recommended: SVG or PNG with transparent background)
-   */
-  logoDark?: (number | null) | Media;
-  /**
-   * Force display of maintenance banner regardless of service status
-   */
-  maintenanceModeEnabled?: boolean | null;
-  /**
-   * Override the default status banner message (leave empty to use automatic)
-   */
-  customStatusMessage?: string | null;
-  /**
    * Layout of the start page. "Situation overview A" and "Situation overview B" show the situation overview on the left and boxes for disruptions and maintenance on the right. A shows tiles, a click shows the services with bars. B shows a small bar in every tile. "List (original)" is the simple list without situation overview. The settings below apply to the situation overview (A and B) only. For "List (original)" they are hidden.
    */
   lagebildVariant?: ('off' | 'a' | 'b') | null;
@@ -1227,46 +1201,39 @@ export interface Setting {
    */
   lagebildBarHours?: ('12' | '24') | null;
   /**
-   * How long the situation overview is calculated once for all visitors. Empty: 1 minute. A change to a service or group applies immediately regardless.
-   */
-  lagebildCacheMinutes?: ('1' | '3' | '5' | '10') | null;
-  /**
    * How many disruptions and maintenances each box on the start page shows. The rest is behind "show more".
    */
   statusBoxEntries?: number | null;
   statusBoxContent?: ('full' | 'compact') | null;
   statusBoxesPlacement?: ('before' | 'after') | null;
   /**
-   * Applies to all services until a group or a service has its own value. Used by the availability report.
-   */
-  availabilityTarget?: number | null;
-  /**
-   * Group sheet of the availability report. Months in which a service has no value, before its start or after its end, are always hatched. "Grey row title with note" also greys the row title of an ended service and adds the note "ended on ...".
-   */
-  reportHeatEndedStyle?: ('label' | 'hatch') | null;
-  /**
-   * Block "Services of the group, weakest first" of the group sheet. "Two fields in every row" shows "Active in the report period" and "Active today" as in the table of services. "Note only where it differs" shows a note only for services that were not active in the period or have ended.
-   */
-  reportSheetActiveStyle?: ('marks' | 'hints') | null;
-  /**
-   * For the time before the status log, these rules read the title and the text of an old incident and decide how it counts in the availability report. They apply from top to bottom, the first matching rule decides. Upper and lower case do not matter. A classification set by hand on an incident always applies. New incidents are not affected. Changed rules take effect when the reconstruction is started under "Recalculate old incidents". Without rules every old incident counts as a partial outage that is not clearly classified.
-   */
-  classificationRules?:
-    | {
-        field: 'title' | 'updates';
-        match: 'contains' | 'starts';
-        classification: 'maintenance' | 'none' | 'degraded' | 'partial' | 'major';
-        /**
-         * Words or phrases, separated by commas. One of them is enough.
-         */
-        words: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
    * How long completed and cancelled maintenances stay visible on the status page after they enter a terminal state.
    */
   maintenanceTerminalRetentionHours?: number | null;
+  /**
+   * How often the public page updates itself in the visitor's browser. Off: no update, the cache of the situation overview applies (field "Cache of the situation overview" below). Otherwise this interval is also the cache duration and a display below the header shows when the data was calculated. Reloading pauses while a window is open, an input field has focus or the tab is not visible.
+   */
+  autoRefreshMinutes?: ('off' | '1' | '3' | '5' | '10') | null;
+  /**
+   * The display below the header shows "As of 10:42". With this option it adds how often the page updates itself ("updates every 5 minutes").
+   */
+  autoRefreshShowInterval?: boolean | null;
+  /**
+   * How long the situation overview is calculated once for all visitors. Empty: 1 minute. A change to a service or group applies immediately regardless.
+   */
+  lagebildCacheMinutes?: ('1' | '3' | '5' | '10') | null;
+  /**
+   * Site favicon (recommended: 32x32 or 64x64 PNG, ICO, or SVG). Leave empty to use default favicon.
+   */
+  favicon?: (number | null) | Media;
+  /**
+   * Logo to display on light backgrounds (recommended: SVG or PNG with transparent background)
+   */
+  logoLight?: (number | null) | Media;
+  /**
+   * Logo to display on dark backgrounds (recommended: SVG or PNG with transparent background)
+   */
+  logoDark?: (number | null) | Media;
   /**
    * Timezone used for public timestamps, history weeks, and admin date pickers. Visitors see this timezone, not their own.
    */
@@ -1331,6 +1298,50 @@ export interface Setting {
    * First day of the week for incident history and admin date pickers.
    */
   weekStartsOn?: ('monday' | 'sunday') | null;
+  /**
+   * Applies to all services until a group or a service has its own value. Used by the availability report.
+   */
+  availabilityTarget?: number | null;
+  /**
+   * Group sheet of the availability report. Months in which a service has no value, before its start or after its end, are always hatched. "Grey row title with note" also greys the row title of an ended service and adds the note "ended on ...".
+   */
+  reportHeatEndedStyle?: ('label' | 'hatch') | null;
+  /**
+   * Block "Services of the group, weakest first" of the group sheet. "Two fields in every row" shows "Active in the report period" and "Active today" as in the table of services. "Note only where it differs" shows a note only for services that were not active in the period or have ended.
+   */
+  reportSheetActiveStyle?: ('marks' | 'hints') | null;
+  /**
+   * For the time before the status log, these rules read the title and the text of an old incident and decide how it counts in the availability report. They apply from top to bottom, the first matching rule decides. Upper and lower case do not matter. A classification set by hand on an incident always applies. New incidents are not affected. Changed rules take effect when the reconstruction is started under "Recalculate old incidents". Without rules every old incident counts as a partial outage that is not clearly classified.
+   */
+  classificationRules?:
+    | {
+        field: 'title' | 'updates';
+        match: 'contains' | 'starts';
+        classification: 'maintenance' | 'none' | 'degraded' | 'partial' | 'major';
+        /**
+         * Words or phrases, separated by commas. One of them is enough.
+         */
+        words: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "status-message".
+ */
+export interface StatusMessage {
+  id: number;
+  /**
+   * Shows the maintenance notice on the whole status page and overrides the status of all services. Applies to the status page as a whole, not to the maintenance of single services.
+   */
+  maintenanceModeEnabled?: boolean | null;
+  /**
+   * Replaces the text of the status banner. Leave empty to restore the automatic message.
+   */
+  customStatusMessage?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1452,24 +1463,27 @@ export interface SettingsSelect<T extends boolean = true> {
   siteName?: T;
   siteDescription?: T;
   footerText?: T;
-  autoRefreshMinutes?: T;
-  autoRefreshShowInterval?: T;
   metaTitle?: T;
   metaDescription?: T;
   historyMetaTitle?: T;
   historyMetaDescription?: T;
-  favicon?: T;
-  logoLight?: T;
-  logoDark?: T;
-  maintenanceModeEnabled?: T;
-  customStatusMessage?: T;
   lagebildVariant?: T;
   lagebildPeriodDays?: T;
   lagebildBarHours?: T;
-  lagebildCacheMinutes?: T;
   statusBoxEntries?: T;
   statusBoxContent?: T;
   statusBoxesPlacement?: T;
+  maintenanceTerminalRetentionHours?: T;
+  autoRefreshMinutes?: T;
+  autoRefreshShowInterval?: T;
+  lagebildCacheMinutes?: T;
+  favicon?: T;
+  logoLight?: T;
+  logoDark?: T;
+  timezone?: T;
+  dateLocale?: T;
+  locale?: T;
+  weekStartsOn?: T;
   availabilityTarget?: T;
   reportHeatEndedStyle?: T;
   reportSheetActiveStyle?: T;
@@ -1482,11 +1496,17 @@ export interface SettingsSelect<T extends boolean = true> {
         words?: T;
         id?: T;
       };
-  maintenanceTerminalRetentionHours?: T;
-  timezone?: T;
-  dateLocale?: T;
-  locale?: T;
-  weekStartsOn?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "status-message_select".
+ */
+export interface StatusMessageSelect<T extends boolean = true> {
+  maintenanceModeEnabled?: T;
+  customStatusMessage?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

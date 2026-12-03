@@ -183,15 +183,25 @@ The admin panel has three configuration sections under **Configuration**:
 
 ### Site Settings
 
-Access **Configuration → Site Settings** (Konfiguration → Website-Einstellungen). The page has seven tabs:
+Access **Configuration → Site Settings** (Konfiguration → Website-Einstellungen). The page has six tabs:
 
 - **General** (Allgemein): **Site Name**, **Site Description**, **Footer Text** and, in a collapsed section, the **SEO** meta titles and descriptions
 - **Start page** (Startseite): **Display** (List (original), Situation overview A, or Situation overview B), **Look-back period**, **Bar period**, **Entries per box**, **Content of the boxes**, **Boxes on narrow screens** and **Maintenance retention (hours)**. The fields for the situation overview are hidden for "List (original)" (see [Situation Overview](../admin/situation-overview.md))
 - **Refresh** (Aktualisierung): **Reload the page automatically**, **Name the interval in the display** and **Cache of the situation overview**
 - **Appearance** (Erscheinungsbild): **Favicon** and the light and dark theme **Logos**
 - **Localization** (Lokalisierung): Timezone, locale, and week start (see below)
-- **Status message** (Statusmeldung): Maintenance mode and custom status message
 - **Availability report** (Verfügbarkeitsbericht): availability target, display of ended services and active marks, and the rules that classify old incidents
+
+#### Status message
+
+Maintenance mode and the custom status message have their own page: **Status → Status message** (Status → Statusmeldung). Only administrators see it. ServiceDesk and product managers can neither read nor change it, also not through the API. Before this change both fields sat in the site settings, which every signed-in user can read. The values moved to the new page automatically with the update.
+
+| Field | Effect |
+|---|---|
+| **Enable Maintenance Mode** (Wartungsmodus aktivieren) | Shows the maintenance notice on the whole status page and overrides the status of all services. It applies to the status page as a whole, not to the maintenance of single services. |
+| **Custom Status Message** (Eigene Statusmeldung) | Replaces the text of the status banner. Leave it empty to restore the automatic message. |
+
+The public status endpoint (`GET /api/v1/status`) reports both: `status` is `maintenance` while the mode is on, and `message` carries the custom text or `null`.
 
 #### Localization
 

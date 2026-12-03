@@ -1,5 +1,5 @@
 import type { Where } from 'payload'
-import type { Service, Setting } from '@/payload-types'
+import type { Service, Setting, StatusMessage } from '@/payload-types'
 
 export type ServiceStatus = Service['status']
 
@@ -30,9 +30,9 @@ const severityOrder: ServiceStatus[] = ['major', 'partial', 'degraded', 'mainten
 /** Worst service status wins; the global maintenance mode flag overrides everything. */
 export function computeOverallStatus(
   services: Array<Pick<Service, 'status'>>,
-  settings: Pick<Setting, 'maintenanceModeEnabled'>,
+  statusMessage: Pick<StatusMessage, 'maintenanceModeEnabled'>,
 ): ServiceStatus {
-  if (settings.maintenanceModeEnabled) return 'maintenance'
+  if (statusMessage.maintenanceModeEnabled) return 'maintenance'
   const statuses = new Set(services.map((s) => s.status || 'operational'))
   return severityOrder.find((status) => statuses.has(status)) ?? 'operational'
 }

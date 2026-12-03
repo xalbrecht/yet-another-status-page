@@ -333,28 +333,6 @@ export const Settings: GlobalConfig = {
           ],
         },
         {
-          label: ta('Status message'),
-          fields: [
-            {
-              name: 'maintenanceModeEnabled',
-              type: 'checkbox',
-              defaultValue: false,
-              label: ta('Enable Maintenance Mode'),
-              admin: {
-                description: ta('Force display of maintenance banner regardless of service status'),
-              },
-            },
-            {
-              name: 'customStatusMessage',
-              type: 'textarea',
-              label: ta('Custom Status Message'),
-              admin: {
-                description: ta('Override the default status banner message (leave empty to use automatic)'),
-              },
-            },
-          ],
-        },
-        {
           label: ta('Availability report'),
           fields: [
             {

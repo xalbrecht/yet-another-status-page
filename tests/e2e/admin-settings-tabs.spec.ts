@@ -17,7 +17,6 @@ const TABS: Array<{ label: RegExp; fields: string[] }> = [
   { label: /^(Refresh|Aktualisierung)$/, fields: ['autoRefreshMinutes'] },
   { label: /^(Appearance|Erscheinungsbild)$/, fields: ['favicon', 'logoLight', 'logoDark'] },
   { label: /^(Localization|Lokalisierung)$/, fields: ['timezone', 'locale', 'weekStartsOn'] },
-  { label: /^(Status message|Statusmeldung)$/, fields: ['maintenanceModeEnabled', 'customStatusMessage'] },
   { label: /^(Availability report|Verfügbarkeitsbericht)$/, fields: ['availabilityTarget', 'reportHeatEndedStyle', 'reportSheetActiveStyle', 'classificationRules'] },
 ]
 
@@ -44,7 +43,7 @@ test.describe('Admin: Website-Einstellungen in Reitern', { tag: ['@admin', '@sys
   // Payload merkt sich je Benutzer, welche Abschnitte zu sind: vor jedem Test auf den Ausgangszustand
   test.beforeEach(async ({ request }) => { await resetAdminPreferences(request) })
 
-  test('sieben Reiter, jedes Feld steht unter seinem Reiter', async ({ page }) => {
+  test('sechs Reiter, jedes Feld steht unter seinem Reiter', async ({ page }) => {
     await updateSettings({ lagebildVariant: 'a', autoRefreshMinutes: 'off' })
     await openSettings(page)
     await expect(page.locator('.tabs-field__tab-button')).toHaveCount(TABS.length)

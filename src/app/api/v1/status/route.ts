@@ -1,4 +1,4 @@
-import { getSettings } from '@/lib/payload'
+import { getSettings, getStatusMessage } from '@/lib/payload'
 import { computeOverallStatus } from '@/lib/status-data'
 import { findIncidents, findMaintenanceServiceIds, findMaintenances, findServicesAndGroups } from '@/lib/api/v1/queries'
 import { serializeIncident, serializeMaintenance, serializeServiceGroups } from '@/lib/api/v1/serializers'
@@ -9,8 +9,9 @@ export const dynamic = 'force-dynamic'
 export { OPTIONS } from '@/lib/api/v1/respond'
 
 export const GET = handle(async (request) => {
-  const [settings, { groups, services }, incidents, maintenances, maintenanceServiceIds] = await Promise.all([
+  const [settings, statusMessage, { groups, services }, incidents, maintenances, maintenanceServiceIds] = await Promise.all([
     getSettings(),
+    getStatusMessage(),
     findServicesAndGroups(),
     findIncidents({ status: 'active', page: 1, limit: 50 }),
     findMaintenances({ status: 'active', page: 1, limit: 50 }),
@@ -18,8 +19,8 @@ export const GET = handle(async (request) => {
   ])
 
   const body: PublicStatus = {
-    status: computeOverallStatus(services, settings),
-    message: settings.customStatusMessage || null,
+    status: computeOverallStatus(services, statusMessage),
+    message: statusMessage.customStatusMessage || null,
     siteName: settings.siteName,
     serviceGroups: serializeServiceGroups(groups, services, maintenanceServiceIds),
     activeIncidents: incidents.docs.map(serializeIncident),

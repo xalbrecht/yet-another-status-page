@@ -2,13 +2,15 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Settings } from '@/globals/Settings'
 
-type AnyField = { name?: string; fields?: AnyField[]; [key: string]: unknown }
+type AnyField = { name?: string; fields?: AnyField[]; tabs?: AnyField[]; [key: string]: unknown }
 
 function findField(fields: AnyField[], name: string): AnyField | undefined {
   for (const field of fields) {
     if (field.name === name) return field
-    if (field.fields) {
-      const nested = findField(field.fields, name)
+    // Reiter (Issue #310) haben `fields` in `tabs`, Blöcke und Gruppen direkt in `fields`
+    const children = [...(field.fields ?? []), ...(field.tabs ?? []).flatMap((tab) => tab.fields ?? [])]
+    if (children.length) {
+      const nested = findField(children, name)
       if (nested) return nested
     }
   }
@@ -41,8 +43,8 @@ test('statusBoxesPlacement: before oder after, Voreinstellung before', () => {
   assert.equal(field('statusBoxesPlacement').defaultValue, 'before')
 })
 
-test('die drei Felder sind bei Variante C (off) ausgeblendet', () => {
-  for (const name of ['statusBoxEntries', 'statusBoxContent', 'statusBoxesPlacement']) {
+test('die fünf Felder, die nur das Lagebild betreffen, sind bei Variante C (off) ausgeblendet', () => {
+  for (const name of ['lagebildPeriodDays', 'lagebildBarHours', 'statusBoxEntries', 'statusBoxContent', 'statusBoxesPlacement']) {
     const condition = (field(name).admin as { condition?: (data: Record<string, unknown>) => boolean }).condition
     assert.ok(condition, `${name} hat keine Bedingung`)
     assert.equal(condition({ lagebildVariant: 'off' }), false)

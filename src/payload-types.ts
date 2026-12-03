@@ -1171,7 +1171,7 @@ export interface Setting {
     [k: string]: unknown;
   } | null;
   /**
-   * How often the public page updates itself in the visitor's browser. Off: no update, the cache of the situation overview applies (block "Situation overview"). Otherwise this interval is also the cache duration and a display below the header shows when the data was calculated. Reloading pauses while a window is open, an input field has focus or the tab is not visible.
+   * How often the public page updates itself in the visitor's browser. Off: no update, the cache of the situation overview applies (field "Cache of the situation overview" below). Otherwise this interval is also the cache duration and a display below the header shows when the data was calculated. Reloading pauses while a window is open, an input field has focus or the tab is not visible.
    */
   autoRefreshMinutes?: ('off' | '1' | '3' | '5' | '10') | null;
   /**
@@ -1215,7 +1215,7 @@ export interface Setting {
    */
   customStatusMessage?: string | null;
   /**
-   * Layout of the start page. "Situation overview A" and "Situation overview B" show the situation overview on the left and boxes for disruptions and maintenance on the right. A shows tiles, a click shows the services with bars. B shows a small bar in every tile. "List (original)" is the simple list without situation overview. The three settings below apply to the situation overview (A and B) only.
+   * Layout of the start page. "Situation overview A" and "Situation overview B" show the situation overview on the left and boxes for disruptions and maintenance on the right. A shows tiles, a click shows the services with bars. B shows a small bar in every tile. "List (original)" is the simple list without situation overview. The settings below apply to the situation overview (A and B) only. For "List (original)" they are hidden.
    */
   lagebildVariant?: ('off' | 'a' | 'b') | null;
   /**

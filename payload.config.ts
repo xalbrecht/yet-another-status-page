@@ -109,8 +109,8 @@ export default buildConfig({
     components: {
       beforeDashboard: ['@/components/admin/DashboardWidgets#DashboardWidgets', '@/components/admin/SystemInfo#SystemCard'],
       afterNavLinks: [
-        '@/components/admin/availability-report/AvailabilityReportNavLink#AvailabilityReportNavLink',
-        '@/components/admin/status-log/StatusLogNavLink#StatusLogNavLink',
+        '@/components/admin/nav/NavGroups#AvailabilityNavGroup',
+        '@/components/admin/nav/NavGroups#HelpersNavGroup',
         '@/components/admin/SystemInfo#SystemNavLine',
       ],
       views: {

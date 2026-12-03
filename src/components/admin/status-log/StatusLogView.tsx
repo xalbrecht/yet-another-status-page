@@ -5,7 +5,7 @@ import { useAdminText, type AdminText } from '@/lib/i18n/admin-client'
 import { formatZonedDateTime } from '@/lib/zoned-format'
 
 /**
- * Darstellung der Seite „Statusprotokoll pflegen“. Reine Komponente ohne Zustand: Die Ergebnisse und die Funktionen
+ * Darstellung der Seite „Alte Störungen nachrechnen“. Reine Komponente ohne Zustand: Die Ergebnisse und die Funktionen
  * für die Schaltflächen kommen von außen. „Ausführen“ ist erst nach einer Vorschau bedienbar, die Umwandlung
  * zusätzlich erst, wenn die Sicherung der Datenbank bestätigt ist.
  */
@@ -66,7 +66,7 @@ export function StatusLogView(props: StatusLogViewProps) {
 
   return (
     <div className="status-log">
-      <h1>{ta('Maintain the status log')}</h1>
+      <h1>{ta('Recalculate old incidents')}</h1>
       {error && <p className="status-log__error" role="alert">{error}</p>}
 
       <section className="status-log__section">

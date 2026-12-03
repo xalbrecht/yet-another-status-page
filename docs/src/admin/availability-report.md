@@ -1,8 +1,8 @@
 # Availability Report
 
-The availability report (Verfügbarkeitsbericht, `/admin/verfuegbarkeitsbericht`, menu entry below the collections) shows how available the services were in a period. It is meant for management and product managers. Only signed-in users can open it. The page has two views, **Overall report** and **Group reports** (see [Views](#views)).
+The availability report (Verfügbarkeitsbericht, `/admin/verfuegbarkeitsbericht`, menu group **Availability**) shows how available the services were in a period. It is meant for management and product managers. Only signed-in users can open it. The page has two views, **Overall report** and **Group reports** (see [Views](#views)).
 
-The report calculates from the status log (see [Maintaining the Status Log](./status-log-maintenance.md)). It does not read incidents.
+The report calculates from the status log (see [Recalculating Old Incidents](./status-log-maintenance.md)). It does not read incidents.
 
 ## Selection
 

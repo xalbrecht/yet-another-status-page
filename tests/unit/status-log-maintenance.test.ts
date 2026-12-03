@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { isStatusLogMaintenanceDisabled } from '@/lib/status-log-maintenance'
 
-test('ohne Variable bleibt „Statusprotokoll pflegen“ aktiv', () => {
+test('ohne Variable bleibt „Alte Störungen nachrechnen“ aktiv', () => {
   assert.equal(isStatusLogMaintenanceDisabled({}), false)
 })
 

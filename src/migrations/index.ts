@@ -42,6 +42,7 @@ import * as migration_20261127_100000_subscribers_all_groups_not_null from './20
 import * as migration_20261128_100000_settings_lagebild_cache_minutes from './20261128_100000_settings_lagebild_cache_minutes';
 import * as migration_20261129_100000_settings_auto_refresh_minutes from './20261129_100000_settings_auto_refresh_minutes';
 import * as migration_20261130_100000_settings_auto_refresh_show_interval from './20261130_100000_settings_auto_refresh_show_interval';
+import * as migration_20261203_100000_add_status_message_global from './20261203_100000_add_status_message_global';
 
 export const migrations = [
   {
@@ -263,5 +264,10 @@ export const migrations = [
     up: migration_20261130_100000_settings_auto_refresh_show_interval.up,
     down: migration_20261130_100000_settings_auto_refresh_show_interval.down,
     name: '20261130_100000_settings_auto_refresh_show_interval',
+  },
+  {
+    up: migration_20261203_100000_add_status_message_global.up,
+    down: migration_20261203_100000_add_status_message_global.down,
+    name: '20261203_100000_add_status_message_global',
   },
 ];

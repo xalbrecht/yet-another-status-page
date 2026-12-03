@@ -2,7 +2,7 @@ import { activeServiceWhereNow } from '@/lib/service-lifecycle'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { getIncidentStatus } from '@/collections/Incidents'
-import { getCachedPayload, getSettings } from '@/lib/payload'
+import { getCachedPayload, getSettings, getStatusMessage } from '@/lib/payload'
 import { computeOverallStatus, visibleMaintenanceWhere, type ServiceStatus } from '@/lib/status-data'
 import { cn, getMediaUrl } from '@/lib/utils'
 import { Header } from '@/components/status/Header'
@@ -67,7 +67,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function getStatusData(requestedPeriod: unknown, requestedBar: unknown) {
   const payload = await getCachedPayload()
-  const settings = await getSettings()
+  const [settings, statusMessage] = await Promise.all([getSettings(), getStatusMessage()])
   const { t, tf, lang } = translatorsFor()
   const dt = resolveDateTimeConfig(settings)
 
@@ -230,7 +230,7 @@ async function getStatusData(requestedPeriod: unknown, requestedBar: unknown) {
     })
   )
 
-  const overallStatus = computeOverallStatus(services.docs, settings)
+  const overallStatus = computeOverallStatus(services.docs, statusMessage)
 
   // Lagebild nur laden, wenn es in den Website-Einstellungen aktiviert ist
   const lagebildVariant = settings.lagebildVariant ?? 'off'
@@ -287,6 +287,7 @@ async function getStatusData(requestedPeriod: unknown, requestedBar: unknown) {
     defaultPeriodDays,
     defaultBarHours,
     settings,
+    statusMessage,
     overallStatus,
     maintenanceBar,
     maintenanceNotices,
@@ -309,6 +310,7 @@ export default async function StatusPage({
   const {
     boxes,
     settings,
+    statusMessage,
     overallStatus,
     maintenanceBar,
     maintenanceNotices,
@@ -339,7 +341,7 @@ export default async function StatusPage({
       <main className={cn('mx-auto w-full flex-1 px-4 py-8 sm:px-6', boxes ? 'max-w-6xl' : 'max-w-4xl')}>
         {/* Status Banner */}
         <section className="mb-8 animate-fade-in">
-          <StatusBanner status={overallStatus} message={settings.customStatusMessage ?? undefined} />
+          <StatusBanner status={overallStatus} message={statusMessage.customStatusMessage ?? undefined} />
           {maintenanceBar && <MaintenanceBar text={maintenanceBar} outlined={overallStatus === 'maintenance'} />}
         </section>
 

@@ -66,17 +66,24 @@ export const SCOPED_RIGHTS: ReadonlySet<Right> = new Set<Right>([
 
 const SCOPED_ROLES: readonly ScopedRole[] = ['servicedesk', 'produktmanager']
 
+/** Rechte einer Rolle in der Matrix. Nur eigene Einträge zählen (kein `constructor` o. Ä.) und nur Listen. */
+function rightsOfRole(matrix: RightMatrix, role: string): readonly string[] {
+  if (!Object.hasOwn(matrix, role)) return []
+  const list: unknown = matrix[role as Role]
+  return Array.isArray(list) ? (list as string[]) : []
+}
+
 /** Hat der Benutzer das Recht? Admin immer, sonst über die Rollen und die Matrix. */
 export function can(user: RoleUser, right: Right, matrix: RightMatrix = DEFAULT_MATRIX): boolean {
   if (hasRole(user, 'admin')) return true
   const roles = user?.roles
   if (!Array.isArray(roles)) return false
-  return roles.some((role) => matrix[role]?.includes(right) === true)
+  return roles.some((role) => rightsOfRole(matrix, role).includes(right))
 }
 
 /** Rollen mit Gruppenbereich (ServiceDesk, Produktmanager), die das Recht tragen. */
 export function scopedRolesOf(right: Right, matrix: RightMatrix = DEFAULT_MATRIX): ScopedRole[] {
-  return SCOPED_ROLES.filter((role) => matrix[role]?.includes(right) === true)
+  return SCOPED_ROLES.filter((role) => rightsOfRole(matrix, role).includes(right))
 }
 
 /**

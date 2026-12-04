@@ -114,3 +114,15 @@ test('reportScopeOf: Admin „alle“, Produktmanager sein Bereich, anonym im Te
   assert.equal(reportScopeOf(null), 'all')
   assert.deepEqual(reportScopeOf(deskGroups), [])
 })
+
+test('Rollennamen wie Eigenschaften von Object.prototype lösen keinen Fehler aus und geben kein Recht', () => {
+  for (const name of ['constructor', 'toString', '__proto__', 'hasOwnProperty']) {
+    const user = { roles: [name] } as unknown as RoleUser
+    for (const right of RIGHTS) assert.equal(can(user, right), false, `${name} / ${right}`)
+  }
+})
+
+test('Matrixeintrag, der keine Liste ist, zählt nicht (kein Teilstring-Treffer)', () => {
+  const matrix = { servicedesk: 'xx incidents.read yy' } as unknown as Parameters<typeof can>[2]
+  assert.equal(can(deskGroups, 'incidents.read', matrix), false)
+})

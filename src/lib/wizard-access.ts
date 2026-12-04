@@ -1,4 +1,5 @@
-import { groupScope, hasAnyRole, type GroupScope, type RoleUser } from '@/lib/roles'
+import { DEFAULT_MATRIX, can, scopeOf, type RightMatrix } from '@/lib/rights'
+import type { GroupScope, RoleUser } from '@/lib/roles'
 
 /** Art einer Meldung im Assistenten „Neu erstellen mit Vorlage“. */
 export type WizardKind = 'incident' | 'maintenance'
@@ -8,14 +9,14 @@ export type WizardKind = 'incident' | 'maintenance'
  * Störungen legen Admin und ServiceDesk an, Wartungen zusätzlich der Produktmanager.
  * Die Bereiche gelten je Art: Hat ein Konto beide Rollen, gilt für Störungen nur der Bereich des ServiceDesk.
  */
-export function wizardAccess(user: RoleUser): { kinds: WizardKind[]; incidentScope: GroupScope; maintenanceScope: GroupScope } {
+export function wizardAccess(user: RoleUser, matrix: RightMatrix = DEFAULT_MATRIX): { kinds: WizardKind[]; incidentScope: GroupScope; maintenanceScope: GroupScope } {
   const kinds: WizardKind[] = []
-  if (hasAnyRole(user, ['admin', 'servicedesk'])) kinds.push('incident')
-  if (hasAnyRole(user, ['admin', 'servicedesk', 'produktmanager'])) kinds.push('maintenance')
+  if (can(user, 'incidents.write', matrix)) kinds.push('incident')
+  if (can(user, 'maintenances.write', matrix)) kinds.push('maintenance')
   return {
     kinds,
-    incidentScope: groupScope(user, ['servicedesk']),
-    maintenanceScope: groupScope(user, ['servicedesk', 'produktmanager']),
+    incidentScope: scopeOf(user, 'incidents.write', matrix),
+    maintenanceScope: scopeOf(user, 'maintenances.write', matrix),
   }
 }
 

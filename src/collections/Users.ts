@@ -3,7 +3,7 @@ import { isLocalLoginDisabled } from '@/lib/oidc'
 import { isDemoMode, getDemoUserEmail } from '@/lib/demo'
 import { getServerUrl } from '@/lib/utils'
 import { ta } from '@/lib/i18n/admin'
-import { adminOnly, adminOnlyField, adminOrSelf } from '@/lib/access'
+import { adminOnlyField, rightOnly, rightOrSelf } from '@/lib/access'
 import { ROLES, hasAnyRole, hasRole, type Role, type RoleUser } from '@/lib/roles'
 
 const isProduction = process.env.NODE_ENV === 'production'
@@ -98,11 +98,11 @@ export const Users: CollectionConfig = {
   access: {
     // Zugang zum Admin-Bereich nur mit mindestens einer Rolle
     admin: ({ req: { user } }) => hasAnyRole(user as RoleUser, ROLES),
-    // Admins verwalten alle Benutzer, alle anderen sehen und ändern nur den eigenen Datensatz (ohne Rollenfelder)
-    read: adminOrSelf,
-    create: adminOnly,
-    update: adminOrSelf,
-    delete: adminOnly,
+    // Wer `users.manage` trägt (Vorgabe: Admin), verwaltet alle Benutzer, alle anderen sehen und ändern nur den eigenen Datensatz (ohne Rollenfelder)
+    read: rightOrSelf('users.manage'),
+    create: rightOnly('users.manage'),
+    update: rightOrSelf('users.manage'),
+    delete: rightOnly('users.manage'),
   },
   hooks: {
     // Der erste Benutzer einer leeren Installation wird Admin, sonst sperrt sich die Erstinstallation aus

@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { publicRead, rolesAccess } from '@/lib/access'
+import { publicRead, rightAccess } from '@/lib/access'
 import { refusal } from '@/lib/api-refusal'
 import { ta } from '@/lib/i18n/admin'
 import { DEFAULT_GROUP_ICON } from '@/lib/group-icons'
@@ -17,9 +17,9 @@ export const ServiceGroups: CollectionConfig = {
   orderable: true,
   access: {
     read: publicRead,
-    create: rolesAccess(['admin']),
-    update: rolesAccess(['admin']),
-    delete: rolesAccess(['admin']),
+    create: rightAccess('services.write'),
+    update: rightAccess('services.write'),
+    delete: rightAccess('services.write'),
   },
   hooks: {
     // Name, Symbol und Reihenfolge der Gruppen stehen im zwischengespeicherten Lagebild

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import { headers } from 'next/headers'
 import config from '@payload-config'
-import { requireRoles } from '@/lib/route-auth'
+import { requireRight } from '@/lib/route-auth'
 import { sendEmail, verifySmtp } from '@/lib/email'
 import { ta } from '@/lib/i18n/admin'
 import { parseRecipients } from '@/lib/report/export/recipients'
@@ -27,7 +27,7 @@ const fail = (code: Code, error: string, status: number, extra: Record<string, u
 export async function POST(request: NextRequest) {
   try {
     const payload = await getPayload({ config })
-    const auth = await requireRoles(payload, await headers(), ['admin', 'produktmanager'])
+    const auth = await requireRight(payload, await headers(), 'report.send')
     if (!auth.ok) return fail(auth.status === 401 ? 'unauthorized' : 'forbidden', auth.message, auth.status)
 
     const search: Record<string, string | string[] | undefined> = {}

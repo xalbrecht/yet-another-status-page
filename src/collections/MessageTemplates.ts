@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { rolesAccess } from '@/lib/access'
+import { rightAccess } from '@/lib/access'
 import { ta } from '@/lib/i18n/admin'
 import { incidentStatusOptions } from './Incidents'
 import { maintenanceStatusOptions } from './Maintenances'
@@ -39,10 +39,10 @@ export const MessageTemplates: CollectionConfig = {
     ),
   },
   access: {
-    read: rolesAccess(['admin', 'servicedesk']),
-    create: rolesAccess(['admin', 'servicedesk']),
-    update: rolesAccess(['admin', 'servicedesk']),
-    delete: rolesAccess(['admin', 'servicedesk']),
+    read: rightAccess('templates.manage'),
+    create: rightAccess('templates.manage'),
+    update: rightAccess('templates.manage'),
+    delete: rightAccess('templates.manage'),
   },
   hooks: {
     beforeChange: [

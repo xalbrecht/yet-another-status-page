@@ -1,5 +1,6 @@
 import type { Access, FieldAccess, Payload, PayloadRequest, Where } from 'payload'
-import { groupScope, hasAnyRole, hasRole, scopeAllows, type Role, type RoleUser, type ScopedRole } from '@/lib/roles'
+import { hasRole, type RoleUser } from '@/lib/roles'
+import { DEFAULT_MATRIX, can, scopeAllowsRight, scopeOf, type Right, type RightMatrix } from '@/lib/rights'
 
 /**
  * Access control helpers
@@ -24,20 +25,38 @@ export const allowRequest = (user: unknown): boolean => isTestMode() && !user
  */
 export const publicRead: Access = () => true
 
-/** Rollen, die Gruppenbereiche haben (Admin gilt immer für alle Gruppen). */
-type ScopedRoles = readonly ScopedRole[]
-
-/** Angemeldet mit einer der Rollen. Im Testmodus sind anonyme Anfragen erlaubt. */
-export const rolesAccess =
-  (roles: readonly Role[]): Access =>
+/** Angemeldet mit dem Recht. Im Testmodus sind anonyme Anfragen erlaubt. */
+export const rightAccess =
+  (right: Right, matrix: RightMatrix = DEFAULT_MATRIX): Access =>
   ({ req: { user } }) =>
-    allowRequest(user) || hasAnyRole(user as RoleUser, roles)
+    allowRequest(user) || can(user as RoleUser, right, matrix)
 
-/** Feldrecht mit denselben Regeln wie `rolesAccess`. */
-export const rolesFieldAccess =
-  (roles: readonly Role[]): FieldAccess =>
+/** Feldrecht mit denselben Regeln wie `rightAccess`. */
+export const rightFieldAccess =
+  (right: Right, matrix: RightMatrix = DEFAULT_MATRIX): FieldAccess =>
   ({ req: { user } }) =>
-    allowRequest(user) || hasAnyRole(user as RoleUser, roles)
+    allowRequest(user) || can(user as RoleUser, right, matrix)
+
+/** Nur mit dem Recht. Ein Testmodus ohne Anmeldung gilt hier nicht (Benutzerverwaltung ändert sich nie anonym). */
+export const rightOnly =
+  (right: Right, matrix: RightMatrix = DEFAULT_MATRIX): Access =>
+  ({ req: { user } }) =>
+    can(user as RoleUser, right, matrix)
+
+/** Feldrecht nur mit dem Recht, wie `rightOnly`. */
+export const rightOnlyField =
+  (right: Right, matrix: RightMatrix = DEFAULT_MATRIX): FieldAccess =>
+  ({ req: { user } }) =>
+    can(user as RoleUser, right, matrix)
+
+/** Mit dem Recht alle Datensätze, sonst nur der eigene. Ohne Anmeldung nichts. */
+export const rightOrSelf =
+  (right: Right, matrix: RightMatrix = DEFAULT_MATRIX): Access =>
+  ({ req: { user } }) => {
+    if (!user) return false
+    if (can(user as RoleUser, right, matrix)) return true
+    return { id: { equals: user.id } }
+  }
 
 /** Kennungen der betroffenen Dienste eines gespeicherten Dokuments. */
 const serviceIdsOf = (doc: unknown): string[] => {
@@ -47,16 +66,16 @@ const serviceIdsOf = (doc: unknown): string[] => {
 }
 
 /**
- * Lesen von Störungen und Wartungen: Ohne Anmeldung und ohne Rolle wie bisher öffentlich. Mit Rolle ServiceDesk oder
- * Produktmanager nur Meldungen, bei denen mindestens ein betroffener Dienst in einer erlaubten Gruppe liegt.
+ * Lesen von Störungen und Wartungen: Ohne Anmeldung und ohne das Recht wie bisher öffentlich. Wer das Recht trägt (ServiceDesk,
+ * Produktmanager), sieht nur Meldungen, bei denen mindestens ein betroffener Dienst in einer erlaubten Gruppe liegt.
  */
 export const groupScopedRead =
-  (roles: ScopedRoles): Access =>
+  (right: Right, matrix: RightMatrix = DEFAULT_MATRIX): Access =>
   ({ req: { user } }) => {
     const u = user as RoleUser
     if (!user || hasRole(u, 'admin')) return true
-    if (!hasAnyRole(u, roles)) return true
-    const scope = groupScope(u, roles)
+    if (!can(u, right, matrix)) return true
+    const scope = scopeOf(u, right, matrix)
     if (scope === 'all') return true
     if (scope.length === 0) return false
     return { 'affectedServices.group': { in: scope } }
@@ -68,24 +87,24 @@ export const groupScopedRead =
  * Speichern in `validateGroupScope` geprüft.
  */
 export const groupScopedWrite =
-  (collection: 'incidents' | 'maintenances', roles: ScopedRoles): Access =>
+  (collection: 'incidents' | 'maintenances', right: Right, matrix: RightMatrix = DEFAULT_MATRIX): Access =>
   async ({ req, id }) => {
     const { user, payload } = req
     if (allowRequest(user)) return true
     const u = user as RoleUser
     if (hasRole(u, 'admin')) return true
-    if (!hasAnyRole(u, roles)) return false
-    const scope = groupScope(u, roles)
+    if (!can(u, right, matrix)) return false
+    const scope = scopeOf(u, right, matrix)
     if (scope === 'all') return true
     if (id === undefined || id === null || scope.length === 0) return false
     const doc = await payload.findByID({ collection, id, depth: 0, overrideAccess: true, disableErrors: true, req })
     if (!doc) return false
     const groups = await groupIdsOfServices(payload, serviceIdsOf(doc), req)
-    return scopeAllows(u, roles, groups ?? [], 'all')
+    return scopeAllowsRight(u, right, groups ?? [], 'all', matrix)
   }
 
-/** Rollen, die Benachrichtigungen bearbeiten, und ihre Gruppenbereiche. */
-const notificationRoles = ['servicedesk'] as const
+/** Recht, an dem Entwürfe und Benachrichtigungen hängen. */
+const NOTIFICATIONS = 'notifications.manage' as const
 
 /**
  * Lesen von Benachrichtigungen: Admin alles, ServiceDesk Entwürfe und Benachrichtigungen, deren Störung oder Wartung
@@ -96,8 +115,8 @@ export const notificationScopedRead: Access = ({ req: { user } }) => {
   if (allowRequest(user)) return true
   const u = user as RoleUser
   if (hasRole(u, 'admin')) return true
-  if (!hasAnyRole(u, notificationRoles)) return false
-  const scope = groupScope(u, notificationRoles)
+  if (!can(u, NOTIFICATIONS)) return false
+  const scope = scopeOf(u, NOTIFICATIONS)
   if (scope === 'all') return true
   if (scope.length === 0) return false
   const where: Where = {
@@ -117,7 +136,7 @@ const notificationScopeAllows = async (
   req: PayloadRequest,
 ): Promise<boolean> => {
   const groups = await notificationGroupIds(payload, notification, req)
-  return scopeAllows(user, notificationRoles, groups ?? [], 'all')
+  return scopeAllowsRight(user, NOTIFICATIONS, groups ?? [], 'all')
 }
 
 /**
@@ -130,7 +149,7 @@ export const notificationScopedCreate: Access = async ({ req, data }) => {
   if (allowRequest(user)) return true
   const u = user as RoleUser
   if (hasRole(u, 'admin')) return true
-  if (!hasAnyRole(u, notificationRoles)) return false
+  if (!can(u, NOTIFICATIONS)) return false
   return notificationScopeAllows(payload, u, data ?? {}, req)
 }
 
@@ -143,8 +162,8 @@ export const notificationScopedWrite: Access = async ({ req, id, data }) => {
   if (allowRequest(user)) return true
   const u = user as RoleUser
   if (hasRole(u, 'admin')) return true
-  if (!hasAnyRole(u, notificationRoles)) return false
-  if (groupScope(u, notificationRoles) === 'all') return true
+  if (!can(u, NOTIFICATIONS)) return false
+  if (scopeOf(u, NOTIFICATIONS) === 'all') return true
   if (id === undefined || id === null) return false
   const stored = await payload.findByID({ collection: 'notifications', id, depth: 0, overrideAccess: true, disableErrors: true, req })
   if (!stored) return false
@@ -156,30 +175,20 @@ export const notificationScopedWrite: Access = async ({ req, id, data }) => {
   return true
 }
 
-/** Statusprotokoll: Admin und Produktmanager, der Produktmanager nur für Dienste seiner Gruppen. */
+/** Statusprotokoll lesen (`statuslog.read`): Admin und Produktmanager, der Produktmanager nur für Dienste seiner Gruppen. */
 export const statusEventsRead: Access = ({ req: { user } }) => {
   if (allowRequest(user)) return true
   const u = user as RoleUser
   if (hasRole(u, 'admin')) return true
-  if (!hasRole(u, 'produktmanager')) return false
-  const scope = groupScope(u, ['produktmanager'])
+  if (!can(u, 'statuslog.read')) return false
+  const scope = scopeOf(u, 'statuslog.read')
   if (scope === 'all') return true
   if (scope.length === 0) return false
   return { 'service.group': { in: scope } }
 }
 
-/** Nur Admins. Ein Testmodus ohne Anmeldung gilt hier nicht: Benutzer und Rollen ändern sich nie anonym. */
-export const adminOnly: Access = ({ req: { user } }) => hasRole(user as RoleUser, 'admin')
-
 /** Feldrecht: nur Admins lesen oder ändern das Feld, etwa die Rollen eines Benutzers. */
 export const adminOnlyField: FieldAccess = ({ req: { user } }) => hasRole(user as RoleUser, 'admin')
-
-/** Admins sehen und ändern alle Datensätze, andere Angemeldete nur den eigenen. */
-export const adminOrSelf: Access = ({ req: { user } }) => {
-  if (!user) return false
-  if (hasRole(user as RoleUser, 'admin')) return true
-  return { id: { equals: user.id } }
-}
 
 /**
  * Dienstgruppen der Dienste mit den Kennungen `serviceIds`, ohne Doppelte. `null`, wenn ein Dienst fehlt oder keine

@@ -1,5 +1,5 @@
 import type { GlobalConfig } from 'payload'
-import { rolesAccess } from '@/lib/access'
+import { rightAccess } from '@/lib/access'
 import { TIMEZONE_OPTIONS } from '@/lib/datetime'
 import { ta } from '@/lib/i18n/admin'
 import { translatorsFor } from '@/lib/i18n/translators'
@@ -12,7 +12,7 @@ export const Settings: GlobalConfig = {
   },
   access: {
     read: () => true,
-    update: rolesAccess(['admin']),
+    update: rightAccess('settings.manage'),
   },
   fields: [
     // Die Reiter sind unbenannt: Feldnamen und Datenstruktur bleiben wie in den früheren Blöcken (Issue #310).

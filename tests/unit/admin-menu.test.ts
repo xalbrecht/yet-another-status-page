@@ -31,3 +31,13 @@ test('gesperrte Nachrechnung: Administrator behält das Statusprotokoll, die Nac
     availability: true, reportSettings: true, statusLog: true, recompute: false, helpers: true,
   })
 })
+
+test('eine übergebene Matrix ersetzt die Vorgabe: ServiceDesk mit Berichtsrecht sieht Verfügbarkeit und Statusprotokoll', () => {
+  const matrix = { servicedesk: ['report.view', 'statuslog.read'] }
+  assert.deepEqual(adminMenuVisibility(user('servicedesk'), { matrix }), {
+    availability: true, reportSettings: false, statusLog: true, recompute: false, helpers: true,
+  })
+  assert.deepEqual(adminMenuVisibility(user('produktmanager'), { matrix }), {
+    availability: false, reportSettings: false, statusLog: false, recompute: false, helpers: false,
+  })
+})

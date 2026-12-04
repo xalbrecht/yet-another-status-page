@@ -4,25 +4,26 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import { getIncidentStatus } from '@/collections/Incidents'
 import { pendingSubscribersWhere } from '@/lib/subscriber-filter'
-import { requireRoles } from '@/lib/route-auth'
-import { ROLES, groupScope, hasRole, type RoleUser } from '@/lib/roles'
+import { requireAdminAccess } from '@/lib/route-auth'
+import { can, scopeOf } from '@/lib/rights'
+import type { RoleUser } from '@/lib/roles'
 
 const none = Promise.resolve({ totalDocs: 0 })
 
 export async function GET() {
   try {
     const payload = await getPayload({ config })
-    const auth = await requireRoles(payload, await headers(), ROLES)
+    const auth = await requireAdminAccess(payload, await headers())
     if (!auth.ok) return NextResponse.json({ error: auth.message }, { status: auth.status })
-    // Abonnenten zählen nur Admins, Benachrichtigungen Admins und ServiceDesk (ohne Anmeldung im Testmodus alles)
+    // Abonnenten zählen nur mit `subscribers.manage`, Benachrichtigungen mit `notifications.manage` (ohne Anmeldung im Testmodus alles)
     const user = auth.user as RoleUser
-    const isAdmin = !user || hasRole(user, 'admin')
-    const canNotify = isAdmin || hasRole(user, 'servicedesk')
+    const canSubscribers = !user || can(user, 'subscribers.manage')
+    const canNotify = !user || can(user, 'notifications.manage')
     // Störungen, Wartungen und Entwürfe zählen mit den Leserechten des Kontos, wie die Listen dahinter: ServiceDesk und
     // Produktmanager mit Gruppenliste zählen nur Meldungen ihrer Dienstgruppen (Issue #286). Ohne Anmeldung (Testmodus) zählt alles.
     const asUser = user ? { user, overrideAccess: false } : {}
     // Konto mit Gruppenliste (ServiceDesk, Produktmanager): Neben der Zahl des Bereichs steht die Gesamtzahl über alle Gruppen
-    const scoped = Boolean(user) && !isAdmin && groupScope(user, ['servicedesk', 'produktmanager']) !== 'all'
+    const scoped = Boolean(user) && scopeOf(user, 'incidents.read') !== 'all'
 
     // Fetch all stats in parallel
     const [
@@ -47,7 +48,7 @@ export async function GET() {
         ...asUser,
       }) : none,
       // Email subscribers (active only)
-      isAdmin ? payload.count({
+      canSubscribers ? payload.count({
         collection: 'subscribers',
         where: {
           and: [
@@ -57,7 +58,7 @@ export async function GET() {
         },
       }) : none,
       // SMS subscribers (active only)
-      isAdmin ? payload.count({
+      canSubscribers ? payload.count({
         collection: 'subscribers',
         where: {
           and: [
@@ -67,7 +68,7 @@ export async function GET() {
         },
       }) : none,
       // Subscribers waiting for approval (email also: address confirmation)
-      isAdmin ? payload.count({
+      canSubscribers ? payload.count({
         collection: 'subscribers',
         where: pendingSubscribersWhere(),
       }) : none,

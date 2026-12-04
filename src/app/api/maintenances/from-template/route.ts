@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import { headers } from 'next/headers'
 import config from '@payload-config'
-import { requireRoles } from '@/lib/route-auth'
+import { requireRight } from '@/lib/route-auth'
 import { checkMaintenanceInput } from '@/lib/maintenance-draft'
 import { ta } from '@/lib/i18n/admin'
 import { activeServiceWhereNow } from '@/lib/service-lifecycle'
@@ -17,7 +17,7 @@ import { getServerUrl } from '@/lib/utils'
 export async function POST(request: NextRequest) {
   try {
     const payload = await getPayload({ config })
-    const auth = await requireRoles(payload, await headers(), ['admin', 'servicedesk', 'produktmanager'])
+    const auth = await requireRight(payload, await headers(), 'maintenances.write')
     if (!auth.ok) return NextResponse.json({ error: auth.message }, { status: auth.status })
     const user = auth.user
 

@@ -4,7 +4,8 @@ import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useAuth } from '@payloadcms/ui'
 import { useAdminText } from '@/lib/i18n/admin-client'
-import { hasAnyRole, hasRole, type RoleUser } from '@/lib/roles'
+import { can } from '@/lib/rights'
+import type { RoleUser } from '@/lib/roles'
 import './DashboardWidgets.scss'
 
 interface WidgetData {
@@ -46,8 +47,8 @@ const Count: React.FC<{ own: number; total?: number; scoped?: boolean }> = ({ ow
 export const DashboardWidgets: React.FC = () => {
   const ta = useAdminText()
   const { user } = useAuth()
-  const isAdmin = hasRole(user as RoleUser, 'admin')
-  const canNotify = hasAnyRole(user as RoleUser, ['admin', 'servicedesk'])
+  const canSubscribers = can(user as RoleUser, 'subscribers.manage')
+  const canNotify = can(user as RoleUser, 'notifications.manage')
   const [data, setData] = useState<WidgetData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -96,7 +97,7 @@ export const DashboardWidgets: React.FC = () => {
     <div className="dashboard-widgets">
       <h2 className="dashboard-widgets__title">{ta('Status Overview')}</h2>
 
-      {isAdmin && data.pendingSubscribers > 0 && (
+      {canSubscribers && data.pendingSubscribers > 0 && (
         <Link
           href="/admin/collections/subscribers?where[verified][not_equals]=true"
           data-testid="pending-subscribers-notice"
@@ -182,7 +183,7 @@ export const DashboardWidgets: React.FC = () => {
           </>
         )}
 
-        {isAdmin && (
+        {canSubscribers && (
           <>
         {/* Email Subscribers */}
         <Link href="/admin/collections/subscribers?where[type][equals]=email" className="dashboard-widget dashboard-widget--email">

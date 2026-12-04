@@ -1,6 +1,6 @@
 import type { GlobalConfig } from 'payload'
 import { ta } from '@/lib/i18n/admin'
-import { rolesAccess } from '@/lib/access'
+import { rightAccess } from '@/lib/access'
 
 /**
  * Einstellungen des Verfügbarkeitsberichts (Issue #312): Zielwert, Darstellung und die Regeln, die alte Störungen
@@ -15,8 +15,8 @@ export const AvailabilityReportSettings: GlobalConfig = {
     group: false,
   },
   access: {
-    read: rolesAccess(['admin']),
-    update: rolesAccess(['admin']),
+    read: rightAccess('report-settings.manage'),
+    update: rightAccess('report-settings.manage'),
   },
   fields: [
     {

@@ -1,9 +1,9 @@
 import type { CollectionConfig } from 'payload'
-import { isTestMode, rolesAccess, rolesFieldAccess } from '@/lib/access'
+import { isTestMode, rightAccess, rightFieldAccess } from '@/lib/access'
 import { generateShortId } from '@/lib/shortId'
 import { ta } from '@/lib/i18n/admin'
 
-const adminFieldAccess = rolesFieldAccess(['admin'])
+const adminFieldAccess = rightFieldAccess('subscribers.manage')
 
 export const subscriptionTypeOptions = [
   { label: ta('Email'), value: 'email' },
@@ -30,10 +30,10 @@ export const Subscribers: CollectionConfig = {
     group: ta('Notifications'),
   },
   access: {
-    read: rolesAccess(['admin']),
-    create: rolesAccess(['admin']), // Public sign-ups go through POST /api/subscribe (local API)
-    update: rolesAccess(['admin']),
-    delete: rolesAccess(['admin']),
+    read: rightAccess('subscribers.manage'),
+    create: rightAccess('subscribers.manage'), // Public sign-ups go through POST /api/subscribe (local API)
+    update: rightAccess('subscribers.manage'),
+    delete: rightAccess('subscribers.manage'),
   },
   hooks: {
     // „Alle Dienstgruppen“ und eine Auswahl schließen sich aus: Mit dem Haken wird die Auswahl geleert

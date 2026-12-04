@@ -3,12 +3,12 @@ import { headers } from 'next/headers'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { deliverableSubscribersWhere, groupsForDelivery } from '@/lib/subscriber-filter'
-import { requireRoles } from '@/lib/route-auth'
+import { requireRight } from '@/lib/route-auth'
 
 export async function GET(request: NextRequest) {
   try {
     const payload = await getPayload({ config })
-    const auth = await requireRoles(payload, await headers(), ['admin', 'servicedesk'])
+    const auth = await requireRight(payload, await headers(), 'notifications.manage')
     if (!auth.ok) return NextResponse.json({ error: auth.message }, { status: auth.status })
     const { searchParams } = new URL(request.url)
     const channel = searchParams.get('channel') || 'both'

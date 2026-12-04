@@ -1,5 +1,6 @@
 import type { Access, CollectionConfig } from 'payload'
 import { ta } from '@/lib/i18n/admin'
+import { refusal } from '@/lib/api-refusal'
 import { RIGHTS } from '@/lib/rights'
 import { clearMatrixCache } from '@/lib/rights-store'
 import { BUILT_IN_ROLES, ROLE_ADMIN, hasRole, rolesOf, type RoleUser } from '@/lib/roles'
@@ -13,16 +14,19 @@ const ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,39}$/
 /**
  * Rollen (Issue #323). Eine Rolle ist ein Satz von Rechten aus dem Katalog in `rights.ts`. Die Kennung der Rolle ist ihre `id`,
  * dadurch bleiben die Werte `admin`, `servicedesk` und `produktmanager` an den Benutzern unverändert.
- * Die Sammlung hat noch keinen Dialog und steht nicht im Menü (Stufe 3 von #314).
+ * Die Listenansicht ist der Dialog „Rollen und Rechte“ (Stufe 3 von #314, Issue #326), siehe `components/admin/roles`.
  */
 export const Roles: CollectionConfig = {
   slug: 'roles',
-  labels: { singular: ta('Role'), plural: ta('Roles') },
+  labels: { singular: ta('Role'), plural: ta('Roles and rights') },
   admin: {
     useAsTitle: 'name',
     defaultColumns: ['name', 'id'],
-    // Nur den Menüeintrag weglassen: `hidden: true` macht die Seite zum 404
-    group: false,
+    group: ta('Admin'),
+    // Menüpunkt und Seite nur für Admin: für alle anderen ist die Seite „nicht gefunden“ (Issue #326)
+    hidden: ({ user }) => !hasRole(user as RoleUser, ROLE_ADMIN),
+    // Die Listenansicht ist der Dialog „Rollen und Rechte“
+    components: { views: { list: { Component: '@/components/admin/roles#RolesAdminView' } } },
   },
   access: {
     // Jede Rolle des Admin-Bereichs liest die Rollen (Verweis am Benutzer), anonym nichts
@@ -34,18 +38,18 @@ export const Roles: CollectionConfig = {
   hooks: {
     beforeChange: [
       ({ data, originalDoc, operation }) => {
-        if (operation === 'update' && originalDoc?.id === ROLE_ADMIN) throw new Error(ta('The admin role cannot be changed.'))
+        if (operation === 'update' && originalDoc?.id === ROLE_ADMIN) throw refusal(ta('The admin role cannot be changed.'))
         return data
       },
     ],
     beforeDelete: [
       async ({ id, req }) => {
-        if ((BUILT_IN_ROLES as readonly string[]).includes(String(id))) throw new Error(ta('The built-in roles cannot be deleted.'))
+        if ((BUILT_IN_ROLES as readonly string[]).includes(String(id))) throw refusal(ta('The built-in roles cannot be deleted.'))
         const used = await req.payload.count({ collection: 'users', where: { roles: { equals: id } }, overrideAccess: true, req })
-        if (used.totalDocs > 0) throw new Error(ta('The role is still assigned to users.'))
+        if (used.totalDocs > 0) throw refusal(ta('The role is still assigned to users.'))
         // Die Zuweisung eines Gruppenbereichs verweist ebenfalls auf die Rolle (Pflichtfeld): sonst scheitert die Datenbank ohne Meldung
         const scoped = await req.payload.count({ collection: 'users', where: { 'assignments.role': { equals: id } }, overrideAccess: true, req })
-        if (scoped.totalDocs > 0) throw new Error(ta('The role is still assigned to users.'))
+        if (scoped.totalDocs > 0) throw refusal(ta('The role is still assigned to users.'))
       },
     ],
     afterChange: [

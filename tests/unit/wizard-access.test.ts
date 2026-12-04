@@ -43,3 +43,11 @@ test('wizardKind: gewünschte Art, sonst die erste erlaubte', () => {
   assert.equal(wizardKind('incident', ['maintenance']), 'maintenance')
   assert.equal(wizardKind('unsinn', ['maintenance']), 'maintenance')
 })
+
+test('eine übergebene Matrix ersetzt die Vorgabe: ServiceDesk ohne Störungsrecht legt nur Wartungen an', () => {
+  const matrix = { servicedesk: ['maintenances.write'] }
+  const access = wizardAccess(desk, matrix)
+  assert.deepEqual(access.kinds, ['maintenance'])
+  assert.deepEqual(access.incidentScope, [])
+  assert.deepEqual(access.maintenanceScope, [1])
+})

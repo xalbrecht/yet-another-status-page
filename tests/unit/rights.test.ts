@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { RIGHTS, can, scopeAllowsRight, scopeOf, type Right } from '@/lib/rights'
+import { RIGHT_INFO, rightDescription, rightLabel } from '@/lib/rights-text'
 import type { RoleUser } from '@/lib/roles'
 
 // Rechtekatalog (Issue #314, Stufe 1): Vorgabewerte entsprechen der Tabelle „What each role can do“ in docs/src/admin/roles.md.
@@ -95,4 +96,13 @@ test('scopeAllowsRight: „any“ verlangt eine, „all“ jede Gruppe im Bereic
   assert.equal(scopeAllowsRight(desk, 'incidents.write', [1, 2], 'any'), true)
   assert.equal(scopeAllowsRight(admin, 'incidents.write', [], 'all'), true)
   assert.equal(scopeAllowsRight(pmGroups, 'incidents.write', [2], 'any'), false)
+})
+
+test('jedes Recht hat einen deutschen Namen und eine deutsche Beschreibung', () => {
+  for (const right of RIGHTS) {
+    assert.ok(rightLabel(right).trim() !== '', `${right}: Name leer`)
+    assert.ok(rightDescription(right).trim() !== '', `${right}: Beschreibung leer`)
+    assert.notEqual(rightLabel(right), RIGHT_INFO[right].label, `${right}: Name nicht übersetzt`)
+    assert.notEqual(rightDescription(right), RIGHT_INFO[right].description, `${right}: Beschreibung nicht übersetzt`)
+  }
 })

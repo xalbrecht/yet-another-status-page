@@ -29,25 +29,29 @@ Admins have no scope: the rules above never restrict them.
 
 ## What each role can do
 
-| Area | Admin | Service desk | Product manager |
-|------|-------|--------------|-----------------|
-| Incidents: read | yes | yes, scope | yes, scope |
-| Incidents: create, change, delete | yes | yes, scope | no |
-| Maintenances: read | yes | yes, scope | yes, scope |
-| Maintenances: create, change, delete | yes | yes, scope | yes, scope |
-| Message templates | yes | yes | no |
-| Notifications (drafts, sending) | yes | yes, scope | no |
-| Availability report: view, export | yes | no | yes, scope |
-| Availability report: send by email | yes | no | yes, scope |
-| Status log (read) | yes | no | yes, scope |
-| Services and service groups: read | yes | yes | yes |
-| Services and service groups: change | yes | no | no |
-| Subscribers | yes | no | no |
-| Users | yes | own record only | own record only |
-| Media | yes | yes | no |
-| Settings, email settings, SMS settings | yes | no | no |
-| Availability report settings, status message | yes | no | no |
-| System information, status log rebuild | yes | no | no |
+| Area | Right | Admin | Service desk | Product manager |
+|------|-------|-------|--------------|-----------------|
+| Incidents: read | `incidents.read` | yes | yes, scope | yes, scope |
+| Incidents: create, change, delete | `incidents.write` | yes | yes, scope | no |
+| Maintenances: read | `maintenances.read` | yes | yes, scope | yes, scope |
+| Maintenances: create, change, delete | `maintenances.write` | yes | yes, scope | yes, scope |
+| Message templates | `templates.manage` | yes | yes | no |
+| Notifications (drafts, sending) | `notifications.manage` | yes | yes, scope | no |
+| Availability report: view, export | `report.view` | yes | no | yes, scope |
+| Availability report: send by email | `report.send` | yes | no | yes, scope |
+| Status log (read) | `statuslog.read` | yes | no | yes, scope |
+| Services and service groups: read | `services.read` | yes | yes | yes |
+| Services and service groups: change | `services.write` | yes | no | no |
+| Subscribers | `subscribers.manage` | yes | no | no |
+| Users | `users.manage` | yes | own record only | own record only |
+| Media | `media.manage` | yes | yes | no |
+| Settings, email settings, SMS settings | `settings.manage` | yes | no | no |
+| Availability report settings, status message | `report-settings.manage` | yes | no | no |
+| System information | `system.info` | yes | no | no |
+| Status log rebuild | `statuslog.rebuild` | yes | no | no |
+| Assign service groups to users (not yet in effect) | `groups.assign` | yes | no | no |
+
+Each row is one **right** with a fixed name. The access checks in the code use these names, and the table shows the default assignment to the roles. The assignment is fixed in code for now.
 
 "Scope" means: only for services in the service groups of the user. Reports of a user with a scope contain only these services, and the figures are calculated from them, not taken from the overall report.
 

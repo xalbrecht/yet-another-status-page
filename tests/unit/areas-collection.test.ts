@@ -10,7 +10,17 @@ beforeEach(() => clearAreaCache())
 
 type Hook = (args: Record<string, unknown>) => unknown
 const hook = (name: 'beforeChange' | 'beforeDelete' | 'afterChange' | 'afterDelete') => Areas.hooks?.[name]?.[0] as Hook
-const areasReq = (users: number) => ({ payload: { count: async () => ({ totalDocs: users }) } })
+// `users` Benutzer tragen den Bereich `nord`, `stale` Benutzer haben nur einen liegen gebliebenen Verweis (ohne gespeicherte Zuweisung)
+const areasReq = (users: number, stale = 0) => ({
+  payload: {
+    find: async () => ({
+      docs: [
+        ...Array.from({ length: users }, () => ({ assignments: [{ role: 'servicedesk', areas: ['nord'] }] })),
+        ...Array.from({ length: stale }, () => ({ assignments: [] })),
+      ],
+    }),
+  },
+})
 
 const fieldOf = (name: string): Field & { validate?: (value: unknown, options: unknown) => unknown } =>
   Areas.fields.find((field) => 'name' in field && field.name === name) as never
@@ -58,6 +68,8 @@ test('„Gesamt“ und zugewiesene Bereiche lassen sich nicht löschen', async (
   await assert.rejects(async () => remove({ id: 'all', req: areasReq(0) }))
   await assert.rejects(async () => remove({ id: 'nord', req: areasReq(2) }))
   await assert.doesNotReject(async () => remove({ id: 'nord', req: areasReq(0) }))
+  // Ein liegen gebliebener Verweis ohne gespeicherte Zuweisung blockiert nicht
+  await assert.doesNotReject(async () => remove({ id: 'nord', req: areasReq(0, 2) }))
 })
 
 test('eine Änderung oder das Löschen leert den Speicher der Bereiche', async () => {

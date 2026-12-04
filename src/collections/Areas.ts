@@ -44,8 +44,13 @@ export const Areas: CollectionConfig = {
     beforeDelete: [
       async ({ id, req }) => {
         if (String(id) === AREA_ALL) throw refusal(ta('The area “Gesamt” cannot be deleted.'))
-        const used = await req.payload.count({ collection: 'users', where: { 'assignments.areas': { equals: id } }, overrideAccess: true, req })
-        if (used.totalDocs > 0) throw refusal(ta('The area is still assigned to users.'))
+        // Payload lässt nach `assignments: []` den Verweis in der Verweistabelle stehen, die Abfrage allein findet dann einen
+        // Benutzer ohne Zuweisung. Deshalb die Treffer gegen die gespeicherten Zuweisungen prüfen.
+        const { docs } = await req.payload.find({ collection: 'users', where: { 'assignments.areas': { equals: id } }, pagination: false, depth: 0, overrideAccess: true, req })
+        const carries = (docs as { assignments?: { areas?: (string | { id: string })[] | null }[] | null }[]).some((user) =>
+          (user.assignments ?? []).some((assignment) => (assignment.areas ?? []).some((ref) => (typeof ref === 'object' ? ref.id : ref) === String(id))),
+        )
+        if (carries) throw refusal(ta('The area is still assigned to users.'))
       },
     ],
     afterChange: [

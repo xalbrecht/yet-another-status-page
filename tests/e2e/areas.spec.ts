@@ -166,7 +166,7 @@ test.describe('Bereiche', () => {
     const stored = (await (await admin.get(`/api/users/${user.id}?depth=0`)).json()) as { assignments: { role: string; areas: string[] }[] }
     expect(stored.assignments).toMatchObject([{ role: 'servicedesk', areas: [area] }])
     const none = await makeDesk(playwright, [])
-    expect(await idsOf(none.client)).toEqual([])
+    denied(await none.client.get('/api/incidents?limit=200&depth=0'))
   })
 
   test('Der Menüpunkt „Bereiche“ und die Seite sind nur für den Admin erreichbar', { tag: ['@admin', '@system'] }, async ({ browser }: { browser: Browser }) => {

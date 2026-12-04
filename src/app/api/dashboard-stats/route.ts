@@ -6,6 +6,7 @@ import { getIncidentStatus } from '@/collections/Incidents'
 import { pendingSubscribersWhere } from '@/lib/subscriber-filter'
 import { requireAdminAccess } from '@/lib/route-auth'
 import { can, scopeOf } from '@/lib/rights'
+import { areasFor } from '@/lib/areas-store'
 import { matrixFor } from '@/lib/rights-store'
 import type { RoleUser } from '@/lib/roles'
 
@@ -25,7 +26,7 @@ export async function GET() {
     // Produktmanager mit Gruppenliste zählen nur Meldungen ihrer Dienstgruppen (Issue #286). Ohne Anmeldung (Testmodus) zählt alles.
     const asUser = user ? { user, overrideAccess: false } : {}
     // Konto mit Gruppenliste (ServiceDesk, Produktmanager): Neben der Zahl des Bereichs steht die Gesamtzahl über alle Gruppen
-    const scoped = Boolean(user) && scopeOf(user, 'incidents.read', matrix) !== 'all'
+    const scoped = Boolean(user) && scopeOf(user, 'incidents.read', matrix, await areasFor({ payload })) !== 'all'
 
     // Fetch all stats in parallel
     const [

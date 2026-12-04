@@ -7,6 +7,7 @@ import { adminOnlyField, rightOnly, rightOrSelf } from '@/lib/access'
 import { ROLE_ADMIN, hasRole, rolesOf, type RoleUser } from '@/lib/roles'
 import { mayChangeAccount, rightsOfRole } from '@/lib/rights'
 import { getMatrix } from '@/lib/rights-store'
+import { getAreaMap } from '@/lib/areas-store'
 
 const isProduction = process.env.NODE_ENV === 'production'
 
@@ -34,7 +35,7 @@ const getCookieDomain = (): string | undefined => {
  * ohne Benutzer sind frei.
  */
 const mayTouchAccount = async (req: PayloadRequest, target: RoleUser & { id?: number | string }): Promise<boolean> =>
-  !req.user || mayChangeAccount(req.user as RoleUser & { id?: number | string }, target, await getMatrix(req.payload))
+  !req.user || mayChangeAccount(req.user as RoleUser & { id?: number | string }, target, await getMatrix(req.payload), await getAreaMap(req.payload))
 
 /** Zählt die Admins außer dem Benutzer mit der Kennung `exceptId`. */
 const otherAdmins = async (req: PayloadRequest, exceptId: number | string): Promise<number> =>
@@ -101,6 +102,12 @@ export const Users: CollectionConfig = {
     ],
     beforeChange: [
       async ({ data, originalDoc, operation, req }) => {
+        // Payload lässt Verweise einer entfernten Zuweisungszeile in `users_rels` stehen und löscht sie nur für Felder, die im
+        // Schreibvorgang vorkommen. Eine neue Zeile ohne `areas` erbte sonst die Bereiche (auch „Gesamt“) der früheren Zeile mit
+        // derselben Nummer. Jede Zuweisung bekommt deshalb ausdrücklich eine Liste, notfalls eine leere.
+        if (Array.isArray(data?.assignments)) {
+          data.assignments = data.assignments.map((assignment: Record<string, unknown>) => ({ ...assignment, areas: assignment.areas ?? [] }))
+        }
         if (operation === 'update') {
           // Wer `users.manage` trägt, übernimmt sonst über E-Mail, Passwort oder Schlüssel ein Konto mit mehr Rechten
           if (!(await mayTouchAccount(req, originalDoc))) throw new Error(ta('You cannot change an account with more rights than your own.'))
@@ -150,18 +157,17 @@ export const Users: CollectionConfig = {
       label: ta('Service group assignments'),
       access: { create: adminOnlyField, update: adminOnlyField },
       admin: {
-        description: ta('Per role: all service groups or a list. Without an assignment, without the checkbox and without a service group the role has no access'),
+        description: ta('Per role: the areas that apply in it. Without an assignment and without an area the role has no access'),
       },
       fields: [
         { name: 'role', type: 'relationship', relationTo: 'roles', required: true, label: ta('Role') },
-        { name: 'allGroups', type: 'checkbox', defaultValue: false, label: ta('All service groups') },
         {
-          name: 'groups',
+          name: 'areas',
           type: 'relationship',
-          relationTo: 'service-groups',
+          relationTo: 'areas',
           hasMany: true,
-          label: ta('Service groups'),
-          admin: { condition: (_data, siblingData) => !siblingData?.allGroups },
+          label: ta('Areas'),
+          admin: { description: ta('The areas that apply in this role. “Gesamt” covers all service groups') },
         },
       ],
     },

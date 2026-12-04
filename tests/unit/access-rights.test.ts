@@ -1,4 +1,4 @@
-import { test } from 'node:test'
+import { test, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
 import type { Payload } from 'payload'
 import {
@@ -12,16 +12,26 @@ import {
   rightOrSelf,
   statusEventsRead,
 } from '@/lib/access'
+import { clearAreaCache } from '@/lib/areas-store'
+import { clearMatrixCache } from '@/lib/rights-store'
 
 // Zugriffshelfer über Rechte (Issue #314, Stufe 1). Die Helfer werden mit gefälschter Anfrage aufgerufen.
 type AccessFn = (args: never) => unknown
 const run = (fn: unknown, req: Record<string, unknown>, extra: Record<string, unknown> = {}) => (fn as AccessFn)({ req, ...extra } as never)
 
-const asUser = (user: object | null, payload?: Payload) => ({ user, payload })
+// Bereiche (Issue #328): `g<Nummer>` umfasst die Gruppe mit dieser Nummer. Die Sammlungen `roles` und `areas` liest die Fälschung aus.
+const AREA_DOCS = [10, 20].map((id) => ({ id: `g${id}`, groups: [id] }))
+const basePayload = { find: async ({ collection }: { collection: string }) => ({ docs: collection === 'areas' ? AREA_DOCS : [] }) } as unknown as Payload
+const asUser = (user: object | null, payload: Payload = basePayload) => ({ user, payload })
+
+beforeEach(() => {
+  clearAreaCache()
+  clearMatrixCache()
+})
 const admin = { id: 1, roles: ['admin'] }
-const desk = { id: 2, roles: ['servicedesk'], assignments: [{ role: 'servicedesk', groups: [10] }] }
+const desk = { id: 2, roles: ['servicedesk'], assignments: [{ role: 'servicedesk', areas: ['g10'] }] }
 const deskNoGroup = { id: 3, roles: ['servicedesk'] }
-const pm = { id: 4, roles: ['produktmanager'], assignments: [{ role: 'produktmanager', groups: [20] }] }
+const pm = { id: 4, roles: ['produktmanager'], assignments: [{ role: 'produktmanager', areas: ['g20'] }] }
 const nobody = { id: 5, roles: [] }
 
 const withTestMode = async (value: string | undefined, fn: () => unknown) => {
@@ -79,7 +89,7 @@ test('groupScopedRead: ohne Anmeldung und ohne das Recht öffentlich, sonst auf 
   assert.equal(await run(read, asUser(nobody)), true)
   assert.deepEqual(await run(read, asUser(desk)), { 'affectedServices.group': { in: [10] } })
   assert.equal(await run(read, asUser(deskNoGroup)), false)
-  assert.equal(await run(read, asUser({ id: 6, roles: ['servicedesk'], assignments: [{ role: 'servicedesk', allGroups: true }] })), true)
+  assert.equal(await run(read, asUser({ id: 6, roles: ['servicedesk'], assignments: [{ role: 'servicedesk', areas: ['all'] }] })), true)
 })
 
 test('groupScopedRead: wer das Recht in der Matrix nicht trägt, liest öffentlich', async () => {
@@ -93,7 +103,7 @@ const payloadFor = (affected: number[]): Payload =>
     findByID: async () => ({ affectedServices: affected }),
     find: async ({ collection, where }: { collection: string; where: { id: { in: string[] } } }) => ({
       // Sammlung der Rollen leer: es gilt die Vorgabematrix
-      docs: collection === 'roles' ? [] : where.id.in.map((id) => ({ id: Number(id), group: Number(id) <= 2 ? 10 : 20 })),
+      docs: collection === 'roles' ? [] : collection === 'areas' ? AREA_DOCS : where.id.in.map((id) => ({ id: Number(id), group: Number(id) <= 2 ? 10 : 20 })),
     }),
   }) as unknown as Payload
 
@@ -109,10 +119,10 @@ test('groupScopedWrite: Produktmanager ändert keine Störungen, aber Wartungen 
   assert.equal(await run(groupScopedWrite('maintenances', 'maintenances.write'), asUser(pm, payloadFor([3])), { id: 7 }), true)
 })
 
-test('groupScopedWrite: Sammelaktion ohne Kennung nur Admin und Bereich „alle“', async () => {
+test('groupScopedWrite: Sammelaktion ohne Kennung nur Admin und der Bereich „Gesamt“', async () => {
   const write = groupScopedWrite('incidents', 'incidents.write')
   assert.equal(await run(write, asUser(desk, payloadFor([1]))), false)
-  assert.equal(await run(write, asUser({ id: 6, roles: ['servicedesk'], assignments: [{ role: 'servicedesk', allGroups: true }] }, payloadFor([1]))), true)
+  assert.equal(await run(write, asUser({ id: 6, roles: ['servicedesk'], assignments: [{ role: 'servicedesk', areas: ['all'] }] }, payloadFor([1]))), true)
 })
 
 test('notificationScopedRead: ServiceDesk auf den Bereich begrenzt, Produktmanager nichts', async () => {
@@ -146,4 +156,18 @@ test('Einstellungen: nur Admin hat die Rechte settings.manage und report-setting
     assert.equal(await run(rightAccess(right), asUser(desk)), false)
     assert.equal(await run(rightAccess(right), asUser(pm)), false)
   }
+})
+
+test('groupScopedRead: eine Gruppe in keinem Bereich bleibt verborgen, ein erweiterter Bereich wirkt nach dem Leeren des Speichers sofort', async () => {
+  const read = groupScopedRead('incidents.read')
+  const docs = [{ id: 'g10', groups: [10] }]
+  const payload = { find: async ({ collection }: { collection: string }) => ({ docs: collection === 'areas' ? docs : [] }) } as unknown as Payload
+  assert.deepEqual(await run(read, asUser(desk, payload)), { 'affectedServices.group': { in: [10] } })
+  docs[0] = { id: 'g10', groups: [10, 30] }
+  clearAreaCache()
+  assert.deepEqual(await run(read, asUser(desk, payload)), { 'affectedServices.group': { in: [10, 30] } })
+  // Ein Bereich, den die Sammlung nicht mehr kennt, ergibt keinen Zugriff statt eines Fehlers
+  docs.length = 0
+  clearAreaCache()
+  assert.equal(await run(read, asUser(desk, payload)), false)
 })

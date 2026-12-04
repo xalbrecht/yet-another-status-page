@@ -15,6 +15,7 @@ const ADMIN_SHORTCUT_FILES: Record<string, string> = {
   'src/lib/affected-services.ts': 'Dienstauswahl: Admin sieht alle Dienste',
   'src/collections/Users.ts': 'Schutz des letzten Admins und der Admin-Konten',
   'src/collections/Roles.ts': 'Rollen definiert nur der Admin',
+  'src/collections/Areas.ts': 'Bereiche pflegt nur der Admin',
   'src/components/admin/roles/index.tsx': 'Dialog „Rollen und Rechte“: nur Admin',
 }
 

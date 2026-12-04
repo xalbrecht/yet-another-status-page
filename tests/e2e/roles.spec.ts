@@ -20,7 +20,7 @@ async function createUser(request: APIRequestContext, data: Record<string, unkno
 }
 
 async function getMe(request: APIRequestContext) {
-  const response = await request.get('/api/users/me')
+  const response = await request.get('/api/users/me?depth=0')
   expect(response.status()).toBe(200)
   return (await response.json()).user as { id: number; roles?: string[] | null }
 }
@@ -39,11 +39,11 @@ test('ein neuer Benutzer ohne Angabe hat keine Rolle', { tag: ['@admin', '@syste
 })
 
 test('mehrere Rollen und Gruppen werden gespeichert', { tag: ['@admin', '@system'] }, async ({ request }) => {
-  const user = await createUser(request, { roles: ['servicedesk', 'produktmanager'], servicedeskAlleGruppen: true })
+  const user = await createUser(request, { roles: ['servicedesk', 'produktmanager'], assignments: [{ role: 'servicedesk', allGroups: true }] })
   try {
-    const stored = (await (await request.get(`/api/users/${user.id}`)).json()) as { roles: string[]; servicedeskAlleGruppen: boolean }
+    const stored = (await (await request.get(`/api/users/${user.id}?depth=0`)).json()) as { roles: string[]; assignments: { role: string; allGroups: boolean }[] }
     expect([...stored.roles].sort()).toEqual(['produktmanager', 'servicedesk'])
-    expect(stored.servicedeskAlleGruppen).toBe(true)
+    expect(stored.assignments).toMatchObject([{ role: 'servicedesk', allGroups: true }])
   } finally {
     await request.delete(`/api/users/${user.id}`)
   }
@@ -84,12 +84,12 @@ test.describe('Benutzer ohne Admin-Rolle', () => {
     try {
       const escalate = await client.patch(`/api/users/${user.id}`, { data: { roles: ['admin'] } })
       expect(escalate.status()).toBe(200) // Anfrage zulässig, das Rollenfeld wird verworfen
-      const stored = (await (await request.get(`/api/users/${user.id}`)).json()) as { roles?: string[] | null }
+      const stored = (await (await request.get(`/api/users/${user.id}?depth=0`)).json()) as { roles?: string[] | null }
       expect(stored.roles ?? []).toEqual([])
-      const scope = await client.patch(`/api/users/${user.id}`, { data: { servicedeskAlleGruppen: true } })
+      const scope = await client.patch(`/api/users/${user.id}`, { data: { assignments: [{ role: 'servicedesk', allGroups: true }] } })
       expect(scope.status()).toBe(200)
-      const stored2 = (await (await request.get(`/api/users/${user.id}`)).json()) as { servicedeskAlleGruppen?: boolean }
-      expect(stored2.servicedeskAlleGruppen).toBe(false)
+      const stored2 = (await (await request.get(`/api/users/${user.id}?depth=0`)).json()) as { assignments?: unknown[] | null }
+      expect(stored2.assignments ?? []).toEqual([])
     } finally {
       await client.dispose()
       await request.delete(`/api/users/${user.id}`)
@@ -192,11 +192,11 @@ test.describe.serial('Sammlungen nach Rolle und Dienstgruppe', () => {
       clients.push(client)
       return { user, client }
     }
-    const desk = await make({ roles: ['servicedesk'], servicedeskGruppen: [groupA.id] })
+    const desk = await make({ roles: ['servicedesk'], assignments: [{ role: 'servicedesk', groups: [groupA.id] }] })
     data.desk = desk.client
     data.deskId = desk.user.id
-    data.deskAll = (await make({ roles: ['servicedesk'], servicedeskAlleGruppen: true })).client
-    data.pm = (await make({ roles: ['produktmanager'], produktmanagerGruppen: [groupA.id] })).client
+    data.deskAll = (await make({ roles: ['servicedesk'], assignments: [{ role: 'servicedesk', allGroups: true }] })).client
+    data.pm = (await make({ roles: ['produktmanager'], assignments: [{ role: 'produktmanager', groups: [groupA.id] }] })).client
     data.none = (await make({})).client
     const inc = async (title: string, services: number[]) => {
       const response = await createIncident(admin, `${title} ${id}`, services)

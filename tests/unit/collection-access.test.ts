@@ -17,7 +17,7 @@ const payload = {
   }),
 } as unknown as Payload
 
-const desk = (groups: number[]): RoleUser => ({ roles: ['servicedesk'], servicedeskGruppen: groups })
+const desk = (groups: number[]): RoleUser => ({ roles: ['servicedesk'], assignments: [{ role: 'servicedesk', groups }] })
 
 test('groupIdsOfServices nennt die Gruppen der Dienste ohne Doppelte', async () => {
   assert.deepEqual(await groupIdsOfServices(payload, ['1', '2', '3']), [10, 20])

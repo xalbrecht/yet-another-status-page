@@ -3,6 +3,7 @@ import { NavGroup } from '@payloadcms/ui'
 import type { Payload } from 'payload'
 import { adminMenuVisibility } from '@/lib/admin-menu'
 import { ta } from '@/lib/i18n/admin'
+import { matrixFor } from '@/lib/rights-store'
 import type { RoleUser } from '@/lib/roles'
 import { NavItem } from './NavItem'
 
@@ -24,7 +25,7 @@ async function openState(payload: Payload, user: NavProps['user']): Promise<Reco
 
 /** Gruppe „Verfügbarkeit“ im Menü. Die Reihenfolge im Menü setzt `custom.scss`. */
 export const AvailabilityNavGroup: React.FC<NavProps> = async ({ user, payload }) => {
-  const visible = adminMenuVisibility(user)
+  const visible = adminMenuVisibility(user, { matrix: await matrixFor({ payload }) })
   if (!visible.availability) return null
   const label = ta('Availability')
   const groups = await openState(payload, user)
@@ -42,7 +43,7 @@ export const AvailabilityNavGroup: React.FC<NavProps> = async ({ user, payload }
 
 /** Gruppe „Hilfsfunktionen“, standardmäßig zugeklappt. Fehlt, wenn kein Punkt darin sichtbar ist. */
 export const HelpersNavGroup: React.FC<NavProps> = async ({ user, payload }) => {
-  const visible = adminMenuVisibility(user)
+  const visible = adminMenuVisibility(user, { matrix: await matrixFor({ payload }) })
   if (!visible.helpers) return null
   const label = ta('Helper functions')
   const groups = await openState(payload, user)

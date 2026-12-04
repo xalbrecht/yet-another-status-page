@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { RIGHTS, can, scopeAllowsRight, scopeOf, type Right } from '@/lib/rights'
+import { RIGHTS, can, mayChangeAccount, scopeAllowsRight, scopeOf, type Right } from '@/lib/rights'
 import { reportScopeOf } from '@/lib/report/scope'
 import { RIGHT_INFO, rightDescription, rightLabel } from '@/lib/rights-text'
 import type { RoleUser } from '@/lib/roles'
@@ -30,10 +30,31 @@ const TABLE: Record<Right, { admin: boolean; servicedesk: boolean; produktmanage
 }
 
 const admin: RoleUser = { roles: ['admin'] }
-const deskAll: RoleUser = { roles: ['servicedesk'], servicedeskAlleGruppen: true }
-const deskGroups: RoleUser = { roles: ['servicedesk'], servicedeskGruppen: [1, 2] }
-const pmGroups: RoleUser = { roles: ['produktmanager'], produktmanagerGruppen: [{ id: 2 }] }
-const both: RoleUser = { roles: ['servicedesk', 'produktmanager'], servicedeskGruppen: [1], produktmanagerGruppen: [2] }
+const deskAll: RoleUser = { roles: ['servicedesk'], assignments: [{ role: 'servicedesk', allGroups: true }] }
+const deskGroups: RoleUser = { roles: ['servicedesk'], assignments: [{ role: 'servicedesk', groups: [1, 2] }] }
+const pmGroups: RoleUser = { roles: ['produktmanager'], assignments: [{ role: 'produktmanager', groups: [{ id: 2 }] }] }
+const both: RoleUser = { roles: ['servicedesk', 'produktmanager'], assignments: [{ role: 'servicedesk', groups: [1] }, { role: 'produktmanager', groups: [2] }] }
+
+test('mayChangeAccount: ein Konto mit Admin-Rolle ändert nur ein Admin oder das Konto selbst, auch bei allen 19 Rechten', () => {
+  const matrix = { alles: [...RIGHTS] }
+  const all: NonNullable<RoleUser> & { id: number } = { id: 1, roles: ['alles'], assignments: [{ role: 'alles', allGroups: true }] }
+  const admin2: NonNullable<RoleUser> & { id: number } = { id: 2, roles: ['admin'] }
+  assert.equal(mayChangeAccount(all, admin2, matrix), false)
+  assert.equal(mayChangeAccount(admin2, all, matrix), true)
+  assert.equal(mayChangeAccount({ id: 2, roles: ['admin'] }, admin2, matrix), true)
+})
+
+test('mayChangeAccount: auch der Gruppenbereich des Kontos darf den eigenen nicht übersteigen', () => {
+  const matrix = { servicedesk: ['incidents.read', 'incidents.write'] }
+  const desk = (assignment: { allGroups?: boolean; groups?: number[] }, id = 2): NonNullable<RoleUser> & { id: number } => ({ id, roles: ['servicedesk'], assignments: [{ role: 'servicedesk', ...assignment }] })
+  const actor = desk({ groups: [1] }, 1)
+  assert.equal(mayChangeAccount(actor, desk({ groups: [1] }), matrix), true)
+  assert.equal(mayChangeAccount(actor, desk({}), matrix), true)
+  assert.equal(mayChangeAccount(actor, desk({ groups: [1, 2] }), matrix), false)
+  assert.equal(mayChangeAccount(actor, desk({ allGroups: true }), matrix), false)
+  assert.equal(mayChangeAccount(desk({ allGroups: true }, 1), desk({ groups: [5] }), matrix), true)
+  assert.equal(mayChangeAccount(desk({ allGroups: true }, 1), desk({ allGroups: true }), matrix), true)
+})
 
 test('Katalog: 19 Rechte ohne Doppelte', () => {
   assert.equal(RIGHTS.length, 19)
@@ -91,7 +112,7 @@ test('scopeOf: Recht ohne Bereich liefert keinen Bereich, can bleibt wahr', () =
 })
 
 test('scopeAllowsRight: „any“ verlangt eine, „all“ jede Gruppe im Bereich', () => {
-  const desk: RoleUser = { roles: ['servicedesk'], servicedeskGruppen: [1] }
+  const desk: RoleUser = { roles: ['servicedesk'], assignments: [{ role: 'servicedesk', groups: [1] }] }
   assert.equal(scopeAllowsRight(desk, 'incidents.write', [1], 'all'), true)
   assert.equal(scopeAllowsRight(desk, 'incidents.write', [1, 2], 'all'), false)
   assert.equal(scopeAllowsRight(desk, 'incidents.write', [1, 2], 'any'), true)

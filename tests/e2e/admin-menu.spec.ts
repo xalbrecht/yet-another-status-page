@@ -16,7 +16,7 @@ type Role = 'servicedesk' | 'produktmanager'
 async function userContext(browser: Browser, request: APIRequestContext, role: Role) {
   const email = `menue-${role}-${unique()}@example.com`
   const created = await request.post('/api/users', {
-    data: { email, password: PASSWORD, roles: [role], [`${role}AlleGruppen`]: true },
+    data: { email, password: PASSWORD, roles: [role], assignments: [{ role, allGroups: true }] },
   })
   expect(created.status()).toBe(201)
   const id = (await created.json()).doc.id as number

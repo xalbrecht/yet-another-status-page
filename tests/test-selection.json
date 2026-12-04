@@ -23,6 +23,7 @@
     "src/collections/ServiceStatusEvents.ts": ["@statusprotokoll", "@bericht", "@lagebild"],
     "src/collections/Subscribers.ts": ["@abonnenten", "@system"],
     "src/collections/Users.ts": ["*"],
+    "src/collections/Roles.ts": ["*"],
     "src/collections/Media.ts": ["@system"],
     "src/collections/index.ts": ["*"],
     "src/globals/**": ["*"],

@@ -6,6 +6,7 @@ import { getIncidentStatus } from '@/collections/Incidents'
 import { pendingSubscribersWhere } from '@/lib/subscriber-filter'
 import { requireAdminAccess } from '@/lib/route-auth'
 import { can, scopeOf } from '@/lib/rights'
+import { matrixFor } from '@/lib/rights-store'
 import type { RoleUser } from '@/lib/roles'
 
 const none = Promise.resolve({ totalDocs: 0 })
@@ -17,13 +18,14 @@ export async function GET() {
     if (!auth.ok) return NextResponse.json({ error: auth.message }, { status: auth.status })
     // Abonnenten zählen nur mit `subscribers.manage`, Benachrichtigungen mit `notifications.manage` (ohne Anmeldung im Testmodus alles)
     const user = auth.user as RoleUser
-    const canSubscribers = !user || can(user, 'subscribers.manage')
-    const canNotify = !user || can(user, 'notifications.manage')
+    const matrix = await matrixFor({ payload })
+    const canSubscribers = !user || can(user, 'subscribers.manage', matrix)
+    const canNotify = !user || can(user, 'notifications.manage', matrix)
     // Störungen, Wartungen und Entwürfe zählen mit den Leserechten des Kontos, wie die Listen dahinter: ServiceDesk und
     // Produktmanager mit Gruppenliste zählen nur Meldungen ihrer Dienstgruppen (Issue #286). Ohne Anmeldung (Testmodus) zählt alles.
     const asUser = user ? { user, overrideAccess: false } : {}
     // Konto mit Gruppenliste (ServiceDesk, Produktmanager): Neben der Zahl des Bereichs steht die Gesamtzahl über alle Gruppen
-    const scoped = Boolean(user) && scopeOf(user, 'incidents.read') !== 'all'
+    const scoped = Boolean(user) && scopeOf(user, 'incidents.read', matrix) !== 'all'
 
     // Fetch all stats in parallel
     const [

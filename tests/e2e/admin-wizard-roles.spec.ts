@@ -40,7 +40,7 @@ test.describe('Admin: Assistent je Rolle', { tag: ['@admin', '@wartungen', '@sto
     const groupB = await createServiceGroup({ name: `Assistent B ${id}`, icon: 'Server' })
     await createService({ name: `Assistent DA ${id}`, group: groupA.id, startsAt })
     await createService({ name: `Assistent DB ${id}`, group: groupB.id, startsAt })
-    const { context, userId } = await contextFor(browser, request, { roles: ['produktmanager'], produktmanagerGruppen: [groupA.id] })
+    const { context, userId } = await contextFor(browser, request, { roles: ['produktmanager'], assignments: [{ role: 'produktmanager', groups: [groupA.id] }] })
     const page = await context.newPage()
     try {
       // Wartung: Seite erreichbar, keine Wahl der Art, nur die eigene Gruppe in der Auswahl
@@ -72,7 +72,7 @@ test.describe('Admin: Assistent je Rolle', { tag: ['@admin', '@wartungen', '@sto
   })
 
   test('ServiceDesk: Assistent mit Wahl der Art, Knopf bei Störungen vorhanden', async ({ browser, request }) => {
-    const { context, userId } = await contextFor(browser, request, { roles: ['servicedesk'], servicedeskAlleGruppen: true })
+    const { context, userId } = await contextFor(browser, request, { roles: ['servicedesk'], assignments: [{ role: 'servicedesk', allGroups: true }] })
     const page = await context.newPage()
     try {
       await page.goto('/admin/incident-from-template', { timeout: 120000 })
@@ -90,8 +90,8 @@ test.describe('Admin: Assistent je Rolle', { tag: ['@admin', '@wartungen', '@sto
   test('Dashboard: Konto mit Gruppenliste zeigt „Meine Gruppen“ und „Gesamt“, Admin nur die Zahl (Issue #286)', async ({ browser, request, page }) => {
     const id = unique()
     const group = await createServiceGroup({ name: `Dashboard A ${id}`, icon: 'Server' })
-    const desk = await contextFor(browser, request, { roles: ['servicedesk'], servicedeskGruppen: [group.id] })
-    const pm = await contextFor(browser, request, { roles: ['produktmanager'], produktmanagerGruppen: [group.id] })
+    const desk = await contextFor(browser, request, { roles: ['servicedesk'], assignments: [{ role: 'servicedesk', groups: [group.id] }] })
+    const pm = await contextFor(browser, request, { roles: ['produktmanager'], assignments: [{ role: 'produktmanager', groups: [group.id] }] })
     const deskPage = await desk.context.newPage()
     const pmPage = await pm.context.newPage()
     try {

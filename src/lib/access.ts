@@ -1,6 +1,7 @@
 import type { Access, FieldAccess, Payload, PayloadRequest, Where } from 'payload'
-import { hasRole, type RoleUser } from '@/lib/roles'
-import { DEFAULT_MATRIX, can, scopeAllowsRight, scopeOf, type Right, type RightMatrix } from '@/lib/rights'
+import { ROLE_ADMIN, hasRole, type RoleUser } from '@/lib/roles'
+import { can, scopeAllowsRight, scopeOf, type Right, type RightMatrix } from '@/lib/rights'
+import { matrixFor } from '@/lib/rights-store'
 
 /**
  * Access control helpers
@@ -27,34 +28,35 @@ export const publicRead: Access = () => true
 
 /** Angemeldet mit dem Recht. Im Testmodus sind anonyme Anfragen erlaubt. */
 export const rightAccess =
-  (right: Right, matrix: RightMatrix = DEFAULT_MATRIX): Access =>
-  ({ req: { user } }) =>
-    allowRequest(user) || can(user as RoleUser, right, matrix)
+  (right: Right, matrix?: RightMatrix): Access =>
+  async ({ req }) =>
+    allowRequest(req.user) || can(req.user as RoleUser, right, await matrixFor(req, matrix))
 
 /** Feldrecht mit denselben Regeln wie `rightAccess`. */
 export const rightFieldAccess =
-  (right: Right, matrix: RightMatrix = DEFAULT_MATRIX): FieldAccess =>
-  ({ req: { user } }) =>
-    allowRequest(user) || can(user as RoleUser, right, matrix)
+  (right: Right, matrix?: RightMatrix): FieldAccess =>
+  async ({ req }) =>
+    allowRequest(req.user) || can(req.user as RoleUser, right, await matrixFor(req, matrix))
 
 /** Nur mit dem Recht. Ein Testmodus ohne Anmeldung gilt hier nicht (Benutzerverwaltung ändert sich nie anonym). */
 export const rightOnly =
-  (right: Right, matrix: RightMatrix = DEFAULT_MATRIX): Access =>
-  ({ req: { user } }) =>
-    can(user as RoleUser, right, matrix)
+  (right: Right, matrix?: RightMatrix): Access =>
+  async ({ req }) =>
+    can(req.user as RoleUser, right, await matrixFor(req, matrix))
 
 /** Feldrecht nur mit dem Recht, wie `rightOnly`. */
 export const rightOnlyField =
-  (right: Right, matrix: RightMatrix = DEFAULT_MATRIX): FieldAccess =>
-  ({ req: { user } }) =>
-    can(user as RoleUser, right, matrix)
+  (right: Right, matrix?: RightMatrix): FieldAccess =>
+  async ({ req }) =>
+    can(req.user as RoleUser, right, await matrixFor(req, matrix))
 
 /** Mit dem Recht alle Datensätze, sonst nur der eigene. Ohne Anmeldung nichts. */
 export const rightOrSelf =
-  (right: Right, matrix: RightMatrix = DEFAULT_MATRIX): Access =>
-  ({ req: { user } }) => {
+  (right: Right, matrix?: RightMatrix): Access =>
+  async ({ req }) => {
+    const { user } = req
     if (!user) return false
-    if (can(user as RoleUser, right, matrix)) return true
+    if (can(user as RoleUser, right, await matrixFor(req, matrix))) return true
     return { id: { equals: user.id } }
   }
 
@@ -70,12 +72,14 @@ const serviceIdsOf = (doc: unknown): string[] => {
  * Produktmanager), sieht nur Meldungen, bei denen mindestens ein betroffener Dienst in einer erlaubten Gruppe liegt.
  */
 export const groupScopedRead =
-  (right: Right, matrix: RightMatrix = DEFAULT_MATRIX): Access =>
-  ({ req: { user } }) => {
+  (right: Right, matrix?: RightMatrix): Access =>
+  async ({ req }) => {
+    const { user } = req
     const u = user as RoleUser
-    if (!user || hasRole(u, 'admin')) return true
-    if (!can(u, right, matrix)) return true
-    const scope = scopeOf(u, right, matrix)
+    if (!user || hasRole(u, ROLE_ADMIN)) return true
+    const m = await matrixFor(req, matrix)
+    if (!can(u, right, m)) return true
+    const scope = scopeOf(u, right, m)
     if (scope === 'all') return true
     if (scope.length === 0) return false
     return { 'affectedServices.group': { in: scope } }
@@ -87,20 +91,21 @@ export const groupScopedRead =
  * Speichern in `validateGroupScope` geprüft.
  */
 export const groupScopedWrite =
-  (collection: 'incidents' | 'maintenances', right: Right, matrix: RightMatrix = DEFAULT_MATRIX): Access =>
+  (collection: 'incidents' | 'maintenances', right: Right, matrix?: RightMatrix): Access =>
   async ({ req, id }) => {
     const { user, payload } = req
     if (allowRequest(user)) return true
     const u = user as RoleUser
-    if (hasRole(u, 'admin')) return true
-    if (!can(u, right, matrix)) return false
-    const scope = scopeOf(u, right, matrix)
+    if (hasRole(u, ROLE_ADMIN)) return true
+    const m = await matrixFor(req, matrix)
+    if (!can(u, right, m)) return false
+    const scope = scopeOf(u, right, m)
     if (scope === 'all') return true
     if (id === undefined || id === null || scope.length === 0) return false
     const doc = await payload.findByID({ collection, id, depth: 0, overrideAccess: true, disableErrors: true, req })
     if (!doc) return false
     const groups = await groupIdsOfServices(payload, serviceIdsOf(doc), req)
-    return scopeAllowsRight(u, right, groups ?? [], 'all', matrix)
+    return scopeAllowsRight(u, right, groups ?? [], 'all', m)
   }
 
 /** Recht, an dem Entwürfe und Benachrichtigungen hängen. */
@@ -111,22 +116,26 @@ const NOTIFICATIONS = 'notifications.manage' as const
  * mindestens einen Dienst einer erlaubten Gruppe betrifft (wie `groupScopedRead` bei den Meldungen). Ohne Bezug nur Admin
  * und der Bereich „alle“.
  */
-export const notificationScopedRead: Access = ({ req: { user } }) => {
-  if (allowRequest(user)) return true
-  const u = user as RoleUser
-  if (hasRole(u, 'admin')) return true
-  if (!can(u, NOTIFICATIONS)) return false
-  const scope = scopeOf(u, NOTIFICATIONS)
-  if (scope === 'all') return true
-  if (scope.length === 0) return false
-  const where: Where = {
-    or: [
-      { 'relatedIncident.affectedServices.group': { in: scope } },
-      { 'relatedMaintenance.affectedServices.group': { in: scope } },
-    ],
+export const notificationScopedRead =
+  (matrix?: RightMatrix): Access =>
+  async ({ req }) => {
+    const { user } = req
+    if (allowRequest(user)) return true
+    const u = user as RoleUser
+    if (hasRole(u, ROLE_ADMIN)) return true
+    const m = await matrixFor(req, matrix)
+    if (!can(u, NOTIFICATIONS, m)) return false
+    const scope = scopeOf(u, NOTIFICATIONS, m)
+    if (scope === 'all') return true
+    if (scope.length === 0) return false
+    const where: Where = {
+      or: [
+        { 'relatedIncident.affectedServices.group': { in: scope } },
+        { 'relatedMaintenance.affectedServices.group': { in: scope } },
+      ],
+    }
+    return where
   }
-  return where
-}
 
 /** Darf der Benutzer mit diesem Bezugsobjekt (Störung oder Wartung) eine Benachrichtigung bearbeiten? */
 const notificationScopeAllows = async (
@@ -134,9 +143,10 @@ const notificationScopeAllows = async (
   user: RoleUser,
   notification: { relatedIncident?: unknown; relatedMaintenance?: unknown },
   req: PayloadRequest,
+  matrix: RightMatrix,
 ): Promise<boolean> => {
   const groups = await notificationGroupIds(payload, notification, req)
-  return scopeAllowsRight(user, NOTIFICATIONS, groups ?? [], 'all')
+  return scopeAllowsRight(user, NOTIFICATIONS, groups ?? [], 'all', matrix)
 }
 
 /**
@@ -144,51 +154,61 @@ const notificationScopeAllows = async (
  * Dienste seiner Gruppen. Die automatisch angelegten Entwürfe zu Störungen und Wartungen laufen über die lokale
  * Schnittstelle und prüft dieser Zugriff nicht (die Dienste sind dort schon geprüft).
  */
-export const notificationScopedCreate: Access = async ({ req, data }) => {
-  const { user, payload } = req
-  if (allowRequest(user)) return true
-  const u = user as RoleUser
-  if (hasRole(u, 'admin')) return true
-  if (!can(u, NOTIFICATIONS)) return false
-  return notificationScopeAllows(payload, u, data ?? {}, req)
-}
+export const notificationScopedCreate =
+  (matrix?: RightMatrix): Access =>
+  async ({ req, data }) => {
+    const { user, payload } = req
+    if (allowRequest(user)) return true
+    const u = user as RoleUser
+    if (hasRole(u, ROLE_ADMIN)) return true
+    const m = await matrixFor(req, matrix)
+    if (!can(u, NOTIFICATIONS, m)) return false
+    return notificationScopeAllows(payload, u, data ?? {}, req, m)
+  }
 
 /**
  * Ändern und Löschen von Benachrichtigungen: Das Bezugsobjekt des gespeicherten Stands muss im Bereich liegen, beim Ändern
  * auch ein neues Bezugsobjekt. Eine Sammelaktion ohne Kennung ist nur Admins und dem Bereich „alle“ erlaubt.
  */
-export const notificationScopedWrite: Access = async ({ req, id, data }) => {
-  const { user, payload } = req
-  if (allowRequest(user)) return true
-  const u = user as RoleUser
-  if (hasRole(u, 'admin')) return true
-  if (!can(u, NOTIFICATIONS)) return false
-  if (scopeOf(u, NOTIFICATIONS) === 'all') return true
-  if (id === undefined || id === null) return false
-  const stored = await payload.findByID({ collection: 'notifications', id, depth: 0, overrideAccess: true, disableErrors: true, req })
-  if (!stored) return false
-  if (!(await notificationScopeAllows(payload, u, stored, req))) return false
-  const incoming = data as { relatedIncident?: unknown; relatedMaintenance?: unknown } | undefined
-  if (incoming && (incoming.relatedIncident !== undefined || incoming.relatedMaintenance !== undefined)) {
-    return notificationScopeAllows(payload, u, { ...stored, ...incoming }, req)
+export const notificationScopedWrite =
+  (matrix?: RightMatrix): Access =>
+  async ({ req, id, data }) => {
+    const { user, payload } = req
+    if (allowRequest(user)) return true
+    const u = user as RoleUser
+    if (hasRole(u, ROLE_ADMIN)) return true
+    const m = await matrixFor(req, matrix)
+    if (!can(u, NOTIFICATIONS, m)) return false
+    if (scopeOf(u, NOTIFICATIONS, m) === 'all') return true
+    if (id === undefined || id === null) return false
+    const stored = await payload.findByID({ collection: 'notifications', id, depth: 0, overrideAccess: true, disableErrors: true, req })
+    if (!stored) return false
+    if (!(await notificationScopeAllows(payload, u, stored, req, m))) return false
+    const incoming = data as { relatedIncident?: unknown; relatedMaintenance?: unknown } | undefined
+    if (incoming && (incoming.relatedIncident !== undefined || incoming.relatedMaintenance !== undefined)) {
+      return notificationScopeAllows(payload, u, { ...stored, ...incoming }, req, m)
+    }
+    return true
   }
-  return true
-}
 
 /** Statusprotokoll lesen (`statuslog.read`): Admin und Produktmanager, der Produktmanager nur für Dienste seiner Gruppen. */
-export const statusEventsRead: Access = ({ req: { user } }) => {
-  if (allowRequest(user)) return true
-  const u = user as RoleUser
-  if (hasRole(u, 'admin')) return true
-  if (!can(u, 'statuslog.read')) return false
-  const scope = scopeOf(u, 'statuslog.read')
-  if (scope === 'all') return true
-  if (scope.length === 0) return false
-  return { 'service.group': { in: scope } }
-}
+export const statusEventsRead =
+  (matrix?: RightMatrix): Access =>
+  async ({ req }) => {
+    const { user } = req
+    if (allowRequest(user)) return true
+    const u = user as RoleUser
+    if (hasRole(u, ROLE_ADMIN)) return true
+    const m = await matrixFor(req, matrix)
+    if (!can(u, 'statuslog.read', m)) return false
+    const scope = scopeOf(u, 'statuslog.read', m)
+    if (scope === 'all') return true
+    if (scope.length === 0) return false
+    return { 'service.group': { in: scope } }
+  }
 
 /** Feldrecht: nur Admins lesen oder ändern das Feld, etwa die Rollen eines Benutzers. */
-export const adminOnlyField: FieldAccess = ({ req: { user } }) => hasRole(user as RoleUser, 'admin')
+export const adminOnlyField: FieldAccess = ({ req: { user } }) => hasRole(user as RoleUser, ROLE_ADMIN)
 
 /**
  * Dienstgruppen der Dienste mit den Kennungen `serviceIds`, ohne Doppelte. `null`, wenn ein Dienst fehlt oder keine

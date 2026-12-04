@@ -13,8 +13,8 @@ const ADMIN_SHORTCUT_FILES: Record<string, string> = {
   'src/lib/rights.ts': 'Katalog: Admin hat alle Rechte',
   'src/lib/access.ts': 'Zugriffshelfer: Admin umgeht die Bereichsprüfung, adminOnlyField für Rollen- und Gruppenfelder',
   'src/lib/affected-services.ts': 'Dienstauswahl: Admin sieht alle Dienste',
-  'src/collections/Users.ts': 'Schutz des letzten Admins, Anmeldung am Admin (ROLES)',
-  'src/lib/route-auth.ts': 'Anmeldung am Admin (ROLES) für das Dashboard',
+  'src/collections/Users.ts': 'Schutz des letzten Admins und der Admin-Konten',
+  'src/collections/Roles.ts': 'Rollen definiert nur der Admin',
 }
 
 function sourceFiles(dir: string): string[] {
@@ -39,7 +39,7 @@ test('keine Hilfen mit festen Rollenlisten mehr', () => {
 test('hasRole(…, Rolle) nur mit „admin“ und nur in den erlaubten Dateien', () => {
   const found = files.flatMap(({ rel, text }) => {
     const calls = [...text.matchAll(/\bhasRole\(([^)]*)\)/g)].map((m) => m[1])
-    const others = calls.filter((args) => !/'admin'/.test(args) && !/\brole\b/.test(args))
+    const others = calls.filter((args) => !/'admin'|\bROLE_ADMIN\b/.test(args) && !/\brole\b/.test(args))
     const notAllowed = calls.length > 0 && !(rel in ADMIN_SHORTCUT_FILES)
     return [...others.map((args) => `${rel}: hasRole(${args})`), ...(notAllowed ? [`${rel}: hasRole nicht erlaubt`] : [])]
   })

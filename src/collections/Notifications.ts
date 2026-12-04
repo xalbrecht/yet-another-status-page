@@ -31,10 +31,10 @@ export const Notifications: CollectionConfig = {
     description: ta('Manage and send notifications to subscribers'),
   },
   access: {
-    read: notificationScopedRead,
-    create: notificationScopedCreate,
-    update: notificationScopedWrite,
-    delete: notificationScopedWrite,
+    read: notificationScopedRead(),
+    create: notificationScopedCreate(),
+    update: notificationScopedWrite(),
+    delete: notificationScopedWrite(),
   },
   hooks: {
     afterRead: [

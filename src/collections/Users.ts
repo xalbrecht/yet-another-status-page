@@ -1,10 +1,12 @@
-import type { CollectionConfig, Field, PayloadRequest } from 'payload'
+import type { CollectionConfig, PayloadRequest } from 'payload'
 import { isLocalLoginDisabled } from '@/lib/oidc'
 import { isDemoMode, getDemoUserEmail } from '@/lib/demo'
 import { getServerUrl } from '@/lib/utils'
 import { ta } from '@/lib/i18n/admin'
 import { adminOnlyField, rightOnly, rightOrSelf } from '@/lib/access'
-import { ROLES, hasAnyRole, hasRole, type Role, type RoleUser } from '@/lib/roles'
+import { ROLE_ADMIN, hasRole, rolesOf, type RoleUser } from '@/lib/roles'
+import { mayChangeAccount, rightsOfRole } from '@/lib/rights'
+import { getMatrix } from '@/lib/rights-store'
 
 const isProduction = process.env.NODE_ENV === 'production'
 
@@ -27,36 +29,12 @@ const getCookieDomain = (): string | undefined => {
   }
 }
 
-const hasRoleInData = (data: unknown, role: Role): boolean => {
-  const roles = (data as { roles?: unknown } | undefined)?.roles
-  return Array.isArray(roles) && roles.includes(role)
-}
-
-/** Felder „alle Dienstgruppen“ und „Dienstgruppen“ einer Rolle, sichtbar nur bei gesetzter Rolle. Leer bedeutet: keine Gruppe. */
-const scopeFields = (role: 'servicedesk' | 'produktmanager', labels: { all: string; groups: string }): Field[] => [
-  {
-    name: `${role}AlleGruppen`,
-    type: 'checkbox',
-    defaultValue: false,
-    label: labels.all,
-    access: { create: adminOnlyField, update: adminOnlyField },
-    admin: {
-      condition: (data) => hasRoleInData(data, role),
-      description: ta('Without this checkbox and without a service group the role has no access'),
-    },
-  },
-  {
-    name: `${role}Gruppen`,
-    type: 'relationship',
-    relationTo: 'service-groups',
-    hasMany: true,
-    label: labels.groups,
-    access: { create: adminOnlyField, update: adminOnlyField },
-    admin: {
-      condition: (data) => hasRoleInData(data, role) && !(data as Record<string, unknown>)[`${role}AlleGruppen`],
-    },
-  },
-]
+/**
+ * Ändern und Löschen fremder Konten: nur mit Rechten, die das Konto nicht übersteigen (siehe `mayChangeAccount`). Interne Aufrufe
+ * ohne Benutzer sind frei.
+ */
+const mayTouchAccount = async (req: PayloadRequest, target: RoleUser & { id?: number | string }): Promise<boolean> =>
+  !req.user || mayChangeAccount(req.user as RoleUser & { id?: number | string }, target, await getMatrix(req.payload))
 
 /** Zählt die Admins außer dem Benutzer mit der Kennung `exceptId`. */
 const otherAdmins = async (req: PayloadRequest, exceptId: number | string): Promise<number> =>
@@ -97,7 +75,7 @@ export const Users: CollectionConfig = {
   },
   access: {
     // Zugang zum Admin-Bereich nur mit mindestens einer Rolle
-    admin: ({ req: { user } }) => hasAnyRole(user as RoleUser, ROLES),
+    admin: ({ req: { user } }) => rolesOf(user as RoleUser).length > 0,
     // Wer `users.manage` trägt (Vorgabe: Admin), verwaltet alle Benutzer, alle anderen sehen und ändern nur den eigenen Datensatz (ohne Rollenfelder)
     read: rightOrSelf('users.manage'),
     create: rightOnly('users.manage'),
@@ -113,17 +91,25 @@ export const Users: CollectionConfig = {
         return totalDocs === 0 ? { ...data, roles: ['admin'] } : data
       },
     ],
-    // Der letzte Admin behält die Rolle und bleibt bestehen
+    // Der letzte Admin behält die Rolle und bleibt bestehen. Ein Konto mit Admin-Rolle löscht nur ein Admin oder das Konto selbst.
     beforeDelete: [
       async ({ id, req }) => {
-        const doc = (await req.payload.findByID({ collection: 'users', id, depth: 0, overrideAccess: true, req })) as RoleUser
-        if (hasRole(doc, 'admin') && (await otherAdmins(req, id)) === 0) throw new Error(ta('The last admin cannot be deleted.'))
+        const doc = (await req.payload.findByID({ collection: 'users', id, depth: 0, overrideAccess: true, req })) as RoleUser & { id?: number | string }
+        if (!(await mayTouchAccount(req, { ...doc, id }))) throw new Error(ta('You cannot change an account with more rights than your own.'))
+        if (hasRole(doc, ROLE_ADMIN) && (await otherAdmins(req, id)) === 0) throw new Error(ta('The last admin cannot be deleted.'))
       },
     ],
     beforeChange: [
       async ({ data, originalDoc, operation, req }) => {
-        if (operation === 'update' && hasRole(originalDoc as RoleUser, 'admin') && Array.isArray(data?.roles) && !data.roles.includes('admin')) {
-          if ((await otherAdmins(req, originalDoc.id)) === 0) throw new Error(ta('The last admin cannot lose the admin role.'))
+        if (operation === 'update') {
+          // Wer `users.manage` trägt, übernimmt sonst über E-Mail, Passwort oder Schlüssel ein Konto mit mehr Rechten
+          if (!(await mayTouchAccount(req, originalDoc))) throw new Error(ta('You cannot change an account with more rights than your own.'))
+        }
+        if (operation === 'update' && hasRole(originalDoc as RoleUser, ROLE_ADMIN)) {
+          // Auch `roles: null` oder eine leere Liste nimmt die Rolle weg
+          if (data?.roles !== undefined && !rolesOf({ roles: data.roles ?? [] }).includes(ROLE_ADMIN) && (await otherAdmins(req, originalDoc.id)) === 0) {
+            throw new Error(ta('The last admin cannot lose the admin role.'))
+          }
         }
         return data
       },
@@ -149,21 +135,55 @@ export const Users: CollectionConfig = {
     },
     {
       name: 'roles',
-      type: 'select',
+      type: 'relationship',
+      relationTo: 'roles',
       hasMany: true,
       label: ta('Roles'),
       access: { create: adminOnlyField, update: adminOnlyField },
-      options: [
-        { label: ta('Admin', 'role'), value: 'admin' },
-        { label: ta('Service desk'), value: 'servicedesk' },
-        { label: ta('Product manager'), value: 'produktmanager' },
-      ],
       admin: {
         description: ta('User roles for access control. Without a role the user cannot enter the admin area. The rights of several roles add up'),
       },
     },
-    ...scopeFields('servicedesk', { all: ta('Service desk: all service groups'), groups: ta('Service desk: service groups') }),
-    ...scopeFields('produktmanager', { all: ta('Product manager: all service groups'), groups: ta('Product manager: service groups') }),
+    {
+      name: 'assignments',
+      type: 'array',
+      label: ta('Service group assignments'),
+      access: { create: adminOnlyField, update: adminOnlyField },
+      admin: {
+        description: ta('Per role: all service groups or a list. Without an assignment, without the checkbox and without a service group the role has no access'),
+      },
+      fields: [
+        { name: 'role', type: 'relationship', relationTo: 'roles', required: true, label: ta('Role') },
+        { name: 'allGroups', type: 'checkbox', defaultValue: false, label: ta('All service groups') },
+        {
+          name: 'groups',
+          type: 'relationship',
+          relationTo: 'service-groups',
+          hasMany: true,
+          label: ta('Service groups'),
+          admin: { condition: (_data, siblingData) => !siblingData?.allGroups },
+        },
+      ],
+    },
+    {
+      // Nur für die Oberfläche: Rechte der eigenen Rollen, damit Client-Komponenten Knöpfe und Kacheln zeigen. Nie gespeichert,
+      // nur im eigenen Datensatz gefüllt, die Zugriffsprüfung des Servers liest sie nicht.
+      name: 'matrix',
+      type: 'json',
+      virtual: true,
+      access: { create: () => false, update: () => false },
+      admin: { hidden: true, disableListColumn: true, disableListFilter: true, disableBulkEdit: true },
+      hooks: {
+        afterRead: [
+          async ({ siblingData, req }) => {
+            const own = req.user && String((siblingData as { id?: unknown }).id) === String(req.user.id)
+            if (!own) return undefined
+            const matrix = await getMatrix(req.payload)
+            return Object.fromEntries(rolesOf(siblingData as RoleUser).map((role) => [role, rightsOfRole(matrix, role)]))
+          },
+        ],
+      },
+    },
     {
       name: 'isTest',
       type: 'checkbox',

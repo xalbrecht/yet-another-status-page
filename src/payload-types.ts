@@ -76,6 +76,7 @@ export interface Config {
     notifications: Notification;
     subscribers: Subscriber;
     users: User;
+    roles: Role;
     media: Media;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
@@ -94,6 +95,7 @@ export interface Config {
     notifications: NotificationsSelect<false> | NotificationsSelect<true>;
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    roles: RolesSelect<false> | RolesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
@@ -606,17 +608,27 @@ export interface User {
   /**
    * User roles for access control. Without a role the user cannot enter the admin area. The rights of several roles add up
    */
-  roles?: ('admin' | 'servicedesk' | 'produktmanager')[] | null;
+  roles?: (string | Role)[] | null;
   /**
-   * Without this checkbox and without a service group the role has no access
+   * Per role: all service groups or a list. Without an assignment, without the checkbox and without a service group the role has no access
    */
-  servicedeskAlleGruppen?: boolean | null;
-  servicedeskGruppen?: (number | ServiceGroup)[] | null;
-  /**
-   * Without this checkbox and without a service group the role has no access
-   */
-  produktmanagerAlleGruppen?: boolean | null;
-  produktmanagerGruppen?: (number | ServiceGroup)[] | null;
+  assignments?:
+    | {
+        role: string | Role;
+        allGroups?: boolean | null;
+        groups?: (number | ServiceGroup)[] | null;
+        id?: string | null;
+      }[]
+    | null;
+  matrix?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   /**
    * Only a marker for takeover and evaluation. Changes no behavior: test subscribers still receive notifications, test users can still sign in
    */
@@ -637,6 +649,20 @@ export interface User {
   lockUntil?: string | null;
   password?: string | null;
   collection: 'users';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "roles".
+ */
+export interface Role {
+  id: string;
+  name: string;
+  /**
+   * Identifiers from the rights catalog. The admin role always has all rights
+   */
+  rights?: string[] | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -811,6 +837,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'users';
         value: number | User;
+      } | null)
+    | ({
+        relationTo: 'roles';
+        value: string | Role;
       } | null)
     | ({
         relationTo: 'media';
@@ -1033,10 +1063,15 @@ export interface SubscribersSelect<T extends boolean = true> {
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
   roles?: T;
-  servicedeskAlleGruppen?: T;
-  servicedeskGruppen?: T;
-  produktmanagerAlleGruppen?: T;
-  produktmanagerGruppen?: T;
+  assignments?:
+    | T
+    | {
+        role?: T;
+        allGroups?: T;
+        groups?: T;
+        id?: T;
+      };
+  matrix?: T;
   isTest?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1052,6 +1087,17 @@ export interface UsersSelect<T extends boolean = true> {
   resetPasswordRequestedAt?: T;
   loginAttempts?: T;
   lockUntil?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "roles_select".
+ */
+export interface RolesSelect<T extends boolean = true> {
+  id?: T;
+  name?: T;
+  rights?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

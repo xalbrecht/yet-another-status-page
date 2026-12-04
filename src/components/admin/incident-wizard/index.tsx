@@ -7,6 +7,7 @@ import { safeLocale, safeTimeZone } from '@/lib/datetime'
 import { translatorsFor } from '@/lib/i18n/translators'
 import { TemplateWizard } from './TemplateWizard'
 import { activeServiceWhereNow } from '@/lib/service-lifecycle'
+import { matrixFor } from '@/lib/rights-store'
 import type { RoleUser } from '@/lib/roles'
 import { wizardAccess, wizardKind } from '@/lib/wizard-access'
 import type { WizardGroup, WizardTemplate, ServiceState } from './IncidentWizardParts'
@@ -23,7 +24,7 @@ export async function IncidentFromTemplateView({ initPageResult, params, searchP
   const user = initPageResult.req.user
   if (!user) return null
   // Admin und ServiceDesk legen Störungen und Wartungen an, der Produktmanager nur Wartungen, alle anderen Rollen nichts
-  const access = wizardAccess(user as RoleUser)
+  const access = wizardAccess(user as RoleUser, await matrixFor(initPageResult.req))
   if (access.kinds.length === 0) notFound()
   const payload = initPageResult.req.payload
   // ServiceDesk und Produktmanager wählen nur Dienste und Gruppen ihres Bereichs, der Server prüft es beim Speichern ebenfalls.

@@ -138,6 +138,18 @@ test.describe('Bereiche', () => {
     expect((await admin.delete(`/api/areas/${area}`)).status()).toBe(200)
   })
 
+  test('Eine neue Zuweisung ohne Bereiche erbt keinen liegen gebliebenen Verweis (auch nicht „Gesamt“)', { tag: ['@admin', '@system'] }, async ({ playwright }) => {
+    const { user, client } = await makeDesk(playwright, ['all'])
+    expect((await admin.patch(`/api/users/${user.id}`, { data: { assignments: [] } })).status()).toBe(200)
+    // Neue Zuweisung in derselben Zeile, aber ohne das Feld `areas`: Sie muss leer bleiben, nicht „Gesamt“ vom alten Stand tragen
+    const again = await admin.patch(`/api/users/${user.id}`, { data: { assignments: [{ role: 'servicedesk' }] } })
+    expect(again.status(), await again.text()).toBe(200)
+    const stored = (await (await admin.get(`/api/users/${user.id}?depth=0`)).json()) as { assignments: { areas?: string[] | null }[] }
+    expect(stored.assignments).toHaveLength(1)
+    expect(stored.assignments[0].areas ?? []).toEqual([])
+    denied(await client.get('/api/incidents?limit=200&depth=0'))
+  })
+
   test('„Gesamt“ lässt sich nicht ändern, löschen oder neu anlegen', { tag: ['@admin', '@system'] }, async () => {
     denied(await admin.patch('/api/areas/all', { data: { name: 'Anders' } }))
     denied(await admin.delete('/api/areas/all'))

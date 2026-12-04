@@ -113,3 +113,13 @@ test('Dienstgruppen leeren beim Ändern und Löschen den Speicher der Bereiche',
   for (const fn of ServiceGroups.hooks?.afterDelete ?? []) await (fn as Hook)({ doc: {}, id: 1, req })
   assert.deepEqual(await getAreaMap(payload), { nord: [2] })
 })
+
+test('Users beforeChange: jede Zuweisung bekommt eine Liste der Bereiche, damit kein alter Verweis der Zeile weiterlebt', async () => {
+  const change = Users.hooks?.beforeChange?.[0] as Hook
+  const data = { assignments: [{ role: 'servicedesk' }, { role: 'produktmanager', areas: ['nord'] }, { role: 'x', areas: null }] }
+  const result = (await change({ data, originalDoc: {}, operation: 'create', req: {} })) as { assignments: { areas: unknown }[] }
+  assert.deepEqual(result.assignments.map((assignment) => assignment.areas), [[], ['nord'], []])
+  // Ohne Zuweisungen im Schreibvorgang bleibt alles unberührt
+  const plain = { name: 'x' }
+  assert.deepEqual(await change({ data: plain, originalDoc: {}, operation: 'create', req: {} }), { name: 'x' })
+})

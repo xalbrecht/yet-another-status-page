@@ -42,7 +42,7 @@ The user form has the field **Service group assignments**. One entry per role co
 
 Without an entry and without an area the scope is empty and the role has **no access**. If a user holds several roles that carry a right, the scope for that right is the union of the scopes of these roles.
 
-A change to an area applies at once to everyone who carries it: extending it gives access to the added groups, shrinking it takes access away. Other instances of the application pick the change up within 10 seconds. An area can only be deleted while nobody carries it.
+A change to an area applies to everyone who carries it: extending it gives access to the added groups, shrinking it takes access away. The application keeps the areas in memory for up to 10 seconds. A request that runs while the change is being saved, and every other instance of the application, may still see the old state for up to 10 seconds. An area can only be deleted while nobody carries it.
 
 **API:** The entries of `assignments` carry `areas` (identifiers) instead of the former fields `allGroups` and `groups`. An update installs the migration `20261204_200000_areas`: the former checkbox "All service groups" becomes **Gesamt**, each distinct list of service groups becomes an area named after its groups (equal lists share one area), which an admin can rename.
 

@@ -8,7 +8,9 @@ import { createTimedCache, type TimedCache } from '@/lib/timed-cache'
  *
  * Der Speicher hängt wie bei der Rechtematrix an `globalThis` (`rights-store.ts`): Seiten, Schnittstellen und die Hooks der
  * Sammlung sind getrennte Pakete mit je eigener Modulinstanz, sie müssen aber denselben Speicher sehen. Eine Änderung leert den
- * Speicher der eigenen Instanz (`clearAreaCache`), andere Instanzen holen die neue Karte erst nach `AREAS_TTL_MS`.
+ * Speicher der eigenen Instanz (`clearAreaCache`), und zwar im Hook vor dem Ende der Transaktion: Liest eine Anfrage in diesem kurzen
+ * Fenster, hält sie den alten Stand höchstens bis zum Ablauf von `AREAS_TTL_MS`. Andere Instanzen holen die neue Karte ebenfalls
+ * erst nach `AREAS_TTL_MS`.
  */
 export const AREAS_TTL_MS = 10_000
 

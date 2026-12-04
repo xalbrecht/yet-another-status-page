@@ -85,7 +85,7 @@ export const Areas: CollectionConfig = {
         if (id === AREA_ALL || data?.id === AREA_ALL) return true
         return Array.isArray(value) && value.length > 0 ? true : ta('Choose at least one service group')
       },
-      admin: { description: ta('The service groups of this area. A change applies at once to everyone who has the area') },
+      admin: { description: ta('The service groups of this area. A change applies to everyone who has the area, other instances of the application within 10 seconds') },
     },
   ],
 }

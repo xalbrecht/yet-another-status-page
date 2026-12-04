@@ -302,7 +302,7 @@
     "The area “Gesamt” cannot be changed.": "Der Bereich „Gesamt“ lässt sich nicht ändern.",
     "The area “Gesamt” cannot be deleted.": "Der Bereich „Gesamt“ lässt sich nicht löschen.",
     "The area is still assigned to users.": "Der Bereich ist noch Benutzern zugewiesen.",
-    "The service groups of this area. A change applies at once to everyone who has the area": "Die Dienstgruppen dieses Bereichs. Eine Änderung gilt sofort für alle, die den Bereich haben",
+    "The service groups of this area. A change applies to everyone who has the area, other instances of the application within 10 seconds": "Die Dienstgruppen dieses Bereichs. Eine Änderung gilt für alle, die den Bereich haben, auf anderen Instanzen der Anwendung innerhalb von 10 Sekunden",
     "The areas that apply in this role. “Gesamt” covers all service groups": "Die Bereiche, die in dieser Rolle gelten. „Gesamt“ umfasst alle Dienstgruppen",
     "Service desk": "ServiceDesk",
     "Service groups": "Dienstgruppen",

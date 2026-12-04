@@ -102,6 +102,12 @@ export const Users: CollectionConfig = {
     ],
     beforeChange: [
       async ({ data, originalDoc, operation, req }) => {
+        // Payload lässt Verweise einer entfernten Zuweisungszeile in `users_rels` stehen und löscht sie nur für Felder, die im
+        // Schreibvorgang vorkommen. Eine neue Zeile ohne `areas` erbte sonst die Bereiche (auch „Gesamt“) der früheren Zeile mit
+        // derselben Nummer. Jede Zuweisung bekommt deshalb ausdrücklich eine Liste, notfalls eine leere.
+        if (Array.isArray(data?.assignments)) {
+          data.assignments = data.assignments.map((assignment: Record<string, unknown>) => ({ ...assignment, areas: assignment.areas ?? [] }))
+        }
         if (operation === 'update') {
           // Wer `users.manage` trägt, übernimmt sonst über E-Mail, Passwort oder Schlüssel ein Konto mit mehr Rechten
           if (!(await mayTouchAccount(req, originalDoc))) throw new Error(ta('You cannot change an account with more rights than your own.'))

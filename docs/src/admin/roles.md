@@ -27,19 +27,26 @@ The dialog shows a matrix: one row per right, grouped by topic, and one column p
 - **Delete:** only roles that are not built in and that no user carries. The dialog asks for confirmation.
 - **Careful with two rights:** `users.manage` changes email and password of other accounts (but never roles and never admin accounts). `settings.manage` gives access to stored credentials (SMTP, SMS).
 
-## Service group scope
+## Areas and service group scope
 
-Every role except admin has its own scope of **service groups** per user. A user with such a role sees and changes only incidents, maintenances and notifications that belong to services in the scope.
+An **area** is a named set of service groups. Admins maintain areas in **Administration → Areas** (`/admin/collections/areas`, REST: `/api/areas`, admin only). An area has an identifier (lowercase letters, digits and hyphens, up to 40 characters, unchanged once created), a name and at least one service group. A service group may belong to several areas.
+
+The area **Gesamt** (identifier `all`) is built in. It always covers every service group, including groups created later. It cannot be changed or deleted. A new service group lies in **Gesamt** only until an admin adds it to another area.
+
+Every role except admin has its own scope of service groups per user. A user with such a role sees and changes only incidents, maintenances and notifications that belong to services in the scope.
 
 The user form has the field **Service group assignments**. One entry per role contains:
 
 - **Role**: the role the entry belongs to.
-- **All service groups** (checkbox): the scope covers every group, including future ones.
-- **Service groups** (selection): the scope covers only the chosen groups. The field appears when the checkbox is cleared.
+- **Areas**: the areas that apply in this role. The scope is the union of the service groups of these areas.
 
-Without an entry, without the checkbox and without a chosen group the scope is empty and the role has **no access**. If a user holds several roles that carry a right, the scope for that right is the union of the scopes of these roles.
+Without an entry and without an area the scope is empty and the role has **no access**. If a user holds several roles that carry a right, the scope for that right is the union of the scopes of these roles.
 
-An incident or maintenance can affect several services. Reading needs at least one affected service in the scope. Changing, deleting and creating needs **all** affected services in the scope. Entries without any service are changed only by admins and by users whose scope is "all service groups".
+A change to an area applies at once to everyone who carries it: extending it gives access to the added groups, shrinking it takes access away. Other instances of the application pick the change up within 10 seconds. An area can only be deleted while nobody carries it.
+
+**API:** The entries of `assignments` carry `areas` (identifiers) instead of the former fields `allGroups` and `groups`. An update installs the migration `20261204_200000_areas`: the former checkbox "All service groups" becomes **Gesamt**, each distinct list of service groups becomes an area named after its groups (equal lists share one area), which an admin can rename.
+
+An incident or maintenance can affect several services. Reading needs at least one affected service in the scope. Changing, deleting and creating needs **all** affected services in the scope. Entries without any service are changed only by admins and by users whose scope is **Gesamt**.
 
 Admins have no scope: the rules above never restrict them.
 

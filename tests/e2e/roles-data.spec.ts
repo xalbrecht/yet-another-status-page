@@ -146,15 +146,15 @@ test('der Gruppenbereich einer eigenen Rolle kommt aus der Zuweisung', { tag: ['
   const roleId = `bereich-${unique()}`
   await createRole(request, roleId, ['incidents.read'])
   const noScope = await createUser(request, { roles: [roleId] })
-  const all = await createUser(request, { roles: [roleId], assignments: [{ role: roleId, allGroups: true }] })
+  const all = await createUser(request, { roles: [roleId], assignments: [{ role: roleId, areas: ['all'] }] })
   const noScopeClient = await loginAs(playwright, noScope.email)
   const allClient = await loginAs(playwright, all.email)
   try {
     // Ohne Zuweisung ist der Bereich leer: die Liste der Störungen bleibt leer
     const empty = (await (await noScopeClient.get('/api/incidents?limit=1')).json()) as { docs?: unknown[]; totalDocs?: number }
     expect(empty.totalDocs ?? 0).toBe(0)
-    const stored = (await (await request.get(`/api/users/${all.id}?depth=0`)).json()) as { assignments: { role: string; allGroups: boolean }[] }
-    expect(stored.assignments).toMatchObject([{ role: roleId, allGroups: true }])
+    const stored = (await (await request.get(`/api/users/${all.id}?depth=0`)).json()) as { assignments: { role: string; areas: string[] }[] }
+    expect(stored.assignments).toMatchObject([{ role: roleId, areas: ['all'] }])
     expect((await allClient.get('/api/incidents?limit=1')).status()).toBe(200)
   } finally {
     await noScopeClient.dispose()

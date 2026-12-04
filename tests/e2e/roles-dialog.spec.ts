@@ -107,7 +107,7 @@ test.describe('Rollen und Rechte', { tag: ['@admin', '@system'] }, () => {
     const id = `e2e-mit-benutzer-${unique()}`
     const email = `rollendialog-${unique()}@example.com`
     expect((await request.post('/api/roles', { data: { id, name: id, rights: ['incidents.read'] } })).status()).toBe(201)
-    const user = await request.post('/api/users', { data: { email, password: PASSWORD, roles: [id], assignments: [{ role: id, allGroups: true }] } })
+    const user = await request.post('/api/users', { data: { email, password: PASSWORD, roles: [id], assignments: [{ role: id, areas: ['all'] }] } })
     expect(user.status(), await user.text()).toBe(201)
     const userId = (await user.json()).doc.id as number
     try {
@@ -131,7 +131,7 @@ test.describe('Rollen und Rechte', { tag: ['@admin', '@system'] }, () => {
       await expect(page.getByTestId(`role-head-${id}`)).toBeVisible({ timeout: 60000 })
       await page.waitForFunction(() => Object.keys(document.querySelector('[data-testid="new-role-add"]') ?? {}).some((key) => key.startsWith('__reactProps')))
       // Ein zweiter Admin weist die Rolle nach dem Laden der Seite zu: die Seite zeigt noch „0 Benutzer“
-      const user = await request.post('/api/users', { data: { email, password: PASSWORD, roles: [id], assignments: [{ role: id, allGroups: true }] } })
+      const user = await request.post('/api/users', { data: { email, password: PASSWORD, roles: [id], assignments: [{ role: id, areas: ['all'] }] } })
       expect(user.status(), await user.text()).toBe(201)
       userId = (await user.json()).doc.id as number
       await page.getByTestId(`role-delete-${id}`).click()
@@ -146,7 +146,7 @@ test.describe('Rollen und Rechte', { tag: ['@admin', '@system'] }, () => {
 
   test('ServiceDesk sieht weder Menüpunkt noch Seite', async ({ browser, request }) => {
     const email = `rollendialog-sd-${unique()}@example.com`
-    const created = await request.post('/api/users', { data: { email, password: PASSWORD, roles: ['servicedesk'], assignments: [{ role: 'servicedesk', allGroups: true }] } })
+    const created = await request.post('/api/users', { data: { email, password: PASSWORD, roles: ['servicedesk'], assignments: [{ role: 'servicedesk', areas: ['all'] }] } })
     expect(created.status(), await created.text()).toBe(201)
     const userId = (await created.json()).doc.id as number
     const context = await userContext(browser, request, email)

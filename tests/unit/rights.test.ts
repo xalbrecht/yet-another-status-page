@@ -35,6 +35,15 @@ const deskGroups: RoleUser = { roles: ['servicedesk'], assignments: [{ role: 'se
 const pmGroups: RoleUser = { roles: ['produktmanager'], assignments: [{ role: 'produktmanager', groups: [{ id: 2 }] }] }
 const both: RoleUser = { roles: ['servicedesk', 'produktmanager'], assignments: [{ role: 'servicedesk', groups: [1] }, { role: 'produktmanager', groups: [2] }] }
 
+test('mayChangeAccount: ein Konto mit Admin-Rolle ändert nur ein Admin oder das Konto selbst, auch bei allen 19 Rechten', () => {
+  const matrix = { alles: [...RIGHTS] }
+  const all: NonNullable<RoleUser> & { id: number } = { id: 1, roles: ['alles'], assignments: [{ role: 'alles', allGroups: true }] }
+  const admin2: NonNullable<RoleUser> & { id: number } = { id: 2, roles: ['admin'] }
+  assert.equal(mayChangeAccount(all, admin2, matrix), false)
+  assert.equal(mayChangeAccount(admin2, all, matrix), true)
+  assert.equal(mayChangeAccount({ id: 2, roles: ['admin'] }, admin2, matrix), true)
+})
+
 test('mayChangeAccount: auch der Gruppenbereich des Kontos darf den eigenen nicht übersteigen', () => {
   const matrix = { servicedesk: ['incidents.read', 'incidents.write'] }
   const desk = (assignment: { allGroups?: boolean; groups?: number[] }, id = 2): NonNullable<RoleUser> & { id: number } => ({ id, roles: ['servicedesk'], assignments: [{ role: 'servicedesk', ...assignment }] })

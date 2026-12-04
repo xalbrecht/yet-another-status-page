@@ -89,11 +89,13 @@ export function rightsOfUser(user: RoleUser, matrix: RightMatrix = DEFAULT_MATRI
 /**
  * Darf `actor` das Konto `target` ändern oder löschen? Ein Admin und das Konto selbst immer. Sonst nur, wenn die Rechte des
  * Kontos eine Teilmenge der eigenen sind und bei Rechten mit Gruppenbereich auch der Bereich des Kontos im eigenen liegt: Wer `users.manage` trägt, soll sich über ein fremdes Passwort oder einen Schlüssel
- * keine Rechte holen, die ihm fehlen. Ein Konto mit Admin-Rolle hat alle Rechte und fällt damit von selbst heraus.
+ * keine Rechte holen, die ihm fehlen. Ein Konto mit Admin-Rolle ändert nur ein Admin oder das Konto selbst, unabhängig vom Vergleich.
  */
 export function mayChangeAccount(actor: RoleUser & { id?: number | string }, target: RoleUser & { id?: number | string }, matrix: RightMatrix = DEFAULT_MATRIX): boolean {
   if (!actor || hasRole(actor, ROLE_ADMIN)) return true
   if (actor.id !== undefined && String(actor.id) === String(target?.id)) return true
+  // Admin steht über dem Katalog (Rollen definieren und zuweisen sind keine Rechte): Auch wer alle 19 Rechte trägt, übernimmt kein Admin-Konto
+  if (hasRole(target, ROLE_ADMIN)) return false
   const own = rightsOfUser(actor, matrix)
   return [...rightsOfUser(target, matrix)].every((right) => {
     if (!own.has(right)) return false

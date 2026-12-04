@@ -115,3 +115,16 @@ export function scopeAllows(user: RoleUser, roles: readonly Role[], groupIds: nu
   if (groupIds.length === 0 || scope.length === 0) return false
   return mode === 'any' ? groupIds.some((id) => scope.includes(id)) : groupIds.every((id) => scope.includes(id))
 }
+
+/**
+ * Verweist eine Zuweisung des Benutzers auf einen Bereich, den `areas` nicht kennt (gelöscht, Karte nicht geladen)? Solche
+ * Verweise ergeben keine Gruppen. Wer Konten vergleicht, darf sie nicht als „keine Gruppen“ und damit als harmlos lesen.
+ */
+export function hasUnresolvedAreas(user: RoleUser, areas: AreaMap): boolean {
+  return (user?.assignments ?? []).some((assignment) =>
+    (assignment.areas ?? []).some((ref) => {
+      const id = areaIdOf(ref)
+      return id !== null && id !== AREA_ALL && !Object.hasOwn(areas, id)
+    }),
+  )
+}

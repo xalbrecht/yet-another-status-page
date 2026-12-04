@@ -17,6 +17,7 @@ import { translations as payloadTranslations } from '@payloadcms/translations/al
 
 // Collections
 import {
+  Areas,
   Incidents,
   Maintenances,
   Media,
@@ -87,6 +88,8 @@ export default buildConfig({
     // Grundrollen anlegen, falls sie fehlen (Entwicklungsmodus ohne Migrationen, leere Installation)
     const { ensureBuiltInRoles } = await import('@/lib/rights-store')
     await ensureBuiltInRoles(payload)
+    const { ensureBuiltInAreas } = await import('@/lib/areas-store')
+    await ensureBuiltInAreas(payload)
     if (isDemoMode()) {
       const { initDemoMode } = await import('@/lib/demo')
       await initDemoMode(payload)
@@ -148,6 +151,7 @@ export default buildConfig({
     // Admin collections
     Users,
     Roles,
+    Areas,
     Media,
   ],
   globals: [Settings, StatusMessage, AvailabilityReportSettings, EmailSettings, SmsSettings],

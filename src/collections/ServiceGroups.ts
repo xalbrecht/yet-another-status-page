@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 import { publicRead, rightAccess } from '@/lib/access'
 import { refusal } from '@/lib/api-refusal'
 import { ta } from '@/lib/i18n/admin'
+import { clearAreaCache } from '@/lib/areas-store'
 import { DEFAULT_GROUP_ICON } from '@/lib/group-icons'
 import { groupIconOptions } from '@/lib/group-icon-options'
 import { invalidateLagebild } from '@/lib/lagebild-invalidate'
@@ -26,6 +27,8 @@ export const ServiceGroups: CollectionConfig = {
     afterChange: [
       ({ doc }) => {
         invalidateLagebild()
+        // Eine Gruppe ändert die Bereiche nicht, aber ihr Löschen entfernt sie dort: Karte der Bereiche neu laden
+        clearAreaCache()
         return doc
       },
     ],
@@ -55,6 +58,8 @@ export const ServiceGroups: CollectionConfig = {
           req,
         })
         invalidateLagebild()
+        // Die Datenbank entfernt die Gruppe auch aus den Bereichen: Karte der Bereiche neu laden
+        clearAreaCache()
         return doc
       },
     ],

@@ -7,7 +7,7 @@
  * - Admin hat immer alle Rechte, unabhängig von der Matrix.
  * - Der Gruppenbereich hängt am Benutzer je Rolle (Zuweisungen mit Bereichen, siehe `roles.ts`; `areas` löst sie zu Dienstgruppen auf). Für ein Recht zählen nur die Rollen, die es tragen.
  */
-import { ROLE_ADMIN, groupScope, hasRole, rolesOf, scopeAllows, type AreaMap, type GroupScope, type Role, type RoleUser } from '@/lib/roles'
+import { ROLE_ADMIN, groupScope, hasRole, hasUnresolvedAreas, rolesOf, scopeAllows, type AreaMap, type GroupScope, type Role, type RoleUser } from '@/lib/roles'
 
 export const RIGHTS = [
   'incidents.read',
@@ -94,13 +94,15 @@ export function rightsOfUser(user: RoleUser, matrix: RightMatrix = DEFAULT_MATRI
 export function mayChangeAccount(
   actor: RoleUser & { id?: number | string },
   target: RoleUser & { id?: number | string },
-  matrix: RightMatrix = DEFAULT_MATRIX,
-  areas: AreaMap = {},
+  matrix: RightMatrix,
+  areas: AreaMap,
 ): boolean {
   if (!actor || hasRole(actor, ROLE_ADMIN)) return true
   if (actor.id !== undefined && String(actor.id) === String(target?.id)) return true
   // Admin steht über dem Katalog (Rollen definieren und zuweisen sind keine Rechte): Auch wer alle 19 Rechte trägt, übernimmt kein Admin-Konto
   if (hasRole(target, ROLE_ADMIN)) return false
+  // Ein Bereich, den die Karte nicht kennt, ergibt keine Gruppen: Das Konto sähe harmlos aus. Pflicht ist deshalb: ablehnen (fail-closed)
+  if (hasUnresolvedAreas(target, areas) || hasUnresolvedAreas(actor, areas)) return false
   const own = rightsOfUser(actor, matrix)
   return [...rightsOfUser(target, matrix)].every((right) => {
     if (!own.has(right)) return false

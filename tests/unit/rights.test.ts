@@ -42,9 +42,9 @@ test('mayChangeAccount: ein Konto mit Admin-Rolle ändert nur ein Admin oder das
   const matrix = { alles: [...RIGHTS] }
   const all: NonNullable<RoleUser> & { id: number } = { id: 1, roles: ['alles'], assignments: [{ role: 'alles', areas: ['all'] }] }
   const admin2: NonNullable<RoleUser> & { id: number } = { id: 2, roles: ['admin'] }
-  assert.equal(mayChangeAccount(all, admin2, matrix), false)
-  assert.equal(mayChangeAccount(admin2, all, matrix), true)
-  assert.equal(mayChangeAccount({ id: 2, roles: ['admin'] }, admin2, matrix), true)
+  assert.equal(mayChangeAccount(all, admin2, matrix, AREAS), false)
+  assert.equal(mayChangeAccount(admin2, all, matrix, AREAS), true)
+  assert.equal(mayChangeAccount({ id: 2, roles: ['admin'] }, admin2, matrix, AREAS), true)
 })
 
 test('mayChangeAccount: auch der Gruppenbereich des Kontos darf den eigenen nicht übersteigen', () => {
@@ -60,6 +60,15 @@ test('mayChangeAccount: auch der Gruppenbereich des Kontos darf den eigenen nich
   // Der Vergleich läuft über die aufgelösten Gruppen, nicht über die Kennung des Bereichs
   assert.equal(mayChangeAccount(desk(['g12'], 1), desk(['g1']), matrix, AREAS), true)
   assert.equal(mayChangeAccount(desk(['g12'], 1), desk(['g3']), matrix, AREAS), false)
+  // Ein Bereich, den die Karte nicht kennt (gelöscht oder Karte nicht geladen), lässt Nicht-Admins das Konto nie ändern
+  assert.equal(mayChangeAccount(actor, desk(['gibt-es-nicht']), matrix, AREAS), false)
+  assert.equal(mayChangeAccount(actor, desk(['g1']), matrix, {}), false)
+  assert.equal(mayChangeAccount(desk(['gibt-es-nicht'], 1), desk(['g1']), matrix, AREAS), false)
+  // Admin und das Konto selbst bleiben frei
+  assert.equal(mayChangeAccount({ id: 1, roles: ['admin'] }, desk(['gibt-es-nicht']), matrix, {}), true)
+  assert.equal(mayChangeAccount(desk(['gibt-es-nicht'], 2), desk(['gibt-es-nicht'], 2), matrix, {}), true)
+  // „Gesamt“ braucht keine Zeile in der Karte
+  assert.equal(mayChangeAccount(desk(['all'], 1), desk(['all']), matrix, {}), true)
 })
 
 test('Katalog: 19 Rechte ohne Doppelte', () => {

@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { ta } from '@/lib/i18n/admin'
-import { rolesAccess } from '@/lib/access'
+import { rightAccess } from '@/lib/access'
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -10,9 +10,9 @@ export const Media: CollectionConfig = {
   },
   access: {
     read: () => true,
-    create: rolesAccess(['admin', 'servicedesk']),
-    update: rolesAccess(['admin', 'servicedesk']),
-    delete: rolesAccess(['admin', 'servicedesk']),
+    create: rightAccess('media.manage'),
+    update: rightAccess('media.manage'),
+    delete: rightAccess('media.manage'),
   },
   upload: {
     staticDir: 'public/media',

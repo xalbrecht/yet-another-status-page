@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { translatorsFor } from '@/lib/i18n/translators'
 import { generateShortId } from '@/lib/shortId'
-import { groupScopedRead, groupScopedWrite, rolesAccess, rolesFieldAccess } from '@/lib/access'
+import { groupScopedRead, groupScopedWrite, rightAccess, rightFieldAccess } from '@/lib/access'
 import { NTFY_TEXT_MAX_LENGTH, renderTemplate, SMS_TEXT_MAX_LENGTH } from '@/lib/template-text'
 import { getServerUrl } from '@/lib/utils'
 import { localizedDateAdmin } from '@/lib/localizedDateAdmin'
@@ -14,7 +14,7 @@ import { createMaintenanceNotification, formatScheduleTime, type DeferredNotific
 import type { MaintenanceStatus } from '@/lib/maintenance/schedule'
 export type { MaintenanceStatus }
 
-const maintenanceFieldAccess = rolesFieldAccess(['admin', 'servicedesk', 'produktmanager'])
+const maintenanceFieldAccess = rightFieldAccess('maintenances.write')
 
 export const maintenanceStatusOptions = [
   { label: ta('Upcoming'), value: 'upcoming' },
@@ -43,10 +43,10 @@ export const Maintenances: CollectionConfig = {
     group: ta('Status'),
   },
   access: {
-    read: groupScopedRead(['servicedesk', 'produktmanager']),
-    create: rolesAccess(['admin', 'servicedesk', 'produktmanager']),
-    update: groupScopedWrite('maintenances', ['servicedesk', 'produktmanager']),
-    delete: groupScopedWrite('maintenances', ['servicedesk', 'produktmanager']),
+    read: groupScopedRead('maintenances.read'),
+    create: rightAccess('maintenances.write'),
+    update: groupScopedWrite('maintenances', 'maintenances.write'),
+    delete: groupScopedWrite('maintenances', 'maintenances.write'),
   },
   fields: [
     {
@@ -106,8 +106,8 @@ export const Maintenances: CollectionConfig = {
       type: 'relationship',
       relationTo: 'services',
       hasMany: true,
-      filterOptions: affectedServicesFilterOptions(['servicedesk', 'produktmanager']),
-      validate: validateAffectedServices('maintenances', ['servicedesk', 'produktmanager']),
+      filterOptions: affectedServicesFilterOptions('maintenances.write'),
+      validate: validateAffectedServices('maintenances', 'maintenances.write'),
       label: ta('Affected Services'),
       admin: {
         description: ta('Services that will be affected by this maintenance'),

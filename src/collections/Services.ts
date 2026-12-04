@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { publicRead, rolesAccess, rolesFieldAccess } from '@/lib/access'
+import { publicRead, rightAccess, rightFieldAccess } from '@/lib/access'
 import { refusal } from '@/lib/api-refusal'
 import { ta } from '@/lib/i18n/admin'
 import { invalidateLagebild } from '@/lib/lagebild-invalidate'
@@ -40,9 +40,9 @@ export const Services: CollectionConfig = {
   orderable: true,
   access: {
     read: publicRead,
-    create: rolesAccess(['admin']),
-    update: rolesAccess(['admin']),
-    delete: rolesAccess(['admin']),
+    create: rightAccess('services.write'),
+    update: rightAccess('services.write'),
+    delete: rightAccess('services.write'),
   },
   hooks: {
     afterChange: [
@@ -162,7 +162,7 @@ export const Services: CollectionConfig = {
       label: ta('Status before the incident'),
       type: 'select',
       options: serviceStatusOptions.filter((option) => option.value !== 'maintenance'),
-      access: { read: rolesFieldAccess(['admin']), create: rolesFieldAccess(['admin']), update: rolesFieldAccess(['admin']) },
+      access: { read: rightFieldAccess('services.write'), create: rightFieldAccess('services.write'), update: rightFieldAccess('services.write') },
       admin: {
         readOnly: true,
         description: ta('Remembered when an incident first covers the service. The service can return to it when the last open incident ends'),

@@ -1,7 +1,7 @@
 import type { CollectionConfig, Payload, PayloadRequest } from 'payload'
 import { translatorsFor } from '@/lib/i18n/translators'
 import { generateShortId } from '@/lib/shortId'
-import { groupScopedRead, groupScopedWrite, rolesAccess, rolesFieldAccess } from '@/lib/access'
+import { groupScopedRead, groupScopedWrite, rightAccess, rightFieldAccess } from '@/lib/access'
 import { NTFY_TEXT_MAX_LENGTH, renderTemplate, SMS_TEXT_MAX_LENGTH } from '@/lib/template-text'
 import { getServerUrl } from '@/lib/utils'
 import { localizedDateAdmin } from '@/lib/localizedDateAdmin'
@@ -10,7 +10,7 @@ import { ta } from '@/lib/i18n/admin'
 import { affectedServicesFilterOptions, validateAffectedServices } from '@/lib/affected-services'
 import { syncServiceStatusesFromIncidents, uniqueServiceIds } from '@/lib/service-status-sync'
 
-const incidentFieldAccess = rolesFieldAccess(['admin', 'servicedesk'])
+const incidentFieldAccess = rightFieldAccess('incidents.write')
 
 export const incidentStatusOptions = [
   { label: ta('Investigating'), value: 'investigating' },
@@ -144,10 +144,10 @@ export const Incidents: CollectionConfig = {
     group: ta('Status'),
   },
   access: {
-    read: groupScopedRead(['servicedesk', 'produktmanager']),
-    create: rolesAccess(['admin', 'servicedesk']),
-    update: groupScopedWrite('incidents', ['servicedesk']),
-    delete: groupScopedWrite('incidents', ['servicedesk']),
+    read: groupScopedRead('incidents.read'),
+    create: rightAccess('incidents.write'),
+    update: groupScopedWrite('incidents', 'incidents.write'),
+    delete: groupScopedWrite('incidents', 'incidents.write'),
   },
   fields: [
     {
@@ -201,8 +201,8 @@ export const Incidents: CollectionConfig = {
       type: 'relationship',
       relationTo: 'services',
       hasMany: true,
-      filterOptions: affectedServicesFilterOptions(['servicedesk']),
-      validate: validateAffectedServices('incidents', ['servicedesk']),
+      filterOptions: affectedServicesFilterOptions('incidents.write'),
+      validate: validateAffectedServices('incidents', 'incidents.write'),
       label: ta('Affected Services'),
       admin: {
         description: ta('Services affected by this incident'),

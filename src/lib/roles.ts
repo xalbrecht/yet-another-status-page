@@ -4,8 +4,9 @@
  * Regeln:
  * - Ein Benutzer ohne Rolle hat nirgends Zugriff.
  * - Admin hat keine Beschränkung.
- * - Jede andere Rolle hat je Benutzer eine Zuweisung: den Haken „alle Dienstgruppen“ oder eine Liste von Dienstgruppen.
- *   Ohne Zuweisung, ohne Haken und ohne Gruppe bleibt der Bereich leer: kein Zugriff.
+ * - Jede andere Rolle hat je Benutzer eine Zuweisung: eine Liste von Bereichen (Sammlung `areas`, Issue #328). Ein Bereich ist
+ *   ein benannter Satz von Dienstgruppen, der feste Bereich „Gesamt“ (`all`) umfasst alle, auch künftige.
+ *   Ohne Zuweisung und ohne Bereich bleibt der Gruppenbereich leer: kein Zugriff.
  * - Eine Rolle ist eine Kennung (`admin`, `servicedesk`, `produktmanager` oder eine vom Admin angelegte). Die Rechte einer Rolle
  *   stehen in der Matrix (`rights.ts`).
  */
@@ -17,16 +18,22 @@ export const BUILT_IN_ROLES = ['admin', 'servicedesk', 'produktmanager'] as cons
 
 export type Role = string
 
-type GroupRef = number | { id: number }
+/** Kennung des festen Bereichs „Gesamt“: umfasst immer alle Dienstgruppen. */
+export const AREA_ALL = 'all'
+
+/** Ein Bereich am Benutzer: Kennung oder, je nach Abfragetiefe, das geladene Dokument. */
+export type AreaRef = string | { id: string }
+
+/** Gespeicherte Bereiche (ohne „all“) mit den Kennungen ihrer Dienstgruppen. Siehe `areas-store.ts`. */
+export type AreaMap = Readonly<Record<string, readonly number[]>>
 
 /** Eine Rolle am Benutzer: Kennung oder, je nach Abfragetiefe, das geladene Dokument. */
 export type RoleRef = string | { id: string }
 
-/** Gruppenbereich eines Benutzers in einer Rolle (Feld „Zuweisungen“). */
+/** Gruppenbereich eines Benutzers in einer Rolle (Feld „Zuweisungen“): die Bereiche, die in der Rolle gelten. */
 export type Assignment = {
   role?: RoleRef | null
-  allGroups?: boolean | null
-  groups?: GroupRef[] | null
+  areas?: AreaRef[] | null
 }
 
 export type RoleUser =
@@ -59,28 +66,37 @@ export function hasAnyRole(user: RoleUser, roles: readonly Role[]): boolean {
   return roles.some((role) => own.includes(role))
 }
 
-const idOf = (ref: GroupRef): number => Number(typeof ref === 'object' ? ref.id : ref)
+const areaIdOf = (ref: AreaRef | null | undefined): string | null => (ref && typeof ref === 'object' ? ref.id : (ref ?? null))
 
 const roleIdOf = (ref: RoleRef | null | undefined): string | null => (ref && typeof ref === 'object' ? ref.id : (ref ?? null))
 
-/** Bereich einer einzelnen Rolle, ohne Prüfung auf Admin. Der Benutzer muss die Rolle haben. */
-function scopeOfRole(user: RoleUser, role: Role): GroupScope {
+/**
+ * Gruppenbereich einer einzelnen Rolle, ohne Prüfung auf Admin. Der Benutzer muss die Rolle haben. „Gesamt“ ergibt „alle“, sonst zählen
+ * die Gruppen der Bereiche laut `areas`. Ein Bereich ohne Zeile in `areas` ergibt keine Gruppen.
+ */
+function scopeOfRole(user: RoleUser, role: Role, areas: AreaMap): GroupScope {
   if (!user || !hasRole(user, role)) return []
   const ids = new Set<number>()
   for (const assignment of user.assignments ?? []) {
     if (roleIdOf(assignment.role) !== role) continue
-    if (assignment.allGroups) return 'all'
-    for (const group of assignment.groups ?? []) ids.add(idOf(group))
+    for (const ref of assignment.areas ?? []) {
+      const id = areaIdOf(ref)
+      if (id === AREA_ALL) return 'all'
+      if (id === null || !Object.hasOwn(areas, id)) continue
+      const groups: unknown = areas[id]
+      if (!Array.isArray(groups)) continue
+      for (const group of groups) ids.add(Number(group))
+    }
   }
   return [...ids]
 }
 
 /** Vereinigung der Bereiche der genannten Rollen. Admin ergibt „alle“. */
-export function groupScope(user: RoleUser, roles: readonly Role[]): GroupScope {
+export function groupScope(user: RoleUser, roles: readonly Role[], areas: AreaMap = {}): GroupScope {
   if (hasRole(user, ROLE_ADMIN)) return 'all'
   const ids = new Set<number>()
   for (const role of roles) {
-    const scope = scopeOfRole(user, role)
+    const scope = scopeOfRole(user, role, areas)
     if (scope === 'all') return 'all'
     for (const id of scope) ids.add(id)
   }
@@ -90,11 +106,11 @@ export function groupScope(user: RoleUser, roles: readonly Role[]): GroupScope {
 /**
  * Darf der Benutzer ein Objekt bearbeiten, das zu den Dienstgruppen `groupIds` gehört?
  * `any`: mindestens eine Gruppe im Bereich (Lesen). `all`: jede Gruppe im Bereich (Schreiben).
- * Ohne Gruppen am Objekt darf mit Gruppenliste nur Admin. Der Bereich „alle“ (Haken „alle Dienstgruppen“) gilt auch dafür.
+ * Ohne Gruppen am Objekt darf mit Gruppenliste nur Admin. Der Bereich „alle“ (Bereich „Gesamt“) gilt auch dafür.
  */
-export function scopeAllows(user: RoleUser, roles: readonly Role[], groupIds: number[], mode: 'any' | 'all'): boolean {
+export function scopeAllows(user: RoleUser, roles: readonly Role[], groupIds: number[], mode: 'any' | 'all', areas: AreaMap = {}): boolean {
   if (hasRole(user, ROLE_ADMIN)) return true
-  const scope = groupScope(user, roles)
+  const scope = groupScope(user, roles, areas)
   if (scope === 'all') return true
   if (groupIds.length === 0 || scope.length === 0) return false
   return mode === 'any' ? groupIds.some((id) => scope.includes(id)) : groupIds.every((id) => scope.includes(id))

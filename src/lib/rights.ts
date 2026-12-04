@@ -5,9 +5,9 @@
  * - Ein Recht ist eine feste Kennung im Code. Ein neues Recht ist eine Codeänderung.
  * - Eine Matrix ordnet Rollen Rechte zu. `DEFAULT_MATRIX` gibt den Stand vor Einführung des Katalogs wieder.
  * - Admin hat immer alle Rechte, unabhängig von der Matrix.
- * - Der Gruppenbereich hängt am Benutzer je Rolle (Zuweisungen, siehe `roles.ts`). Für ein Recht zählen nur die Rollen, die es tragen.
+ * - Der Gruppenbereich hängt am Benutzer je Rolle (Zuweisungen mit Bereichen, siehe `roles.ts`; `areas` löst sie zu Dienstgruppen auf). Für ein Recht zählen nur die Rollen, die es tragen.
  */
-import { ROLE_ADMIN, groupScope, hasRole, rolesOf, scopeAllows, type GroupScope, type Role, type RoleUser } from '@/lib/roles'
+import { ROLE_ADMIN, groupScope, hasRole, rolesOf, scopeAllows, type AreaMap, type GroupScope, type Role, type RoleUser } from '@/lib/roles'
 
 export const RIGHTS = [
   'incidents.read',
@@ -91,7 +91,12 @@ export function rightsOfUser(user: RoleUser, matrix: RightMatrix = DEFAULT_MATRI
  * Kontos eine Teilmenge der eigenen sind und bei Rechten mit Gruppenbereich auch der Bereich des Kontos im eigenen liegt: Wer `users.manage` trägt, soll sich über ein fremdes Passwort oder einen Schlüssel
  * keine Rechte holen, die ihm fehlen. Ein Konto mit Admin-Rolle ändert nur ein Admin oder das Konto selbst, unabhängig vom Vergleich.
  */
-export function mayChangeAccount(actor: RoleUser & { id?: number | string }, target: RoleUser & { id?: number | string }, matrix: RightMatrix = DEFAULT_MATRIX): boolean {
+export function mayChangeAccount(
+  actor: RoleUser & { id?: number | string },
+  target: RoleUser & { id?: number | string },
+  matrix: RightMatrix = DEFAULT_MATRIX,
+  areas: AreaMap = {},
+): boolean {
   if (!actor || hasRole(actor, ROLE_ADMIN)) return true
   if (actor.id !== undefined && String(actor.id) === String(target?.id)) return true
   // Admin steht über dem Katalog (Rollen definieren und zuweisen sind keine Rechte): Auch wer alle 19 Rechte trägt, übernimmt kein Admin-Konto
@@ -100,8 +105,8 @@ export function mayChangeAccount(actor: RoleUser & { id?: number | string }, tar
   return [...rightsOfUser(target, matrix)].every((right) => {
     if (!own.has(right)) return false
     if (!SCOPED_RIGHTS.has(right)) return true
-    const mine = scopeOf(actor, right, matrix)
-    const theirs = scopeOf(target, right, matrix)
+    const mine = scopeOf(actor, right, matrix, areas)
+    const theirs = scopeOf(target, right, matrix, areas)
     if (mine === 'all') return true
     return theirs !== 'all' && theirs.every((id) => mine.includes(id))
   })
@@ -122,10 +127,10 @@ export function scopedRolesOf(right: Right, matrix: RightMatrix = DEFAULT_MATRIX
  * Gruppenbereich des Benutzers für ein Recht: Admin „alle“, sonst die Vereinigung der Bereiche seiner Rollen, die das Recht tragen.
  * Rechte ohne Gruppenbereich und Benutzer ohne das Recht ergeben eine leere Liste.
  */
-export function scopeOf(user: RoleUser, right: Right, matrix: RightMatrix = DEFAULT_MATRIX): GroupScope {
+export function scopeOf(user: RoleUser, right: Right, matrix: RightMatrix = DEFAULT_MATRIX, areas: AreaMap = {}): GroupScope {
   if (hasRole(user, ROLE_ADMIN)) return 'all'
   if (!SCOPED_RIGHTS.has(right)) return []
-  return groupScope(user, scopedRolesOf(right, matrix))
+  return groupScope(user, scopedRolesOf(right, matrix), areas)
 }
 
 /**
@@ -138,8 +143,9 @@ export function scopeAllowsRight(
   groupIds: number[],
   mode: 'any' | 'all',
   matrix: RightMatrix = DEFAULT_MATRIX,
+  areas: AreaMap = {},
 ): boolean {
   if (hasRole(user, ROLE_ADMIN)) return true
   if (!can(user, right, matrix)) return false
-  return scopeAllows(user, scopedRolesOf(right, matrix), groupIds, mode)
+  return scopeAllows(user, scopedRolesOf(right, matrix), groupIds, mode, areas)
 }

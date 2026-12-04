@@ -1,6 +1,6 @@
 import type { GlobalConfig } from 'payload'
 import { ta } from '@/lib/i18n/admin'
-import { rolesAccess } from '@/lib/access'
+import { rightAccess } from '@/lib/access'
 
 /**
  * Wartungsmodus und eigene Statusmeldung (Issue #311). Beides greift in die ganze öffentliche Statusseite ein
@@ -14,8 +14,8 @@ export const StatusMessage: GlobalConfig = {
     group: ta('Status'),
   },
   access: {
-    read: rolesAccess(['admin']),
-    update: rolesAccess(['admin']),
+    read: rightAccess('report-settings.manage'),
+    update: rightAccess('report-settings.manage'),
   },
   fields: [
     {

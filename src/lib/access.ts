@@ -55,6 +55,12 @@ export const rightOnly =
   ({ req: { user } }) =>
     can(user as RoleUser, right, matrix)
 
+/** Feldrecht nur mit dem Recht, wie `rightOnly`. */
+export const rightOnlyField =
+  (right: Right, matrix: RightMatrix = DEFAULT_MATRIX): FieldAccess =>
+  ({ req: { user } }) =>
+    can(user as RoleUser, right, matrix)
+
 /** Mit dem Recht alle Datensätze, sonst nur der eigene. Ohne Anmeldung nichts. */
 export const rightOrSelf =
   (right: Right, matrix: RightMatrix = DEFAULT_MATRIX): Access =>

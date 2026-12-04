@@ -8,6 +8,7 @@ import {
   rightAccess,
   rightFieldAccess,
   rightOnly,
+  rightOnlyField,
   rightOrSelf,
   statusEventsRead,
 } from '@/lib/access'
@@ -128,4 +129,20 @@ test('statusEventsRead: Produktmanager auf den Bereich begrenzt, ServiceDesk nic
   assert.deepEqual(run(statusEventsRead, asUser(pm)), { 'service.group': { in: [20] } })
   assert.equal(run(statusEventsRead, asUser(desk)), false)
   assert.equal(run(statusEventsRead, asUser(admin)), true)
+})
+
+test('rightOnlyField: nur mit dem Recht, auch im Testmodus nie anonym', async () => {
+  const access = rightOnlyField('settings.manage')
+  assert.equal(run(access, asUser(admin)), true)
+  assert.equal(run(access, asUser(desk)), false)
+  assert.equal(run(access, asUser(pm)), false)
+  await withTestMode('true', () => assert.equal(run(access, asUser(null)), false))
+})
+
+test('Einstellungen: nur Admin hat die Rechte settings.manage und report-settings.manage', () => {
+  for (const right of ['settings.manage', 'report-settings.manage'] as const) {
+    assert.equal(run(rightAccess(right), asUser(admin)), true)
+    assert.equal(run(rightAccess(right), asUser(desk)), false)
+    assert.equal(run(rightAccess(right), asUser(pm)), false)
+  }
 })

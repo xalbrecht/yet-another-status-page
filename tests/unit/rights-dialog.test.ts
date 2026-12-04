@@ -45,3 +45,13 @@ test('diffRoles meldet nur geänderte Rollen, Admin nie', () => {
   // Reihenfolge der Rechte allein ist keine Änderung
   assert.deepEqual(diffRoles(base, [base[0], base[1], { id: 'b', name: 'B', rights: ['report.view', 'incidents.read'] }]).changes, [])
 })
+
+test('diffRoles: reiner Namenswechsel zählt keine Rechte, unbekannte Rollen werden übergangen', () => {
+  const base = [{ id: 'a', name: 'A', rights: ['incidents.read'] }]
+  assert.deepEqual(diffRoles(base, [{ id: 'a', name: 'A2', rights: ['incidents.read'] }]), {
+    changes: [{ id: 'a', name: 'A2', rights: ['incidents.read'] }],
+    rightCount: 0,
+  })
+  // Rolle nur im Entwurf (neu angelegt) oder nur in der Basis (gelöscht): keine Änderung
+  assert.deepEqual(diffRoles(base, [{ id: 'neu', name: 'Neu', rights: ['report.view'] }]), { changes: [], rightCount: 0 })
+})

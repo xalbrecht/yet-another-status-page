@@ -65,6 +65,7 @@ export const RolesMatrixView: React.FC<Props> = ({ rights, roles, askDelete, bus
                       type="text"
                       className="roles-matrix__name-input"
                       value={role.name}
+                      disabled={busy}
                       aria-label={ta('Name of the role {id}').replace('{id}', role.id)}
                       data-testid={`role-name-${role.id}`}
                       onChange={(event) => onRename(role.id, event.target.value)}
@@ -85,7 +86,7 @@ export const RolesMatrixView: React.FC<Props> = ({ rights, roles, askDelete, bus
                       <button type="button" className="roles-matrix__small roles-matrix__small--danger" data-testid={`role-delete-confirm-${role.id}`} disabled={busy} onClick={() => onDelete(role.id)}>
                         {ta('Yes, delete')}
                       </button>
-                      <button type="button" className="roles-matrix__small" onClick={() => onAskDelete(null)}>{ta('No')}</button>
+                      <button type="button" className="roles-matrix__small" disabled={busy} onClick={() => onAskDelete(null)}>{ta('No')}</button>
                     </span>
                   )}
                   {!deletable && <span className="roles-matrix__meta" data-testid={`role-undeletable-${role.id}`}>{whyNotDeletable(role)}</span>}

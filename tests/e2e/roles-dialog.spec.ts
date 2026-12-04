@@ -76,9 +76,11 @@ test.describe('Rollen und Rechte', { tag: ['@admin', '@system'] }, () => {
       await expect(page.getByTestId(`right-media.manage-${id}`)).not.toBeChecked()
 
       // Umbenennen
-      await page.getByTestId(`role-name-${id}`).fill(`${name} neu`)
+      await page.getByTestId(`role-name-${id}`).fill(`${name} neu  `)
       await page.getByTestId('roles-save').click()
       await expect.poll(async () => (await getRole(request, id))?.name).toBe(`${name} neu`)
+      // Leerzeichen am Rand sind gekürzt, die Leiste meldet keine ungespeicherten Änderungen mehr
+      await expect(page.getByTestId('roles-status')).toContainText(/Saved|Gespeichert/)
 
       // Löschen mit Rückfrage
       await page.getByTestId(`role-delete-${id}`).click()
@@ -119,6 +121,29 @@ test.describe('Rollen und Rechte', { tag: ['@admin', '@system'] }, () => {
     }
   })
 
+  test('lehnt der Server das Löschen ab, nennt der Dialog den Grund', async ({ page, request }) => {
+    const id = `e2e-grund-${unique()}`
+    const email = `rollendialog-grund-${unique()}@example.com`
+    expect((await request.post('/api/roles', { data: { id, name: id, rights: [] } })).status()).toBe(201)
+    let userId: number | null = null
+    try {
+      await page.goto('/admin/collections/roles', { waitUntil: 'load', timeout: 120000 })
+      await expect(page.getByTestId(`role-head-${id}`)).toBeVisible({ timeout: 60000 })
+      await page.waitForFunction(() => Object.keys(document.querySelector('[data-testid="new-role-add"]') ?? {}).some((key) => key.startsWith('__reactProps')))
+      // Ein zweiter Admin weist die Rolle nach dem Laden der Seite zu: die Seite zeigt noch „0 Benutzer“
+      const user = await request.post('/api/users', { data: { email, password: PASSWORD, roles: [id], assignments: [{ role: id, allGroups: true }] } })
+      expect(user.status(), await user.text()).toBe(201)
+      userId = (await user.json()).doc.id as number
+      await page.getByTestId(`role-delete-${id}`).click()
+      await page.getByTestId(`role-delete-confirm-${id}`).click()
+      await expect(page.getByTestId('roles-error')).toContainText(/still assigned|noch Benutzern|zugewiesen/i)
+      await expect(page.getByTestId('roles-error')).not.toContainText(/Something went wrong|unknown error/i)
+    } finally {
+      if (userId !== null) await request.delete(`/api/users/${userId}`)
+      await request.delete(`/api/roles/${id}`)
+    }
+  })
+
   test('ServiceDesk sieht weder Menüpunkt noch Seite', async ({ browser, request }) => {
     const email = `rollendialog-sd-${unique()}@example.com`
     const created = await request.post('/api/users', { data: { email, password: PASSWORD, roles: ['servicedesk'], assignments: [{ role: 'servicedesk', allGroups: true }] } })
@@ -133,6 +158,11 @@ test.describe('Rollen und Rechte', { tag: ['@admin', '@system'] }, () => {
       await page.goto('/admin/collections/roles', { waitUntil: 'load', timeout: 120000 })
       await expect(page.getByTestId('roles-matrix')).toHaveCount(0)
       await expect(page.getByRole('heading', { level: 1 }).first()).toHaveText(/Nothing found|Nichts gefunden|Not found/i, { timeout: 60000 })
+      // Auch die Standardansichten zum Anlegen und Bearbeiten sind nicht erreichbar
+      for (const path of ['/admin/collections/roles/create', '/admin/collections/roles/servicedesk']) {
+        await page.goto(path, { waitUntil: 'load', timeout: 120000 })
+        await expect(page.getByRole('heading', { level: 1 }).first(), path).toHaveText(/Nothing found|Nichts gefunden|Not found/i, { timeout: 60000 })
+      }
     } finally {
       await context.close()
       await request.delete(`/api/users/${userId}`)

@@ -70,8 +70,10 @@ export const RolesEditor: React.FC<{ rights: readonly RightRow[]; roles: readonl
         if (!(await call(`/api/roles/${encodeURIComponent(change.id)}`, 'PATCH', { name: change.name.trim(), rights: change.rights }))) break
         saved.add(change.id)
       }
-      // Gespeicherte Rollen gelten als neuer Ausgangsstand, der Rest bleibt im Entwurf
-      setBase((rows) => rows.map((role) => (saved.has(role.id) ? { ...(draft.find((d) => d.id === role.id) as RoleColumn), name: (draft.find((d) => d.id === role.id) as RoleColumn).name.trim() } : role)))
+      // Gespeicherte Rollen gelten als neuer Ausgangsstand (Name gekürzt, wie gesendet), der Rest bleibt im Entwurf
+      const trimmed = (role: RoleColumn): RoleColumn => ({ ...role, name: role.name.trim() })
+      setBase((rows) => rows.map((role) => (saved.has(role.id) ? trimmed(draft.find((d) => d.id === role.id) as RoleColumn) : role)))
+      setDraft((rows) => rows.map((role) => (saved.has(role.id) ? trimmed(role) : role)))
       if (saved.size === changes.length) setStatus(ta('Saved. The changes apply immediately.'))
     })
 

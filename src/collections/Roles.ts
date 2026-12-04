@@ -1,5 +1,6 @@
 import type { Access, CollectionConfig } from 'payload'
 import { ta } from '@/lib/i18n/admin'
+import { refusal } from '@/lib/api-refusal'
 import { RIGHTS } from '@/lib/rights'
 import { clearMatrixCache } from '@/lib/rights-store'
 import { BUILT_IN_ROLES, ROLE_ADMIN, hasRole, rolesOf, type RoleUser } from '@/lib/roles'
@@ -37,18 +38,18 @@ export const Roles: CollectionConfig = {
   hooks: {
     beforeChange: [
       ({ data, originalDoc, operation }) => {
-        if (operation === 'update' && originalDoc?.id === ROLE_ADMIN) throw new Error(ta('The admin role cannot be changed.'))
+        if (operation === 'update' && originalDoc?.id === ROLE_ADMIN) throw refusal(ta('The admin role cannot be changed.'))
         return data
       },
     ],
     beforeDelete: [
       async ({ id, req }) => {
-        if ((BUILT_IN_ROLES as readonly string[]).includes(String(id))) throw new Error(ta('The built-in roles cannot be deleted.'))
+        if ((BUILT_IN_ROLES as readonly string[]).includes(String(id))) throw refusal(ta('The built-in roles cannot be deleted.'))
         const used = await req.payload.count({ collection: 'users', where: { roles: { equals: id } }, overrideAccess: true, req })
-        if (used.totalDocs > 0) throw new Error(ta('The role is still assigned to users.'))
+        if (used.totalDocs > 0) throw refusal(ta('The role is still assigned to users.'))
         // Die Zuweisung eines Gruppenbereichs verweist ebenfalls auf die Rolle (Pflichtfeld): sonst scheitert die Datenbank ohne Meldung
         const scoped = await req.payload.count({ collection: 'users', where: { 'assignments.role': { equals: id } }, overrideAccess: true, req })
-        if (scoped.totalDocs > 0) throw new Error(ta('The role is still assigned to users.'))
+        if (scoped.totalDocs > 0) throw refusal(ta('The role is still assigned to users.'))
       },
     ],
     afterChange: [

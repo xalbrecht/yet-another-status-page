@@ -31,7 +31,8 @@ export async function RolesAdminView({ payload, user }: ListViewServerProps) {
     roles.push({
       id,
       name: String(doc.name),
-      rights: Array.isArray(doc.rights) ? doc.rights.filter((right): right is string => typeof right === 'string') : [],
+      // Rechte außerhalb des Katalogs (ein Recht fiel weg) zeigt der Dialog nicht, sie fallen beim Speichern der Rolle heraus
+      rights: Array.isArray(doc.rights) ? doc.rights.filter((right): right is string => typeof right === 'string' && (RIGHTS as readonly string[]).includes(right)) : [],
       users: users.totalDocs,
       fixed: id === ROLE_ADMIN,
       builtIn: (BUILT_IN_ROLES as readonly string[]).includes(id),

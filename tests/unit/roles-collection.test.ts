@@ -67,6 +67,9 @@ test('Menüpunkt und Seite „Rollen und Rechte“ nur für Admin, Listenansicht
   assert.equal(hidden({ user: { roles: ['servicedesk'] } }), true)
   assert.equal(hidden({ user: { roles: ['servicedesk', 'admin'] } }), false)
   assert.equal(hidden({ user: null }), true)
+  // Rollen als Dokumente (so liefert sie die Anmeldung)
+  assert.equal(hidden({ user: { roles: [{ id: 'admin' }] } }), false)
+  assert.equal(hidden({ user: { roles: [{ id: 'servicedesk' }] } }), true)
   assert.equal(Roles.admin?.components?.views?.list?.Component, '@/components/admin/roles#RolesAdminView')
 })
 

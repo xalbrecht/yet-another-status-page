@@ -5,6 +5,8 @@ import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-postgres'
 // werden das Feld „Zuweisungen“ (`users_assignments`). Die alten Strukturen (`users_roles`, die vier Spalten, ihre
 // Verweise in `users_rels`) bleiben unverändert stehen, damit ein Zurückrollen auf das vorige Image nichts verliert.
 // Ein Folge-Issue entfernt sie.
+// Zurückrollen: erst `payload migrate:down`, dann das alte Image starten. Nur das Image zu tauschen belebt den Stand vor dieser
+// Migration (`users_roles`, vier Spalten) wieder: Rollen, die danach entzogen wurden, wären zurück.
 export async function up({ db }: MigrateUpArgs): Promise<void> {
   await db.execute(sql`
    CREATE TABLE "roles" (

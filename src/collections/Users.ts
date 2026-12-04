@@ -5,6 +5,7 @@ import { getServerUrl } from '@/lib/utils'
 import { ta } from '@/lib/i18n/admin'
 import { adminOnlyField, rightOnly, rightOrSelf } from '@/lib/access'
 import { ROLE_ADMIN, hasRole, rolesOf, type RoleUser } from '@/lib/roles'
+import { mayChangeAccount, rightsOfRole } from '@/lib/rights'
 import { getMatrix } from '@/lib/rights-store'
 
 const isProduction = process.env.NODE_ENV === 'production'
@@ -28,9 +29,12 @@ const getCookieDomain = (): string | undefined => {
   }
 }
 
-/** Ein Konto mit Admin-Rolle ändert nur ein Admin oder das Konto selbst. Interne Aufrufe ohne Benutzer sind frei. */
-const mayTouchAdminAccount = (actor: (RoleUser & { id?: number | string }) | null | undefined, targetId: number | string): boolean =>
-  !actor || hasRole(actor, ROLE_ADMIN) || String(actor.id) === String(targetId)
+/**
+ * Ändern und Löschen fremder Konten: nur mit Rechten, die das Konto nicht übersteigen (siehe `mayChangeAccount`). Interne Aufrufe
+ * ohne Benutzer sind frei.
+ */
+const mayTouchAccount = async (req: PayloadRequest, target: RoleUser & { id?: number | string }): Promise<boolean> =>
+  !req.user || mayChangeAccount(req.user as RoleUser & { id?: number | string }, target, await getMatrix(req.payload))
 
 /** Zählt die Admins außer dem Benutzer mit der Kennung `exceptId`. */
 const otherAdmins = async (req: PayloadRequest, exceptId: number | string): Promise<number> =>
@@ -90,19 +94,20 @@ export const Users: CollectionConfig = {
     // Der letzte Admin behält die Rolle und bleibt bestehen. Ein Konto mit Admin-Rolle löscht nur ein Admin oder das Konto selbst.
     beforeDelete: [
       async ({ id, req }) => {
-        const doc = (await req.payload.findByID({ collection: 'users', id, depth: 0, overrideAccess: true, req })) as RoleUser
-        if (hasRole(doc, ROLE_ADMIN)) {
-          if (!mayTouchAdminAccount(req.user as RoleUser & { id?: number | string }, id)) throw new Error(ta('Only an admin can change an admin account.'))
-          if ((await otherAdmins(req, id)) === 0) throw new Error(ta('The last admin cannot be deleted.'))
-        }
+        const doc = (await req.payload.findByID({ collection: 'users', id, depth: 0, overrideAccess: true, req })) as RoleUser & { id?: number | string }
+        if (!(await mayTouchAccount(req, { ...doc, id }))) throw new Error(ta('You cannot change an account with more rights than your own.'))
+        if (hasRole(doc, ROLE_ADMIN) && (await otherAdmins(req, id)) === 0) throw new Error(ta('The last admin cannot be deleted.'))
       },
     ],
     beforeChange: [
       async ({ data, originalDoc, operation, req }) => {
+        if (operation === 'update') {
+          // Wer `users.manage` trägt, übernimmt sonst über E-Mail, Passwort oder Schlüssel ein Konto mit mehr Rechten
+          if (!(await mayTouchAccount(req, originalDoc))) throw new Error(ta('You cannot change an account with more rights than your own.'))
+        }
         if (operation === 'update' && hasRole(originalDoc as RoleUser, ROLE_ADMIN)) {
-          // Wer `users.manage` trägt, aber nicht Admin ist, übernimmt sonst ein Admin-Konto (E-Mail, Passwort, Schlüssel)
-          if (!mayTouchAdminAccount(req.user as RoleUser & { id?: number | string }, originalDoc.id)) throw new Error(ta('Only an admin can change an admin account.'))
-          if (Array.isArray(data?.roles) && !rolesOf({ roles: data.roles }).includes(ROLE_ADMIN) && (await otherAdmins(req, originalDoc.id)) === 0) {
+          // Auch `roles: null` oder eine leere Liste nimmt die Rolle weg
+          if (data?.roles !== undefined && !rolesOf({ roles: data.roles ?? [] }).includes(ROLE_ADMIN) && (await otherAdmins(req, originalDoc.id)) === 0) {
             throw new Error(ta('The last admin cannot lose the admin role.'))
           }
         }
@@ -174,7 +179,7 @@ export const Users: CollectionConfig = {
             const own = req.user && String((siblingData as { id?: unknown }).id) === String(req.user.id)
             if (!own) return undefined
             const matrix = await getMatrix(req.payload)
-            return Object.fromEntries(rolesOf(siblingData as RoleUser).map((role) => [role, matrix[role] ?? []]))
+            return Object.fromEntries(rolesOf(siblingData as RoleUser).map((role) => [role, rightsOfRole(matrix, role)]))
           },
         ],
       },

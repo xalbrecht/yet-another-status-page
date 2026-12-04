@@ -163,3 +163,32 @@ test('der Gruppenbereich einer eigenen Rolle kommt aus der Zuweisung', { tag: ['
     await request.delete(`/api/roles/${roleId}`)
   }
 })
+
+test('users.manage ändert kein Konto mit mehr Rechten, wohl aber eines mit gleichen oder weniger', { tag: ['@admin', '@system'] }, async ({ request, playwright }) => {
+  const small = `klein-${unique()}`
+  const big = `gross-${unique()}`
+  await createRole(request, small, ['users.manage'])
+  await createRole(request, big, ['users.manage', 'settings.manage'])
+  const manager = await createUser(request, { roles: [small] })
+  const stronger = await createUser(request, { roles: [big] })
+  const equal = await createUser(request, { roles: [small] })
+  const client = await loginAs(playwright, manager.email)
+  try {
+    const takeover = await client.patch(`/api/users/${stronger.id}`, { data: { password: 'Neues-Passwort-2' } })
+    expect(takeover.status()).toBeGreaterThanOrEqual(400)
+    expect((await client.delete(`/api/users/${stronger.id}`)).status()).toBeGreaterThanOrEqual(400)
+    expect((await client.patch(`/api/users/${equal.id}`, { data: { name: 'Gleich' } })).status()).toBe(200)
+    expect((await client.patch(`/api/users/${manager.id}`, { data: { name: 'Selbst' } })).status()).toBe(200)
+    // Auch umgekehrt nicht frei: Das Konto mit mehr Rechten ändert das kleinere
+    const bigClient = await loginAs(playwright, stronger.email)
+    try {
+      expect((await bigClient.patch(`/api/users/${equal.id}`, { data: { name: 'Von oben' } })).status()).toBe(200)
+    } finally {
+      await bigClient.dispose()
+    }
+  } finally {
+    await client.dispose()
+    for (const id of [manager.id, stronger.id, equal.id]) await request.delete(`/api/users/${id}`)
+    for (const id of [small, big]) await request.delete(`/api/roles/${id}`)
+  }
+})

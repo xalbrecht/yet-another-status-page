@@ -43,6 +43,9 @@ export const Roles: CollectionConfig = {
         if ((BUILT_IN_ROLES as readonly string[]).includes(String(id))) throw new Error(ta('The built-in roles cannot be deleted.'))
         const used = await req.payload.count({ collection: 'users', where: { roles: { equals: id } }, overrideAccess: true, req })
         if (used.totalDocs > 0) throw new Error(ta('The role is still assigned to users.'))
+        // Die Zuweisung eines Gruppenbereichs verweist ebenfalls auf die Rolle (Pflichtfeld): sonst scheitert die Datenbank ohne Meldung
+        const scoped = await req.payload.count({ collection: 'users', where: { 'assignments.role': { equals: id } }, overrideAccess: true, req })
+        if (scoped.totalDocs > 0) throw new Error(ta('The role is still assigned to users.'))
       },
     ],
     afterChange: [

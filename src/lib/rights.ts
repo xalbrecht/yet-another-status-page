@@ -81,6 +81,30 @@ export function matrixOfUser(user: unknown): RightMatrix {
   return matrix && typeof matrix === 'object' && !Array.isArray(matrix) ? (matrix as RightMatrix) : {}
 }
 
+/** Alle Rechte des Benutzers: Admin alle, sonst die Vereinigung der Rechte seiner Rollen (nur Kennungen des Katalogs). */
+export function rightsOfUser(user: RoleUser, matrix: RightMatrix = DEFAULT_MATRIX): Set<Right> {
+  return new Set(RIGHTS.filter((right) => can(user, right, matrix)))
+}
+
+/**
+ * Darf `actor` das Konto `target` ändern oder löschen? Ein Admin und das Konto selbst immer. Sonst nur, wenn die Rechte des
+ * Kontos eine Teilmenge der eigenen sind und bei Rechten mit Gruppenbereich auch der Bereich des Kontos im eigenen liegt: Wer `users.manage` trägt, soll sich über ein fremdes Passwort oder einen Schlüssel
+ * keine Rechte holen, die ihm fehlen. Ein Konto mit Admin-Rolle hat alle Rechte und fällt damit von selbst heraus.
+ */
+export function mayChangeAccount(actor: RoleUser & { id?: number | string }, target: RoleUser & { id?: number | string }, matrix: RightMatrix = DEFAULT_MATRIX): boolean {
+  if (!actor || hasRole(actor, ROLE_ADMIN)) return true
+  if (actor.id !== undefined && String(actor.id) === String(target?.id)) return true
+  const own = rightsOfUser(actor, matrix)
+  return [...rightsOfUser(target, matrix)].every((right) => {
+    if (!own.has(right)) return false
+    if (!SCOPED_RIGHTS.has(right)) return true
+    const mine = scopeOf(actor, right, matrix)
+    const theirs = scopeOf(target, right, matrix)
+    if (mine === 'all') return true
+    return theirs !== 'all' && theirs.every((id) => mine.includes(id))
+  })
+}
+
 /** Hat der Benutzer das Recht? Admin immer, sonst über die Rollen und die Matrix. */
 export function can(user: RoleUser, right: Right, matrix: RightMatrix = DEFAULT_MATRIX): boolean {
   if (hasRole(user, ROLE_ADMIN)) return true

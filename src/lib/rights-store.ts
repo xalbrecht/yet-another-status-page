@@ -8,7 +8,9 @@ import { createTimedCache, type TimedCache } from '@/lib/timed-cache'
  *
  * Der Speicher hängt an `globalThis`: Seiten, Schnittstellen und die Hooks der Sammlung sind getrennte Pakete mit je eigener
  * Modulinstanz, sie müssen aber denselben Speicher sehen (wie beim Lagebild). Eine Änderung leert den Speicher der eigenen
- * Instanz sofort (`clearMatrixCache`). Andere Instanzen holen die neue Matrix nach Ablauf von `MATRIX_TTL_MS`.
+ * Instanz (`clearMatrixCache`), und zwar im Hook vor dem Ende der Transaktion: Liest eine Anfrage in diesem kurzen Fenster, hält
+ * sie den alten Stand höchstens bis zum Ablauf von `MATRIX_TTL_MS`. Andere Instanzen holen die neue Matrix ebenfalls erst nach
+ * Ablauf von `MATRIX_TTL_MS`.
  */
 export const MATRIX_TTL_MS = 10_000
 

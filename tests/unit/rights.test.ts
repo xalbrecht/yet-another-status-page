@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { RIGHTS, can, scopeAllowsRight, scopeOf, type Right } from '@/lib/rights'
+import { RIGHTS, can, mayChangeAccount, scopeAllowsRight, scopeOf, type Right } from '@/lib/rights'
 import { reportScopeOf } from '@/lib/report/scope'
 import { RIGHT_INFO, rightDescription, rightLabel } from '@/lib/rights-text'
 import type { RoleUser } from '@/lib/roles'
@@ -34,6 +34,18 @@ const deskAll: RoleUser = { roles: ['servicedesk'], assignments: [{ role: 'servi
 const deskGroups: RoleUser = { roles: ['servicedesk'], assignments: [{ role: 'servicedesk', groups: [1, 2] }] }
 const pmGroups: RoleUser = { roles: ['produktmanager'], assignments: [{ role: 'produktmanager', groups: [{ id: 2 }] }] }
 const both: RoleUser = { roles: ['servicedesk', 'produktmanager'], assignments: [{ role: 'servicedesk', groups: [1] }, { role: 'produktmanager', groups: [2] }] }
+
+test('mayChangeAccount: auch der Gruppenbereich des Kontos darf den eigenen nicht übersteigen', () => {
+  const matrix = { servicedesk: ['incidents.read', 'incidents.write'] }
+  const desk = (assignment: { allGroups?: boolean; groups?: number[] }, id = 2): NonNullable<RoleUser> & { id: number } => ({ id, roles: ['servicedesk'], assignments: [{ role: 'servicedesk', ...assignment }] })
+  const actor = desk({ groups: [1] }, 1)
+  assert.equal(mayChangeAccount(actor, desk({ groups: [1] }), matrix), true)
+  assert.equal(mayChangeAccount(actor, desk({}), matrix), true)
+  assert.equal(mayChangeAccount(actor, desk({ groups: [1, 2] }), matrix), false)
+  assert.equal(mayChangeAccount(actor, desk({ allGroups: true }), matrix), false)
+  assert.equal(mayChangeAccount(desk({ allGroups: true }, 1), desk({ groups: [5] }), matrix), true)
+  assert.equal(mayChangeAccount(desk({ allGroups: true }, 1), desk({ allGroups: true }), matrix), true)
+})
 
 test('Katalog: 19 Rechte ohne Doppelte', () => {
   assert.equal(RIGHTS.length, 19)

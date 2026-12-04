@@ -1,12 +1,17 @@
-import { test } from 'node:test'
+import { test, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
 import type { Field } from 'payload'
 import { Roles } from '@/collections/Roles'
 import { Users } from '@/collections/Users'
+import { clearMatrixCache } from '@/lib/rights-store'
+
+beforeEach(() => clearMatrixCache())
 
 type Hook = (args: Record<string, unknown>) => unknown
 const hook = (name: 'beforeChange' | 'beforeDelete') => Roles.hooks?.[name]?.[0] as Hook
-const rolesReq = (users: number) => ({ payload: { count: async () => ({ totalDocs: users }) } })
+const rolesReq = (users: number, assignments = 0) => ({
+  payload: { count: async ({ where }: { where: object }) => ({ totalDocs: JSON.stringify(where).includes('assignments') ? assignments : users }) },
+})
 
 const fieldOf = (name: string): Field & { validate?: (value: unknown, options: unknown) => unknown } =>
   Roles.fields.find((field) => 'name' in field && field.name === name) as never
@@ -36,6 +41,8 @@ test('Grundrollen und Rollen mit Benutzern lassen sich nicht löschen', async ()
   for (const id of ['admin', 'servicedesk', 'produktmanager']) await assert.rejects(async () => remove({ id, req: rolesReq(0) }), id)
   await assert.rejects(async () => remove({ id: 'schicht', req: rolesReq(2) }))
   await assert.doesNotReject(async () => remove({ id: 'schicht', req: rolesReq(0) }))
+  // Eine übrig gebliebene Zuweisung (Pflichtfeld Rolle) blockiert ebenso, mit klarer Meldung statt Datenbankfehler
+  await assert.rejects(async () => remove({ id: 'schicht', req: rolesReq(0, 1) }))
 })
 
 test('die Kennung hat die Form eines Slugs', () => {
@@ -61,7 +68,11 @@ const userHook = (name: 'beforeChange' | 'beforeDelete', index = 0) => Users.hoo
 const adminDoc = { id: 7, roles: ['admin'] }
 const usersReq = (actor: unknown, others = 1) => ({
   user: actor,
-  payload: { findByID: async () => adminDoc, count: async () => ({ totalDocs: others }) },
+  payload: {
+    findByID: async () => adminDoc,
+    count: async () => ({ totalDocs: others }),
+    find: async () => ({ docs: [{ id: 'verwalter', rights: ['users.manage', 'incidents.read'] }, { id: 'betrieb', rights: ['users.manage', 'incidents.read', 'settings.manage'] }, { id: 'lesen', rights: ['incidents.read'] }] }),
+  },
 })
 
 test('users.manage ohne Admin ändert kein Konto mit Admin-Rolle, ein Admin und das Konto selbst schon', async () => {
@@ -97,6 +108,15 @@ test('der letzte Admin verliert die Rolle nicht, auch nicht mit Rollen als Dokum
   await assert.doesNotReject(async () => call(['servicedesk'], 1))
 })
 
+test('der letzte Admin verliert die Rolle auch nicht mit roles: null', async () => {
+  const change = userHook('beforeChange', 0)
+  const call = (roles: unknown, others: number) =>
+    change({ data: { roles }, originalDoc: adminDoc, operation: 'update', req: usersReq({ id: 7, roles: ['admin'] }, others) })
+  await assert.rejects(async () => call(null, 0))
+  await assert.rejects(async () => call([], 0))
+  await assert.doesNotReject(async () => call(null, 1))
+})
+
 test('Rollen und Zuweisungen setzt nur der Admin', async () => {
   for (const name of ['roles', 'assignments']) {
     const field = Users.fields.find((f) => 'name' in f && f.name === name) as { access?: Record<string, Hook> }
@@ -115,4 +135,31 @@ test('das Feld matrix ist nur lesbar und füllt sich nur im eigenen Datensatz', 
   const req = { user: { id: 1 }, payload: { find: async () => ({ docs: [{ id: 'servicedesk', rights: ['media.manage'] }] }) } }
   assert.equal(await read({ siblingData: { id: 2, roles: ['servicedesk'] }, req }), undefined)
   assert.deepEqual(await read({ siblingData: { id: 1, roles: ['servicedesk', { id: 'schicht' }] }, req }), { servicedesk: ['media.manage'], schicht: [] })
+  // Eine Rolle namens constructor liefert keine Funktion aus der Objektkette
+  assert.deepEqual(await read({ siblingData: { id: 1, roles: ['constructor'] }, req }), { constructor: [] })
+})
+
+test('users.manage ändert nur Konten, deren Rechte der Ausführende selbst hat', async () => {
+  const change = userHook('beforeChange', 0)
+  const call = (target: unknown, actor: unknown) => change({ data: { password: 'Neu-12345678' }, originalDoc: target, operation: 'update', req: usersReq(actor) })
+  const manager = { id: 2, roles: ['verwalter'] }
+  // Ziel mit mehr Rechten (settings.manage fehlt dem Ausführenden): verweigert
+  await assert.rejects(async () => call({ id: 9, roles: ['betrieb'] }, manager))
+  await assert.rejects(async () => call({ id: 9, roles: ['verwalter', 'betrieb'] }, manager))
+  // Ziel mit Teilmenge der Rechte, ohne Rolle, oder mit gleicher Rolle: erlaubt
+  await assert.doesNotReject(async () => call({ id: 9, roles: ['lesen'] }, manager))
+  await assert.doesNotReject(async () => call({ id: 9, roles: [] }, manager))
+  await assert.doesNotReject(async () => call({ id: 9, roles: ['verwalter'] }, manager))
+  // Ausführender mit mehr Rechten darf die Teilmenge ändern, nicht umgekehrt
+  await assert.doesNotReject(async () => call({ id: 9, roles: ['verwalter'] }, { id: 3, roles: ['betrieb'] }))
+  await assert.rejects(async () => call({ id: 9, roles: ['betrieb'] }, { id: 3, roles: ['verwalter'] }))
+  // Das eigene Konto bleibt änderbar
+  await assert.doesNotReject(async () => call({ id: 2, roles: ['verwalter'] }, manager))
+})
+
+test('Löschen folgt derselben Regel wie Ändern', async () => {
+  const remove = userHook('beforeDelete')
+  const req = (actor: unknown, target: unknown) => ({ ...usersReq(actor), payload: { ...usersReq(actor).payload, findByID: async () => target } })
+  await assert.rejects(async () => remove({ id: 9, req: req({ id: 2, roles: ['verwalter'] }, { id: 9, roles: ['betrieb'] }) }))
+  await assert.doesNotReject(async () => remove({ id: 9, req: req({ id: 2, roles: ['verwalter'] }, { id: 9, roles: ['lesen'] }) }))
 })

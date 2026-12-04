@@ -294,7 +294,7 @@
     "The admin role cannot be changed.": "Die Rolle Admin lässt sich nicht ändern.",
     "The built-in roles cannot be deleted.": "Die Grundrollen lassen sich nicht löschen.",
     "The role is still assigned to users.": "Die Rolle ist noch Benutzern zugewiesen.",
-    "Only an admin can change an admin account.": "Ein Konto mit der Rolle Admin ändert nur ein Admin oder das Konto selbst.",
+    "You cannot change an account with more rights than your own.": "Ein Konto mit mehr Rechten als den eigenen lässt sich nicht ändern oder löschen.",
     "Service group assignments": "Zuweisungen von Dienstgruppen",
     "Per role: all service groups or a list. Without an assignment, without the checkbox and without a service group the role has no access": "Je Rolle: alle Dienstgruppen oder eine Liste. Ohne Zuweisung, ohne Haken und ohne Dienstgruppe hat die Rolle keinen Zugriff",
     "Service desk": "ServiceDesk",

@@ -5,8 +5,9 @@ import config from '@payload-config'
 import { sendNotificationDraft } from '@/lib/notifications/send-draft'
 import { ta } from '@/lib/i18n/admin'
 import { notificationGroupIds } from '@/lib/access'
-import { requireRoles } from '@/lib/route-auth'
-import { scopeAllows, type RoleUser } from '@/lib/roles'
+import { requireRight } from '@/lib/route-auth'
+import { scopeAllowsRight } from '@/lib/rights'
+import type { RoleUser } from '@/lib/roles'
 
 interface SendRequest {
   notificationId: string | number
@@ -18,7 +19,7 @@ export async function POST(request: NextRequest) {
 
     // Verify user is authenticated
     const headersList = await headers()
-    const auth = await requireRoles(payload, headersList, ['admin', 'servicedesk'])
+    const auth = await requireRight(payload, headersList, 'notifications.manage')
 
     // Nur Admin und ServiceDesk, auch im Testmodus nur mit Anmeldung
     if (!auth.ok) return NextResponse.json({ error: auth.message }, { status: auth.status })
@@ -35,7 +36,7 @@ export async function POST(request: NextRequest) {
     const draft = await payload.findByID({ collection: 'notifications', id: notificationId, depth: 0, overrideAccess: true, disableErrors: true })
     if (draft) {
       const groups = await notificationGroupIds(payload, draft)
-      if (!scopeAllows(auth.user as RoleUser, ['servicedesk'], groups ?? [], 'all')) {
+      if (!scopeAllowsRight(auth.user as RoleUser, 'notifications.manage', groups ?? [], 'all')) {
         return NextResponse.json({ error: ta('You do not have permission for this action') }, { status: 403 })
       }
     }

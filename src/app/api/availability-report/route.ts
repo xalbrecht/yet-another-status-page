@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import { headers } from 'next/headers'
 import config from '@payload-config'
-import { requireRoles } from '@/lib/route-auth'
+import { requireRight } from '@/lib/route-auth'
 import { loadReport } from '@/lib/report/load'
 import { reportScopeOf } from '@/lib/report/scope'
 import type { RoleUser } from '@/lib/roles'
@@ -15,7 +15,7 @@ import { ta } from '@/lib/i18n/admin'
 export async function GET(request: NextRequest) {
   try {
     const payload = await getPayload({ config })
-    const auth = await requireRoles(payload, await headers(), ['admin', 'produktmanager'])
+    const auth = await requireRight(payload, await headers(), 'report.view')
     if (!auth.ok) return NextResponse.json({ error: auth.message }, { status: auth.status })
 
     const search: Record<string, string | string[] | undefined> = {}

@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { RIGHTS, can, scopeAllowsRight, scopeOf, type Right } from '@/lib/rights'
+import { reportScopeOf } from '@/lib/report/scope'
 import { RIGHT_INFO, rightDescription, rightLabel } from '@/lib/rights-text'
 import type { RoleUser } from '@/lib/roles'
 
@@ -105,4 +106,11 @@ test('jedes Recht hat einen deutschen Namen und eine deutsche Beschreibung', () 
     assert.notEqual(rightLabel(right), RIGHT_INFO[right].label, `${right}: Name nicht übersetzt`)
     assert.notEqual(rightDescription(right), RIGHT_INFO[right].description, `${right}: Beschreibung nicht übersetzt`)
   }
+})
+
+test('reportScopeOf: Admin „alle“, Produktmanager sein Bereich, anonym im Testmodus „alle“, ServiceDesk keiner', () => {
+  assert.equal(reportScopeOf(admin), 'all')
+  assert.deepEqual(reportScopeOf(pmGroups), [2])
+  assert.equal(reportScopeOf(null), 'all')
+  assert.deepEqual(reportScopeOf(deskGroups), [])
 })

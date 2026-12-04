@@ -1,5 +1,5 @@
 import type { Access, FieldAccess, Payload, PayloadRequest, Where } from 'payload'
-import { hasAnyRole, hasRole, type Role, type RoleUser } from '@/lib/roles'
+import { hasRole, type RoleUser } from '@/lib/roles'
 import { DEFAULT_MATRIX, can, scopeAllowsRight, scopeOf, type Right, type RightMatrix } from '@/lib/rights'
 
 /**
@@ -24,18 +24,6 @@ export const allowRequest = (user: unknown): boolean => isTestMode() && !user
  * Allows read access to everyone
  */
 export const publicRead: Access = () => true
-
-/** Angemeldet mit einer der Rollen. Im Testmodus sind anonyme Anfragen erlaubt. */
-export const rolesAccess =
-  (roles: readonly Role[]): Access =>
-  ({ req: { user } }) =>
-    allowRequest(user) || hasAnyRole(user as RoleUser, roles)
-
-/** Feldrecht mit denselben Regeln wie `rolesAccess`. */
-export const rolesFieldAccess =
-  (roles: readonly Role[]): FieldAccess =>
-  ({ req: { user } }) =>
-    allowRequest(user) || hasAnyRole(user as RoleUser, roles)
 
 /** Angemeldet mit dem Recht. Im Testmodus sind anonyme Anfragen erlaubt. */
 export const rightAccess =

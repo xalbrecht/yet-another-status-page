@@ -8,7 +8,8 @@ import type { FilterOptions, Validate, Where } from 'payload'
 import { allowRequest, groupIdsOfServices } from '@/lib/access'
 import { ta } from '@/lib/i18n/admin'
 import { hasRole, type RoleUser } from '@/lib/roles'
-import { DEFAULT_MATRIX, scopeAllowsRight, scopeOf, type Right, type RightMatrix } from '@/lib/rights'
+import { scopeAllowsRight, scopeOf, type Right, type RightMatrix } from '@/lib/rights'
+import { matrixFor } from '@/lib/rights-store'
 import { activeServiceWhereNow } from '@/lib/service-lifecycle'
 
 type IdLike = number | string | { id: number | string } | null | undefined
@@ -42,12 +43,12 @@ export const activeServicesFilterOptions: FilterOptions = ({ data }) => activeOr
  * ihrer Dienstgruppen. Admins und der Bereich „alle“ sehen alle aktiven Dienste.
  */
 export const affectedServicesFilterOptions =
-  (right: Right, matrix: RightMatrix = DEFAULT_MATRIX): FilterOptions =>
-  ({ data, req }) => {
+  (right: Right, matrix?: RightMatrix): FilterOptions =>
+  async ({ data, req }) => {
     const base = activeOrChosen(data)
     const user = req?.user as RoleUser
     if (!user || hasRole(user, 'admin')) return base
-    const scope = scopeOf(user, right, matrix)
+    const scope = scopeOf(user, right, await matrixFor(req, matrix))
     if (scope === 'all') return base
     return { and: [base, { group: { in: scope.length ? scope : [0] } }] }
   }
@@ -87,19 +88,20 @@ export function validateActiveServices(collection: 'incidents' | 'maintenances')
  * ihrer Gruppen, mindestens einen. Admins, der Bereich „alle“, den Testmodus ohne Anmeldung und das System (lokale API
  * ohne Benutzer) betrifft die Prüfung nicht. Der gespeicherte Stand wird in `groupScopedWrite` geprüft.
  */
-export function validateGroupScope(right: Right, matrix: RightMatrix = DEFAULT_MATRIX): Validate {
+export function validateGroupScope(right: Right, matrix?: RightMatrix): Validate {
   return async (value, { req }) => {
     const user = req.user as RoleUser
     if (!user || allowRequest(user) || hasRole(user, 'admin')) return true
     if (req.context?.skipServiceSync) return true
-    if (scopeOf(user, right, matrix) === 'all') return true
+    const m = await matrixFor(req, matrix)
+    if (scopeOf(user, right, m) === 'all') return true
     const groups = await groupIdsOfServices(req.payload, relationIds(value), req)
-    return scopeAllowsRight(user, right, groups ?? [], 'all', matrix) ? true : ta('Only services of your own service groups can be chosen, at least one')
+    return scopeAllowsRight(user, right, groups ?? [], 'all', m) ? true : ta('Only services of your own service groups can be chosen, at least one')
   }
 }
 
 /** Beide Prüfungen des Felds „Betroffene Dienste“ in einer Funktion. */
-export function validateAffectedServices(collection: 'incidents' | 'maintenances', right: Right, matrix: RightMatrix = DEFAULT_MATRIX): Validate {
+export function validateAffectedServices(collection: 'incidents' | 'maintenances', right: Right, matrix?: RightMatrix): Validate {
   const active = validateActiveServices(collection)
   const scoped = validateGroupScope(right, matrix)
   return async (value, options) => {

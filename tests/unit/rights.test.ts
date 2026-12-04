@@ -30,10 +30,10 @@ const TABLE: Record<Right, { admin: boolean; servicedesk: boolean; produktmanage
 }
 
 const admin: RoleUser = { roles: ['admin'] }
-const deskAll: RoleUser = { roles: ['servicedesk'], servicedeskAlleGruppen: true }
-const deskGroups: RoleUser = { roles: ['servicedesk'], servicedeskGruppen: [1, 2] }
-const pmGroups: RoleUser = { roles: ['produktmanager'], produktmanagerGruppen: [{ id: 2 }] }
-const both: RoleUser = { roles: ['servicedesk', 'produktmanager'], servicedeskGruppen: [1], produktmanagerGruppen: [2] }
+const deskAll: RoleUser = { roles: ['servicedesk'], assignments: [{ role: 'servicedesk', allGroups: true }] }
+const deskGroups: RoleUser = { roles: ['servicedesk'], assignments: [{ role: 'servicedesk', groups: [1, 2] }] }
+const pmGroups: RoleUser = { roles: ['produktmanager'], assignments: [{ role: 'produktmanager', groups: [{ id: 2 }] }] }
+const both: RoleUser = { roles: ['servicedesk', 'produktmanager'], assignments: [{ role: 'servicedesk', groups: [1] }, { role: 'produktmanager', groups: [2] }] }
 
 test('Katalog: 19 Rechte ohne Doppelte', () => {
   assert.equal(RIGHTS.length, 19)
@@ -91,7 +91,7 @@ test('scopeOf: Recht ohne Bereich liefert keinen Bereich, can bleibt wahr', () =
 })
 
 test('scopeAllowsRight: „any“ verlangt eine, „all“ jede Gruppe im Bereich', () => {
-  const desk: RoleUser = { roles: ['servicedesk'], servicedeskGruppen: [1] }
+  const desk: RoleUser = { roles: ['servicedesk'], assignments: [{ role: 'servicedesk', groups: [1] }] }
   assert.equal(scopeAllowsRight(desk, 'incidents.write', [1], 'all'), true)
   assert.equal(scopeAllowsRight(desk, 'incidents.write', [1, 2], 'all'), false)
   assert.equal(scopeAllowsRight(desk, 'incidents.write', [1, 2], 'any'), true)

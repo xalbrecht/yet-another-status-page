@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import type { Payload } from 'payload'
 import { requireAdminAccess, requireRight } from '@/lib/route-auth'
 
-const payloadFor = (user: unknown) => ({ auth: async () => ({ user }) }) as unknown as Payload
+const payloadFor = (user: unknown) => ({ auth: async () => ({ user }), find: async () => ({ docs: [] }) }) as unknown as Payload
 const headers = new Headers()
 
 const withTestMode = async (value: string | undefined, run: () => Promise<void>) => {

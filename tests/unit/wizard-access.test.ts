@@ -5,9 +5,9 @@ import type { RoleUser } from '../../src/lib/roles'
 
 // Assistent „Neu erstellen mit Vorlage“ (Issue #285): Störungen legen Admin und ServiceDesk an, Wartungen auch der Produktmanager.
 const admin: RoleUser = { roles: ['admin'] }
-const desk: RoleUser = { roles: ['servicedesk'], servicedeskAlleGruppen: false, servicedeskGruppen: [1] }
-const pm: RoleUser = { roles: ['produktmanager'], produktmanagerAlleGruppen: false, produktmanagerGruppen: [2] }
-const both: RoleUser = { roles: ['servicedesk', 'produktmanager'], servicedeskGruppen: [1], produktmanagerGruppen: [2] }
+const desk: RoleUser = { roles: ['servicedesk'], assignments: [{ role: 'servicedesk', allGroups: false, groups: [1] }] }
+const pm: RoleUser = { roles: ['produktmanager'], assignments: [{ role: 'produktmanager', allGroups: false, groups: [2] }] }
+const both: RoleUser = { roles: ['servicedesk', 'produktmanager'], assignments: [{ role: 'servicedesk', groups: [1] }, { role: 'produktmanager', groups: [2] }] }
 
 test('Admin und ServiceDesk: Störung und Wartung', () => {
   assert.deepEqual(wizardAccess(admin).kinds, ['incident', 'maintenance'])

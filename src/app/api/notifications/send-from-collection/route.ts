@@ -5,6 +5,7 @@ import config from '@payload-config'
 import { sendNotificationDraft } from '@/lib/notifications/send-draft'
 import { ta } from '@/lib/i18n/admin'
 import { notificationGroupIds } from '@/lib/access'
+import { matrixFor } from '@/lib/rights-store'
 import { requireRight } from '@/lib/route-auth'
 import { scopeAllowsRight } from '@/lib/rights'
 import type { RoleUser } from '@/lib/roles'
@@ -36,7 +37,7 @@ export async function POST(request: NextRequest) {
     const draft = await payload.findByID({ collection: 'notifications', id: notificationId, depth: 0, overrideAccess: true, disableErrors: true })
     if (draft) {
       const groups = await notificationGroupIds(payload, draft)
-      if (!scopeAllowsRight(auth.user as RoleUser, 'notifications.manage', groups ?? [], 'all')) {
+      if (!scopeAllowsRight(auth.user as RoleUser, 'notifications.manage', groups ?? [], 'all', await matrixFor({ payload }))) {
         return NextResponse.json({ error: ta('You do not have permission for this action') }, { status: 403 })
       }
     }

@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react'
 import { useAuth } from '@payloadcms/ui'
 import { useAdminText } from '@/lib/i18n/admin-client'
-import { can } from '@/lib/rights'
+import { can, matrixOfUser } from '@/lib/rights'
 import type { RoleUser } from '@/lib/roles'
 import { summaryLine } from '@/lib/system-info'
 import { formatter, SystemCardView, type SystemInfoResponse } from './SystemInfoView'
@@ -12,7 +12,7 @@ import './SystemInfo.scss'
 /** Holt die Angaben einmal beim Anzeigen. Scheitert der Abruf, bleibt `failed` gesetzt und die Seite zeigt einen Hinweis statt eines Fehlers. */
 function useSystemInfo(): { info: SystemInfoResponse | null; failed: boolean; allowed: boolean } {
   const { user } = useAuth()
-  const allowed = can(user as RoleUser, 'system.info')
+  const allowed = can(user as RoleUser, 'system.info', matrixOfUser(user))
   const [info, setInfo] = useState<SystemInfoResponse | null>(null)
   const [failed, setFailed] = useState(false)
 

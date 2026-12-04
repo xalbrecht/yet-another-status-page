@@ -38,7 +38,7 @@ export const ServiceStatusEvents: CollectionConfig = {
     ],
   },
   access: {
-    read: statusEventsRead,
+    read: statusEventsRead(),
     // Einträge werden nur vom System angelegt (Local API umgeht diese Regeln)
     create: () => false,
     update: () => false,

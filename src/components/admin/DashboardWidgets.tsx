@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useAuth } from '@payloadcms/ui'
 import { useAdminText } from '@/lib/i18n/admin-client'
-import { can } from '@/lib/rights'
+import { can, matrixOfUser } from '@/lib/rights'
 import type { RoleUser } from '@/lib/roles'
 import './DashboardWidgets.scss'
 
@@ -47,8 +47,8 @@ const Count: React.FC<{ own: number; total?: number; scoped?: boolean }> = ({ ow
 export const DashboardWidgets: React.FC = () => {
   const ta = useAdminText()
   const { user } = useAuth()
-  const canSubscribers = can(user as RoleUser, 'subscribers.manage')
-  const canNotify = can(user as RoleUser, 'notifications.manage')
+  const canSubscribers = can(user as RoleUser, 'subscribers.manage', matrixOfUser(user))
+  const canNotify = can(user as RoleUser, 'notifications.manage', matrixOfUser(user))
   const [data, setData] = useState<WidgetData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)

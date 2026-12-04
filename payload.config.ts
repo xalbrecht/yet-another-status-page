@@ -22,6 +22,7 @@ import {
   Media,
   MessageTemplates,
   Notifications,
+  Roles,
   ServiceGroups,
   Services,
   ServiceStatusEvents,
@@ -83,6 +84,9 @@ if (isVercelBlobEnabled) {
 
 export default buildConfig({
   onInit: async (payload) => {
+    // Grundrollen anlegen, falls sie fehlen (Entwicklungsmodus ohne Migrationen, leere Installation)
+    const { ensureBuiltInRoles } = await import('@/lib/rights-store')
+    await ensureBuiltInRoles(payload)
     if (isDemoMode()) {
       const { initDemoMode } = await import('@/lib/demo')
       await initDemoMode(payload)
@@ -143,6 +147,7 @@ export default buildConfig({
     Subscribers,
     // Admin collections
     Users,
+    Roles,
     Media,
   ],
   globals: [Settings, StatusMessage, AvailabilityReportSettings, EmailSettings, SmsSettings],

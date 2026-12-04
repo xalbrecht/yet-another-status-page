@@ -5,9 +5,9 @@
  * - Ein Recht ist eine feste Kennung im Code. Ein neues Recht ist eine Codeänderung.
  * - Eine Matrix ordnet Rollen Rechte zu. `DEFAULT_MATRIX` gibt den Stand vor Einführung des Katalogs wieder.
  * - Admin hat immer alle Rechte, unabhängig von der Matrix.
- * - Der Gruppenbereich hängt am Benutzer je Rolle (siehe `roles.ts`). Für ein Recht zählen nur die Rollen, die es tragen.
+ * - Der Gruppenbereich hängt am Benutzer je Rolle (Zuweisungen, siehe `roles.ts`). Für ein Recht zählen nur die Rollen, die es tragen.
  */
-import { groupScope, hasRole, scopeAllows, type GroupScope, type Role, type RoleUser, type ScopedRole } from '@/lib/roles'
+import { ROLE_ADMIN, groupScope, hasRole, rolesOf, scopeAllows, type GroupScope, type Role, type RoleUser } from '@/lib/roles'
 
 export const RIGHTS = [
   'incidents.read',
@@ -64,26 +64,32 @@ export const SCOPED_RIGHTS: ReadonlySet<Right> = new Set<Right>([
   'groups.assign',
 ])
 
-const SCOPED_ROLES: readonly ScopedRole[] = ['servicedesk', 'produktmanager']
-
 /** Rechte einer Rolle in der Matrix. Nur eigene Einträge zählen (kein `constructor` o. Ä.) und nur Listen. */
-function rightsOfRole(matrix: RightMatrix, role: string): readonly string[] {
+export function rightsOfRole(matrix: RightMatrix, role: string): readonly string[] {
   if (!Object.hasOwn(matrix, role)) return []
   const list: unknown = matrix[role as Role]
   return Array.isArray(list) ? (list as string[]) : []
 }
 
-/** Hat der Benutzer das Recht? Admin immer, sonst über die Rollen und die Matrix. */
-export function can(user: RoleUser, right: Right, matrix: RightMatrix = DEFAULT_MATRIX): boolean {
-  if (hasRole(user, 'admin')) return true
-  const roles = user?.roles
-  if (!Array.isArray(roles)) return false
-  return roles.some((role) => rightsOfRole(matrix, role).includes(right))
+/**
+ * Matrix, die der Server einem angemeldeten Benutzer für die Oberfläche mitgibt (virtuelles Feld `matrix` am Benutzer, nur die
+ * eigenen Rollen). Client-Komponenten zeigen danach Knöpfe und Kacheln. Fehlt sie, hat der Benutzer außer Admin kein Recht.
+ * Die Zugriffsprüfung des Servers nutzt sie nie.
+ */
+export function matrixOfUser(user: unknown): RightMatrix {
+  const matrix = (user as { matrix?: unknown } | null | undefined)?.matrix
+  return matrix && typeof matrix === 'object' && !Array.isArray(matrix) ? (matrix as RightMatrix) : {}
 }
 
-/** Rollen mit Gruppenbereich (ServiceDesk, Produktmanager), die das Recht tragen. */
-export function scopedRolesOf(right: Right, matrix: RightMatrix = DEFAULT_MATRIX): ScopedRole[] {
-  return SCOPED_ROLES.filter((role) => rightsOfRole(matrix, role).includes(right))
+/** Hat der Benutzer das Recht? Admin immer, sonst über die Rollen und die Matrix. */
+export function can(user: RoleUser, right: Right, matrix: RightMatrix = DEFAULT_MATRIX): boolean {
+  if (hasRole(user, ROLE_ADMIN)) return true
+  return rolesOf(user).some((role) => rightsOfRole(matrix, role).includes(right))
+}
+
+/** Alle Rollen der Matrix außer Admin, die das Recht tragen. Ihren Bereich legt die Zuweisung am Benutzer fest. */
+export function scopedRolesOf(right: Right, matrix: RightMatrix = DEFAULT_MATRIX): Role[] {
+  return Object.keys(matrix).filter((role) => role !== ROLE_ADMIN && rightsOfRole(matrix, role).includes(right))
 }
 
 /**
@@ -91,7 +97,7 @@ export function scopedRolesOf(right: Right, matrix: RightMatrix = DEFAULT_MATRIX
  * Rechte ohne Gruppenbereich und Benutzer ohne das Recht ergeben eine leere Liste.
  */
 export function scopeOf(user: RoleUser, right: Right, matrix: RightMatrix = DEFAULT_MATRIX): GroupScope {
-  if (hasRole(user, 'admin')) return 'all'
+  if (hasRole(user, ROLE_ADMIN)) return 'all'
   if (!SCOPED_RIGHTS.has(right)) return []
   return groupScope(user, scopedRolesOf(right, matrix))
 }
@@ -107,7 +113,7 @@ export function scopeAllowsRight(
   mode: 'any' | 'all',
   matrix: RightMatrix = DEFAULT_MATRIX,
 ): boolean {
-  if (hasRole(user, 'admin')) return true
+  if (hasRole(user, ROLE_ADMIN)) return true
   if (!can(user, right, matrix)) return false
   return scopeAllows(user, scopedRolesOf(right, matrix), groupIds, mode)
 }

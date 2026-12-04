@@ -2,6 +2,7 @@ import React from 'react'
 import type { AdminViewServerProps } from 'payload'
 import { notFound, redirect } from 'next/navigation'
 import { can } from '@/lib/rights'
+import { matrixFor } from '@/lib/rights-store'
 import type { RoleUser } from '@/lib/roles'
 import { DefaultTemplate } from '@payloadcms/next/templates'
 import { Gutter } from '@payloadcms/ui'
@@ -31,7 +32,8 @@ export async function AvailabilityReportView({ initPageResult, params, searchPar
   const { req } = initPageResult
   if (!req.user) redirect('/admin/login')
   // Nur mit dem Recht `report.view` (Vorgabe: Admin und Produktmanager): Für andere Rollen gibt es die Seite nicht
-  if (!can(req.user as RoleUser, 'report.view')) notFound()
+  const matrix = await matrixFor(req)
+  if (!can(req.user as RoleUser, 'report.view', matrix)) notFound()
   const search = (searchParams ?? {}) as Record<string, string | string[] | undefined>
   const now = currentTime()
   const settings = await req.payload.findGlobal({ slug: 'settings' })
@@ -41,7 +43,7 @@ export async function AvailabilityReportView({ initPageResult, params, searchPar
   const emailSettings = await req.payload.findGlobal({ slug: 'email-settings' })
   const recipients = parseRecipients(emailSettings.reportRecipients)
   const requested = parseReportParams(search)
-  const result = await loadReport(req.payload, searchForLoad(requested, search), now, reportScopeOf(req.user as RoleUser))
+  const result = await loadReport(req.payload, searchForLoad(requested, search), now, reportScopeOf(req.user as RoleUser, matrix))
   const { groupInvalid, controlParams, exportable } = reportViewState(requested, result)
   const options = periodOptions(now, dt.timezone, dt.locale)
   const periodKey = result.ok ? result.period.key : requested.period ?? options[1]?.value ?? 'custom'

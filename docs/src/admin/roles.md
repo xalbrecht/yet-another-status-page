@@ -12,16 +12,19 @@ A user **without a role** can sign in but cannot enter the admin area. The right
 | **Service desk** | Reports and maintains incidents and maintenances, sends notifications. |
 | **Product manager** | Plans maintenances and reads the availability report for the own services. |
 
+The three roles ship with every installation and cannot be deleted. The admin role always has all rights and cannot be changed. Further roles are records in the collection `roles` (REST: `/api/roles`, admin only). A role has an identifier (lowercase letters, digits and hyphens, up to 40 characters, unchanged once created), a name and a list of rights from the table below. A role that is still assigned to users cannot be deleted. There is no menu entry or dialog for roles yet.
+
 ## Service group scope
 
-Service desk and product manager each have their own scope of **service groups**. A user with one of these roles sees and changes only incidents, maintenances and notifications that belong to services in the scope.
+Every role except admin has its own scope of **service groups** per user. A user with such a role sees and changes only incidents, maintenances and notifications that belong to services in the scope.
 
-For each of the two roles the user form has two fields:
+The user form has the field **Service group assignments**. One entry per role contains:
 
+- **Role**: the role the entry belongs to.
 - **All service groups** (checkbox): the scope covers every group, including future ones.
 - **Service groups** (selection): the scope covers only the chosen groups. The field appears when the checkbox is cleared.
 
-Without the checkbox and without a chosen group the scope is empty and the role has **no access**.
+Without an entry, without the checkbox and without a chosen group the scope is empty and the role has **no access**. If a user holds several roles that carry a right, the scope for that right is the union of the scopes of these roles.
 
 An incident or maintenance can affect several services. Reading needs at least one affected service in the scope. Changing, deleting and creating needs **all** affected services in the scope. Entries without any service are changed only by admins and by users whose scope is "all service groups".
 
@@ -51,7 +54,7 @@ Admins have no scope: the rules above never restrict them.
 | Status log rebuild | `statuslog.rebuild` | yes | no | no |
 | Assign service groups to users (not yet in effect) | `groups.assign` | yes | no | no |
 
-Each row is one **right** with a fixed name. The access checks in the code use these names, and the table shows the default assignment to the roles. The assignment is fixed in code for now.
+Each row is one **right** with a fixed name. The access checks in the code use these names, and the table shows the default assignment to the roles. The assignment of rights to the three default roles is stored in the collection `roles`; a migration creates it from this table.
 
 "Scope" means: only for services in the service groups of the user. Reports of a user with a scope contain only these services, and the figures are calculated from them, not taken from the overall report.
 
@@ -62,8 +65,11 @@ Public read access is unchanged. The status page, the public API and the feeds d
 - **The first user** of an empty installation becomes admin. Otherwise nobody could assign roles.
 - **New users have no role**, including users that [single sign-on](../getting-started/configuration.md#ssooidc-authentication-optional) creates at the first login. They sign in but see nothing until an admin sets roles.
 - **The last admin** cannot be deleted and cannot lose the admin role.
-- **Only admins** change roles and scopes. A user cannot give roles to themselves.
+- **Only admins** define roles, assign roles and change scopes. A user cannot give roles to themselves.
+- **Admin accounts** are changed (email, password, API key, deletion) only by an admin or by the account itself. The right `users.manage` does not reach them. It also never changes roles.
 
 ## API access
+
+The field `roles` of a user holds role identifiers. With `depth=0` (and in stored data) these are plain strings such as `"admin"`; with a higher depth the API returns the role records. Reading `/api/users/me` without `depth=0` returns role records.
 
 Requests with a session cookie or an [API key](../api/payload-rest.md#api-keys) run as the user and follow the same rules. Create a dedicated user with the role and scope that the script needs.

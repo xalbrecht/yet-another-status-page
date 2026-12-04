@@ -59,9 +59,15 @@ test('die Rechte einer Rolle müssen im Katalog stehen', () => {
   assert.notEqual(validate(['incidents.read', 'gibt-es-nicht'], {}), true)
 })
 
-test('die Sammlung steht nicht im Menü, hidden würde die Seite zum 404 machen', () => {
-  assert.equal(Roles.admin?.group, false)
-  assert.notEqual(Roles.admin?.hidden, true)
+test('Menüpunkt und Seite „Rollen und Rechte“ nur für Admin, Listenansicht ist der Dialog', () => {
+  assert.notEqual(Roles.admin?.group, false)
+  const hidden = Roles.admin?.hidden as (args: { user: unknown }) => boolean
+  assert.equal(typeof hidden, 'function')
+  assert.equal(hidden({ user: { roles: ['admin'] } }), false)
+  assert.equal(hidden({ user: { roles: ['servicedesk'] } }), true)
+  assert.equal(hidden({ user: { roles: ['servicedesk', 'admin'] } }), false)
+  assert.equal(hidden({ user: null }), true)
+  assert.equal(Roles.admin?.components?.views?.list?.Component, '@/components/admin/roles#RolesAdminView')
 })
 
 const userHook = (name: 'beforeChange' | 'beforeDelete', index = 0) => Users.hooks?.[name]?.[index] as Hook

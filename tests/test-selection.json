@@ -65,6 +65,7 @@
     "src/components/admin/ServiceChoices*": ["@admin", "@stoerungen", "@dienste"],
     "src/components/admin/Service*": ["@dienste"],
     "src/components/admin/nav/**": ["@system"],
+    "src/components/admin/roles/**": ["@system"],
     "src/components/admin/SystemInfo*": ["@system"],
     "src/components/admin/Dashboard*": ["@system"],
     "src/components/admin/Demo*": ["@system"],

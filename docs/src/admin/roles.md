@@ -12,7 +12,20 @@ A user **without a role** can sign in but cannot enter the admin area. The right
 | **Service desk** | Reports and maintains incidents and maintenances, sends notifications. |
 | **Product manager** | Plans maintenances and reads the availability report for the own services. |
 
-The three roles ship with every installation and cannot be deleted. The admin role always has all rights and cannot be changed. Further roles are records in the collection `roles` (REST: `/api/roles`, admin only). A role has an identifier (lowercase letters, digits and hyphens, up to 40 characters, unchanged once created), a name and a list of rights from the table below. A role that is still assigned to users cannot be deleted. There is no menu entry or dialog for roles yet.
+The three roles ship with every installation and cannot be deleted. The admin role always has all rights and cannot be changed. Further roles are records in the collection `roles` (REST: `/api/roles`, admin only). A role has an identifier (lowercase letters, digits and hyphens, up to 40 characters, unchanged once created), a name and a list of rights from the table below. A role that is still assigned to users cannot be deleted.
+
+### The dialog "Roles and rights"
+
+Admins edit roles in **Administration → Roles and rights** (`/admin/collections/roles`). Other users do not see the menu entry, and the page is not found for them.
+
+The dialog shows a matrix: one row per right, grouped by topic, and one column per role.
+
+- **Rights:** tick a right to give it to a role. Rights marked *with group scope* only apply to the service groups of the user (see below). Rights and names change when you press **Save**. **Discard** returns to the saved state.
+- **Admin column:** the admin role has all rights, also future ones. Its column and its name cannot be changed.
+- **Locked rows:** *Assign roles* and *Define roles* are not rights that can be given. They stay with the admin role, because both would lead to the admin role.
+- **New role:** enter a name and press **Create role**. The identifier is derived from the name and cannot be changed later. A new role has no rights at first.
+- **Delete:** only roles that are not built in and that no user carries. The dialog asks for confirmation.
+- **Careful with two rights:** `users.manage` changes email and password of other accounts (but never roles and never admin accounts). `settings.manage` gives access to stored credentials (SMTP, SMS).
 
 ## Service group scope
 

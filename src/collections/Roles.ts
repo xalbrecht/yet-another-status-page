@@ -13,16 +13,19 @@ const ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,39}$/
 /**
  * Rollen (Issue #323). Eine Rolle ist ein Satz von Rechten aus dem Katalog in `rights.ts`. Die Kennung der Rolle ist ihre `id`,
  * dadurch bleiben die Werte `admin`, `servicedesk` und `produktmanager` an den Benutzern unverändert.
- * Die Sammlung hat noch keinen Dialog und steht nicht im Menü (Stufe 3 von #314).
+ * Die Listenansicht ist der Dialog „Rollen und Rechte“ (Stufe 3 von #314, Issue #326), siehe `components/admin/roles`.
  */
 export const Roles: CollectionConfig = {
   slug: 'roles',
-  labels: { singular: ta('Role'), plural: ta('Roles') },
+  labels: { singular: ta('Role'), plural: ta('Roles and rights') },
   admin: {
     useAsTitle: 'name',
     defaultColumns: ['name', 'id'],
-    // Nur den Menüeintrag weglassen: `hidden: true` macht die Seite zum 404
-    group: false,
+    group: ta('Admin'),
+    // Menüpunkt und Seite nur für Admin: für alle anderen ist die Seite „nicht gefunden“ (Issue #326)
+    hidden: ({ user }) => !hasRole(user as RoleUser, ROLE_ADMIN),
+    // Die Listenansicht ist der Dialog „Rollen und Rechte“
+    components: { views: { list: { Component: '@/components/admin/roles#RolesAdminView' } } },
   },
   access: {
     // Jede Rolle des Admin-Bereichs liest die Rollen (Verweis am Benutzer), anonym nichts

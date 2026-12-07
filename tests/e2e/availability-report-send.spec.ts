@@ -1,4 +1,5 @@
-import { test, expect, type APIRequestContext } from '@playwright/test'
+import { expect, type APIRequestContext } from '@playwright/test'
+import { test } from '../utils/test'
 
 /**
  * Mailversand des Berichts über `POST /api/availability-report/send`. Die E2E-Umgebung hat keinen Mailserver und erlaubt

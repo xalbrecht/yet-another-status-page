@@ -1,4 +1,5 @@
-import { test, expect } from '@playwright/test'
+import { expect } from '@playwright/test'
+import { test } from '../utils/test'
 
 /**
  * Angaben zum laufenden Stand über die JSON-Route. Die Admin-Seite selbst wird in der E2E-Umgebung nicht getestet.

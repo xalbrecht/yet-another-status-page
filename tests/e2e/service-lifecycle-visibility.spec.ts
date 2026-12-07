@@ -1,4 +1,5 @@
-import { test, expect } from '@playwright/test'
+import { expect } from '@playwright/test'
+import { test } from '../utils/test'
 import { createService, createServiceGroup, updateSettings } from '../utils/payload-helpers'
 
 const DAY = 24 * 3600 * 1000

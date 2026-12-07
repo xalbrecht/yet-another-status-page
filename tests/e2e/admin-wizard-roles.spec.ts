@@ -1,4 +1,5 @@
-import { test, expect, type APIRequestContext, type Browser, type BrowserContext, type Locator } from '@playwright/test'
+import { expect, type APIRequestContext, type Browser, type BrowserContext, type Locator } from '@playwright/test'
+import { test } from '../utils/test'
 import { ADMIN_STORAGE_STATE } from '../utils/admin-auth'
 import { createService, createServiceGroup } from '../utils/payload-helpers'
 import { createArea } from '../utils/areas'

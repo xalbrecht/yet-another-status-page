@@ -1,4 +1,5 @@
-import { test, expect, type APIRequestContext, type Locator, type Page } from '@playwright/test'
+import { expect, type APIRequestContext, type Locator, type Page } from '@playwright/test'
+import { test } from '../utils/test'
 import { createService, createServiceGroup, getService, updateSettings } from '../utils/payload-helpers'
 import { ADMIN_STORAGE_STATE, warmUpAdmin } from '../utils/admin-auth'
 

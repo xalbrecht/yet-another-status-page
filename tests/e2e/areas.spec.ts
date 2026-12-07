@@ -1,4 +1,5 @@
-import { test, expect, type APIRequestContext, type Browser, type PlaywrightWorkerArgs } from '@playwright/test'
+import { expect, type APIRequestContext, type Browser, type PlaywrightWorkerArgs } from '@playwright/test'
+import { test } from '../utils/test'
 import { ADMIN_STORAGE_STATE } from '../utils/admin-auth'
 import { createArea } from '../utils/areas'
 import { createService, createServiceGroup } from '../utils/payload-helpers'

@@ -1,4 +1,5 @@
-import { test, expect } from '@playwright/test'
+import { expect } from '@playwright/test'
+import { test } from '../utils/test'
 import { createIncident } from '../utils/payload-helpers'
 import {
   DEFAULT_TIMEZONE,

@@ -1,4 +1,5 @@
-import { test, expect, type APIRequestContext } from '@playwright/test'
+import { expect, type APIRequestContext } from '@playwright/test'
+import { test } from '../utils/test'
 import { createService, createServiceGroup, getService, updateService } from '../utils/payload-helpers'
 
 /**

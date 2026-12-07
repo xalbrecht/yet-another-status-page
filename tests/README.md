@@ -25,6 +25,10 @@ Tests run in an **isolated Docker environment** to ensure:
 └─────────────────────────────────────────────────────────────┘
 ```
 
+### Writing a spec
+
+Import `test` from `../utils/test`, not from `@playwright/test`. It is Playwright's `test`, except that the `request` fixture repeats a `GET` after a dropped connection (`ECONNRESET`, `socket hang up`, issues #278 and #332). `expect` and the types still come from `@playwright/test`. A unit test fails if a spec imports `test` from Playwright directly.
+
 ### Prerequisites
 
 1. **Docker** - Required for the isolated test environment

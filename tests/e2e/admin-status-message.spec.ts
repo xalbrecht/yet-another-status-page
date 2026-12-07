@@ -1,4 +1,5 @@
-import { test, expect, request as pwRequest, type APIRequestContext } from '@playwright/test'
+import { expect, request as pwRequest, type APIRequestContext } from '@playwright/test'
+import { test } from '../utils/test'
 import { ADMIN_STORAGE_STATE } from '../utils/admin-auth'
 
 /**

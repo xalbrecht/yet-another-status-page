@@ -1,4 +1,5 @@
-import { test, expect, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
+import { test } from '../utils/test'
 import { ADMIN_STORAGE_STATE, resetAdminPreferences, warmUpAdmin } from '../utils/admin-auth'
 import { updateSettings } from '../utils/payload-helpers'
 

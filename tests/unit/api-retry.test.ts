@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { getWithReset } from '../utils/api-retry'
+import { getWithReset, withResetRetry } from '../utils/api-retry'
 
 /**
  * Lesehilfe der E2E-Tests (#278): Der Server schließt ruhende Verbindungen nach 6 s. Eine Anfrage im selben Moment trifft die
@@ -36,4 +36,43 @@ test('wiederholt keinen anderen Fehler', async () => {
   const request = fake([new Error('Timeout 30000ms exceeded'), 'ok'])
   await assert.rejects(() => getWithReset(request as never, '/x'), /Timeout/)
   assert.equal(request.calls, 1)
+})
+
+/** Umhüllung des Fixtures `request` (#332): nur `get` wird wiederholt. */
+const fakeContext = (outcomes: Array<Error | string>) => {
+  const calls: string[] = []
+  let index = 0
+  const respond = (method: string) => async (url: string) => {
+    calls.push(`${method} ${url}`)
+    const outcome = outcomes[index++]
+    if (outcome instanceof Error) throw outcome
+    return outcome
+  }
+  return { calls, get: respond('get'), post: respond('post'), tag: 'x' }
+}
+
+test('Umhüllung: get wiederholt nach einem Abbruch', async () => {
+  const context = fakeContext([new Error('read ECONNRESET'), 'ok'])
+  assert.equal(await (withResetRetry(context as never) as never as typeof context).get('/a'), 'ok')
+  assert.deepEqual(context.calls, ['get /a', 'get /a'])
+})
+
+test('Umhüllung: get gibt nach drei Abbrüchen auf und wiederholt keinen 404', async () => {
+  const gives = fakeContext([new Error('socket hang up'), new Error('socket hang up'), new Error('socket hang up'), 'ok'])
+  await assert.rejects(() => (withResetRetry(gives as never) as never as typeof gives).get('/a'), /socket hang up/)
+  assert.equal(gives.calls.length, 3)
+  const timeout = fakeContext([new Error('Timeout 30000ms exceeded'), 'ok'])
+  await assert.rejects(() => (withResetRetry(timeout as never) as never as typeof timeout).get('/a'), /Timeout/)
+  assert.equal(timeout.calls.length, 1)
+})
+
+test('Umhüllung: post wird nie wiederholt', async () => {
+  const context = fakeContext([new Error('read ECONNRESET'), 'ok'])
+  await assert.rejects(() => (withResetRetry(context as never) as never as typeof context).post('/a'), /ECONNRESET/)
+  assert.deepEqual(context.calls, ['post /a'])
+})
+
+test('Umhüllung: andere Eigenschaften bleiben erreichbar', () => {
+  const context = fakeContext([])
+  assert.equal((withResetRetry(context as never) as never as typeof context).tag, 'x')
 })

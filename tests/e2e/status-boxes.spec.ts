@@ -1,4 +1,5 @@
-import { test, expect, type Locator } from '@playwright/test'
+import { expect, type Locator } from '@playwright/test'
+import { test } from '../utils/test'
 import {
   clearCollection,
   createIncident,

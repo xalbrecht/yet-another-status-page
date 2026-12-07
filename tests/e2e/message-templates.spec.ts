@@ -1,4 +1,5 @@
-import { test, expect, type APIRequestContext } from '@playwright/test'
+import { expect, type APIRequestContext } from '@playwright/test'
+import { test } from '../utils/test'
 
 /**
  * Vorlagen für Meldungen über die JSON-Route der Collection. Die Testumgebung läuft mit offenen Schreibrechten, der gesperrte

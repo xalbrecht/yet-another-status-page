@@ -1,4 +1,5 @@
-import { test, expect, type APIRequestContext, type Browser } from '@playwright/test'
+import { expect, type APIRequestContext, type Browser } from '@playwright/test'
+import { test } from '../utils/test'
 import { ADMIN_STORAGE_STATE, warmUpAdmin } from '../utils/admin-auth'
 
 /**

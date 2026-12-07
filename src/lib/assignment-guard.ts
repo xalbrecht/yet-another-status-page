@@ -67,7 +67,9 @@ export function checkAssignmentChange(args: {
   if (moved.some((id) => id !== AREA_ALL && !Object.hasOwn(areas, id))) return 'unknown-area'
   const own = scopeOf(actor, 'groups.assign', matrix, areas)
   if (own !== 'all') {
-    const inside = (id: string) => id !== AREA_ALL && (areas[id] ?? []).every((group) => own.includes(Number(group)))
+    // Ein leerer Bereich (z. B. nach dem Löschen seiner Gruppen) liegt nie „innerhalb“: Füllt der Admin ihn später, bekäme das Konto
+    // Gruppen, die der Bereichsadmin nicht vergeben durfte
+    const inside = (id: string) => id !== AREA_ALL && (areas[id]?.length ?? 0) > 0 && areas[id].every((group) => own.includes(Number(group)))
     if (!moved.every(inside)) return 'area-outside-scope'
   }
 

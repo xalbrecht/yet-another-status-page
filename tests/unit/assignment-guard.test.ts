@@ -9,7 +9,7 @@ import type { AreaMap, Assignment } from '@/lib/roles'
  * Bereiche: a = {A}, b = {B}, ab = {A, B}. Der Akteur trägt ServiceDesk und Bereichsadmin, beide im Bereich a.
  */
 const matrix: RightMatrix = { areaadmin: ['users.manage', 'groups.assign'], servicedesk: ['incidents.read', 'incidents.write'] }
-const areas: AreaMap = { a: [1], b: [2], ab: [1, 2] }
+const areas: AreaMap = { a: [1], b: [2], ab: [1, 2], leer: [] }
 
 const row = (role: string, ...ids: string[]): Assignment => ({ role, areas: ids })
 const actor = (id: number, assignments: Assignment[], roles = ['servicedesk', 'areaadmin']) => ({ id, roles, assignments })
@@ -64,12 +64,15 @@ test('Bereiche vergibt er nur innerhalb des eigenen Bereichs', () => {
   assert.equal(check(P, target, [row('servicedesk', 'all')]), 'area-outside-scope')
   assert.equal(check(P, target, [row('servicedesk', 'a', 'b')]), 'area-outside-scope')
   assert.equal(check(P, target, [row('servicedesk', 'nope')]), 'unknown-area')
+  // Ein leerer Bereich liegt nie im eigenen Bereich, auch nicht für einen Bereichsadmin mit Bereich a
+  assert.equal(check(P, target, [row('servicedesk', 'leer')]), 'area-outside-scope')
 })
 
 test('mit dem Bereich „Gesamt“ darf er „Gesamt“ und jeden Bereich vergeben', () => {
   const wide = actor(4, [row('servicedesk', 'all'), row('areaadmin', 'all')])
   assert.equal(check(wide, desk(2), [row('servicedesk', 'all')]), null)
   assert.equal(check(wide, desk(2), [row('servicedesk', 'b')]), null)
+  assert.equal(check(wide, desk(2), [row('servicedesk', 'leer')]), null)
   assert.equal(check(wide, desk(2), [row('servicedesk', 'nope')]), 'unknown-area')
 })
 

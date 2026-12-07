@@ -54,7 +54,7 @@ test.describe('Statusmeldung', { tag: ['@admin', '@statusseite'] }, () => {
   for (const role of ['servicedesk', 'produktmanager'] as const) {
     test(`${role}: kein Lesen und kein Ändern, auch nicht über die Schnittstelle`, async ({ request }) => {
       const email = `meldung-${role}-${unique()}@example.com`
-      const created = await request.post('/api/users', { data: { email, password: PASSWORD, roles: [role], assignments: [{ role, allGroups: true }] } })
+      const created = await request.post('/api/users', { data: { email, password: PASSWORD, roles: [role], assignments: [{ role, areas: ['all'] }] } })
       expect(created.status()).toBe(201)
       const id = (await created.json()).doc.id as number
       const client = await pwRequest.newContext({ baseURL: ORIGIN, extraHTTPHeaders: { Origin: ORIGIN } })

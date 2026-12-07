@@ -17,7 +17,9 @@ const payload = {
   }),
 } as unknown as Payload
 
-const desk = (groups: number[]): RoleUser => ({ roles: ['servicedesk'], assignments: [{ role: 'servicedesk', groups }] })
+// Bereich je Gruppe: `g<Nummer>` (Issue #328)
+const AREAS = Object.fromEntries([10, 20].map((id) => [`g${id}`, [id]]))
+const desk = (groups: number[]): RoleUser => ({ roles: ['servicedesk'], assignments: [{ role: 'servicedesk', areas: groups.map((id) => `g${id}`) }] })
 
 test('groupIdsOfServices nennt die Gruppen der Dienste ohne Doppelte', async () => {
   assert.deepEqual(await groupIdsOfServices(payload, ['1', '2', '3']), [10, 20])
@@ -34,14 +36,14 @@ test('groupIdsOfServices liefert null, wenn ein Dienst keine Gruppe hat oder feh
 
 test('Wartung mit Diensten aus Gruppe 10 und 20, Bereich nur 10: Lesen ja, Schreiben nein', async () => {
   const groups = (await groupIdsOfServices(payload, ['1', '3'])) ?? []
-  assert.equal(scopeAllows(desk([10]), ['servicedesk'], groups, 'any'), true)
-  assert.equal(scopeAllows(desk([10]), ['servicedesk'], groups, 'all'), false)
+  assert.equal(scopeAllows(desk([10]), ['servicedesk'], groups, 'any', AREAS), true)
+  assert.equal(scopeAllows(desk([10]), ['servicedesk'], groups, 'all', AREAS), false)
 })
 
 test('Dienst ohne Gruppe: nur Admin darf (null wird als verweigert behandelt)', async () => {
   const groups = await groupIdsOfServices(payload, ['4'])
   assert.equal(groups, null)
-  assert.equal(scopeAllows(desk([10]), ['servicedesk'], groups ?? [], 'all'), false)
+  assert.equal(scopeAllows(desk([10]), ['servicedesk'], groups ?? [], 'all', AREAS), false)
   assert.equal(scopeAllows({ roles: ['admin'] }, ['servicedesk'], groups ?? [], 'all'), true)
 })
 

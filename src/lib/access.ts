@@ -1,6 +1,7 @@
 import type { Access, FieldAccess, Payload, PayloadRequest, Where } from 'payload'
-import { ROLE_ADMIN, hasRole, type RoleUser } from '@/lib/roles'
+import { ROLE_ADMIN, hasRole, type AreaMap, type RoleUser } from '@/lib/roles'
 import { can, scopeAllowsRight, scopeOf, type Right, type RightMatrix } from '@/lib/rights'
+import { areasFor } from '@/lib/areas-store'
 import { matrixFor } from '@/lib/rights-store'
 
 /**
@@ -78,8 +79,9 @@ export const groupScopedRead =
     const u = user as RoleUser
     if (!user || hasRole(u, ROLE_ADMIN)) return true
     const m = await matrixFor(req, matrix)
+    const areas = await areasFor(req)
     if (!can(u, right, m)) return true
-    const scope = scopeOf(u, right, m)
+    const scope = scopeOf(u, right, m, areas)
     if (scope === 'all') return true
     if (scope.length === 0) return false
     return { 'affectedServices.group': { in: scope } }
@@ -98,14 +100,15 @@ export const groupScopedWrite =
     const u = user as RoleUser
     if (hasRole(u, ROLE_ADMIN)) return true
     const m = await matrixFor(req, matrix)
+    const areas = await areasFor(req)
     if (!can(u, right, m)) return false
-    const scope = scopeOf(u, right, m)
+    const scope = scopeOf(u, right, m, areas)
     if (scope === 'all') return true
     if (id === undefined || id === null || scope.length === 0) return false
     const doc = await payload.findByID({ collection, id, depth: 0, overrideAccess: true, disableErrors: true, req })
     if (!doc) return false
     const groups = await groupIdsOfServices(payload, serviceIdsOf(doc), req)
-    return scopeAllowsRight(u, right, groups ?? [], 'all', m)
+    return scopeAllowsRight(u, right, groups ?? [], 'all', m, areas)
   }
 
 /** Recht, an dem Entwürfe und Benachrichtigungen hängen. */
@@ -124,8 +127,9 @@ export const notificationScopedRead =
     const u = user as RoleUser
     if (hasRole(u, ROLE_ADMIN)) return true
     const m = await matrixFor(req, matrix)
+    const areas = await areasFor(req)
     if (!can(u, NOTIFICATIONS, m)) return false
-    const scope = scopeOf(u, NOTIFICATIONS, m)
+    const scope = scopeOf(u, NOTIFICATIONS, m, areas)
     if (scope === 'all') return true
     if (scope.length === 0) return false
     const where: Where = {
@@ -144,9 +148,10 @@ const notificationScopeAllows = async (
   notification: { relatedIncident?: unknown; relatedMaintenance?: unknown },
   req: PayloadRequest,
   matrix: RightMatrix,
+  areas: AreaMap,
 ): Promise<boolean> => {
   const groups = await notificationGroupIds(payload, notification, req)
-  return scopeAllowsRight(user, NOTIFICATIONS, groups ?? [], 'all', matrix)
+  return scopeAllowsRight(user, NOTIFICATIONS, groups ?? [], 'all', matrix, areas)
 }
 
 /**
@@ -162,8 +167,9 @@ export const notificationScopedCreate =
     const u = user as RoleUser
     if (hasRole(u, ROLE_ADMIN)) return true
     const m = await matrixFor(req, matrix)
+    const areas = await areasFor(req)
     if (!can(u, NOTIFICATIONS, m)) return false
-    return notificationScopeAllows(payload, u, data ?? {}, req, m)
+    return notificationScopeAllows(payload, u, data ?? {}, req, m, areas)
   }
 
 /**
@@ -178,15 +184,16 @@ export const notificationScopedWrite =
     const u = user as RoleUser
     if (hasRole(u, ROLE_ADMIN)) return true
     const m = await matrixFor(req, matrix)
+    const areas = await areasFor(req)
     if (!can(u, NOTIFICATIONS, m)) return false
-    if (scopeOf(u, NOTIFICATIONS, m) === 'all') return true
+    if (scopeOf(u, NOTIFICATIONS, m, areas) === 'all') return true
     if (id === undefined || id === null) return false
     const stored = await payload.findByID({ collection: 'notifications', id, depth: 0, overrideAccess: true, disableErrors: true, req })
     if (!stored) return false
-    if (!(await notificationScopeAllows(payload, u, stored, req, m))) return false
+    if (!(await notificationScopeAllows(payload, u, stored, req, m, areas))) return false
     const incoming = data as { relatedIncident?: unknown; relatedMaintenance?: unknown } | undefined
     if (incoming && (incoming.relatedIncident !== undefined || incoming.relatedMaintenance !== undefined)) {
-      return notificationScopeAllows(payload, u, { ...stored, ...incoming }, req, m)
+      return notificationScopeAllows(payload, u, { ...stored, ...incoming }, req, m, areas)
     }
     return true
   }
@@ -200,8 +207,9 @@ export const statusEventsRead =
     const u = user as RoleUser
     if (hasRole(u, ROLE_ADMIN)) return true
     const m = await matrixFor(req, matrix)
+    const areas = await areasFor(req)
     if (!can(u, 'statuslog.read', m)) return false
-    const scope = scopeOf(u, 'statuslog.read', m)
+    const scope = scopeOf(u, 'statuslog.read', m, areas)
     if (scope === 'all') return true
     if (scope.length === 0) return false
     return { 'service.group': { in: scope } }

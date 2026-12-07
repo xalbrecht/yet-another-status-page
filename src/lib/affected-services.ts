@@ -9,6 +9,7 @@ import { allowRequest, groupIdsOfServices } from '@/lib/access'
 import { ta } from '@/lib/i18n/admin'
 import { hasRole, type RoleUser } from '@/lib/roles'
 import { scopeAllowsRight, scopeOf, type Right, type RightMatrix } from '@/lib/rights'
+import { areasFor } from '@/lib/areas-store'
 import { matrixFor } from '@/lib/rights-store'
 import { activeServiceWhereNow } from '@/lib/service-lifecycle'
 
@@ -48,7 +49,7 @@ export const affectedServicesFilterOptions =
     const base = activeOrChosen(data)
     const user = req?.user as RoleUser
     if (!user || hasRole(user, 'admin')) return base
-    const scope = scopeOf(user, right, await matrixFor(req, matrix))
+    const scope = scopeOf(user, right, await matrixFor(req, matrix), await areasFor(req))
     if (scope === 'all') return base
     return { and: [base, { group: { in: scope.length ? scope : [0] } }] }
   }
@@ -94,9 +95,10 @@ export function validateGroupScope(right: Right, matrix?: RightMatrix): Validate
     if (!user || allowRequest(user) || hasRole(user, 'admin')) return true
     if (req.context?.skipServiceSync) return true
     const m = await matrixFor(req, matrix)
-    if (scopeOf(user, right, m) === 'all') return true
+    const areas = await areasFor(req)
+    if (scopeOf(user, right, m, areas) === 'all') return true
     const groups = await groupIdsOfServices(req.payload, relationIds(value), req)
-    return scopeAllowsRight(user, right, groups ?? [], 'all', m) ? true : ta('Only services of your own service groups can be chosen, at least one')
+    return scopeAllowsRight(user, right, groups ?? [], 'all', m, areas) ? true : ta('Only services of your own service groups can be chosen, at least one')
   }
 }
 

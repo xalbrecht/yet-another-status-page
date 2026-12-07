@@ -2,6 +2,7 @@ import React from 'react'
 import type { AdminViewServerProps } from 'payload'
 import { notFound, redirect } from 'next/navigation'
 import { can } from '@/lib/rights'
+import { areasFor } from '@/lib/areas-store'
 import { matrixFor } from '@/lib/rights-store'
 import type { RoleUser } from '@/lib/roles'
 import { DefaultTemplate } from '@payloadcms/next/templates'
@@ -43,7 +44,7 @@ export async function AvailabilityReportView({ initPageResult, params, searchPar
   const emailSettings = await req.payload.findGlobal({ slug: 'email-settings' })
   const recipients = parseRecipients(emailSettings.reportRecipients)
   const requested = parseReportParams(search)
-  const result = await loadReport(req.payload, searchForLoad(requested, search), now, reportScopeOf(req.user as RoleUser, matrix))
+  const result = await loadReport(req.payload, searchForLoad(requested, search), now, reportScopeOf(req.user as RoleUser, matrix, await areasFor(req)))
   const { groupInvalid, controlParams, exportable } = reportViewState(requested, result)
   const options = periodOptions(now, dt.timezone, dt.locale)
   const periodKey = result.ok ? result.period.key : requested.period ?? options[1]?.value ?? 'custom'

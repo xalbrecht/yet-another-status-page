@@ -43,6 +43,10 @@ const ALLOWED: { prefix: string; reason: string }[] = [
   { prefix: 'index CREATE UNIQUE INDEX users_roles_', reason: 'seit Issue #323 ersetzt (Rollen als Verweis, Zuweisungen), die alten Strukturen bleiben bis zum Folge-Issue stehen (Zurückrollen)' },
   { prefix: 'column users.servicedesk_alle_gruppen ', reason: 'seit Issue #323 ersetzt (Rollen als Verweis, Zuweisungen), die alten Strukturen bleiben bis zum Folge-Issue stehen (Zurückrollen)' },
   { prefix: 'column users.produktmanager_alle_gruppen ', reason: 'seit Issue #323 ersetzt (Rollen als Verweis, Zuweisungen), die alten Strukturen bleiben bis zum Folge-Issue stehen (Zurückrollen)' },
+  { prefix: 'column users_assignments.all_groups ', reason: 'seit Issue #328 ersetzt (Zuweisungen mit Bereichen), die alten Spalten und Gruppenverweise bleiben bis zum Folge-Issue stehen (Zurückrollen)' },
+  { prefix: 'column users_rels.service_groups_id ', reason: 'seit Issue #328 ersetzt (Zuweisungen mit Bereichen), die alten Spalten und Gruppenverweise bleiben bis zum Folge-Issue stehen (Zurückrollen)' },
+  { prefix: 'constraint users_rels users_rels_service_groups_fk ', reason: 'seit Issue #328 ersetzt (Zuweisungen mit Bereichen), die alten Spalten und Gruppenverweise bleiben bis zum Folge-Issue stehen (Zurückrollen)' },
+  { prefix: 'index CREATE INDEX users_rels_service_groups_id_idx ', reason: 'seit Issue #328 ersetzt (Zuweisungen mit Bereichen), die alten Spalten und Gruppenverweise bleiben bis zum Folge-Issue stehen (Zurückrollen)' },
 ]
 
 const adminUrl = process.env.CHECK_MIGRATIONS_DATABASE_URL || 'postgres://postgres:test@localhost:5432/postgres'

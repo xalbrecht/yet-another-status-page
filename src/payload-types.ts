@@ -77,6 +77,7 @@ export interface Config {
     subscribers: Subscriber;
     users: User;
     roles: Role;
+    areas: Area;
     media: Media;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
@@ -96,6 +97,7 @@ export interface Config {
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     roles: RolesSelect<false> | RolesSelect<true>;
+    areas: AreasSelect<false> | AreasSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
@@ -610,13 +612,15 @@ export interface User {
    */
   roles?: (string | Role)[] | null;
   /**
-   * Per role: all service groups or a list. Without an assignment, without the checkbox and without a service group the role has no access
+   * Per role: the areas that apply in it. Without an assignment and without an area the role has no access
    */
   assignments?:
     | {
         role: string | Role;
-        allGroups?: boolean | null;
-        groups?: (number | ServiceGroup)[] | null;
+        /**
+         * The areas that apply in this role. “Gesamt” covers all service groups
+         */
+        areas?: (string | Area)[] | null;
         id?: string | null;
       }[]
     | null;
@@ -661,6 +665,20 @@ export interface Role {
    * Identifiers from the rights catalog. The admin role always has all rights
    */
   rights?: string[] | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "areas".
+ */
+export interface Area {
+  id: string;
+  name: string;
+  /**
+   * The service groups of this area. A change applies at once to everyone who has the area
+   */
+  groups?: (number | ServiceGroup)[] | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -841,6 +859,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'roles';
         value: string | Role;
+      } | null)
+    | ({
+        relationTo: 'areas';
+        value: string | Area;
       } | null)
     | ({
         relationTo: 'media';
@@ -1067,8 +1089,7 @@ export interface UsersSelect<T extends boolean = true> {
     | T
     | {
         role?: T;
-        allGroups?: T;
-        groups?: T;
+        areas?: T;
         id?: T;
       };
   matrix?: T;
@@ -1096,6 +1117,17 @@ export interface RolesSelect<T extends boolean = true> {
   id?: T;
   name?: T;
   rights?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "areas_select".
+ */
+export interface AreasSelect<T extends boolean = true> {
+  id?: T;
+  name?: T;
+  groups?: T;
   updatedAt?: T;
   createdAt?: T;
 }

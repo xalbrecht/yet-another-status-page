@@ -27,6 +27,15 @@ export function assignmentsByRole(list: readonly Assignment[] | null | undefined
   return map
 }
 
+/** Hat jede Zeile eine Rolle und jeder Bereich eine Kennung als Text (oder als Dokument mit Text-`id`)? */
+function isReadable(list: readonly Assignment[] | null | undefined): boolean {
+  return (list ?? []).every((assignment) => {
+    const role = roleIdOf(assignment?.role)
+    if (typeof role !== 'string' || role === '') return false
+    return (assignment.areas ?? []).every((ref) => typeof areaIdOf(ref) === 'string')
+  })
+}
+
 /** Je Rolle die Bereiche, die in genau einer der beiden Seiten stehen. Rollen ohne Unterschied fehlen. */
 function changedAreas(before: Map<string, Set<string>>, after: Map<string, Set<string>>): Map<string, string[]> {
   const changed = new Map<string, string[]>()
@@ -53,6 +62,8 @@ export function checkAssignmentChange(args: {
 }): AssignmentRefusal | null {
   const { actor, target, next, matrix, areas } = args
   if (!actor || hasRole(actor, ROLE_ADMIN) || next === undefined) return null
+  // Eine Zeile mit unlesbarer Rolle oder Bereichskennung (Liste, Zahl) würde sonst übersprungen und nie geprüft
+  if (!isReadable(next)) return 'role-not-held'
   const changed = changedAreas(assignmentsByRole(target?.assignments), assignmentsByRole(next))
   if (changed.size === 0) return null
 

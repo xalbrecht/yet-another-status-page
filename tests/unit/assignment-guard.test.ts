@@ -95,3 +95,14 @@ test('Konten mit Admin-Rolle oder mit mehr Rechten sind tabu', () => {
 test('ein Bereich im Konto, den die Karte nicht kennt, wird nie als „keine Gruppen“ gelesen', () => {
   assert.equal(check(P, desk(2, row('servicedesk', 'geloescht')), [row('servicedesk', 'a')]), 'unknown-area')
 })
+
+test('Zeilen mit unlesbarer Rolle oder Bereichskennung werden abgelehnt, nie übersprungen', () => {
+  const bad = (assignment: unknown) => check(P, desk(2), [assignment as Assignment])
+  assert.equal(bad({ role: ['servicedesk'], areas: ['all'] }), 'role-not-held')
+  assert.equal(bad({ role: '', areas: ['a'] }), 'role-not-held')
+  assert.equal(bad({ areas: ['a'] }), 'role-not-held')
+  assert.equal(bad({ role: 'servicedesk', areas: [['a']] }), 'role-not-held')
+  assert.equal(bad({ role: 'servicedesk', areas: [7] }), 'role-not-held')
+  // das eigene Konto mit zusätzlicher unlesbarer Zeile: ebenfalls abgelehnt
+  assert.equal(check(P, P, [...(P.assignments as Assignment[]), { role: ['servicedesk'], areas: ['all'] } as unknown as Assignment]), 'role-not-held')
+})

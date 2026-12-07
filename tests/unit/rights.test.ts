@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { RIGHTS, can, mayChangeAccount, scopeAllowsRight, scopeOf, type Right } from '@/lib/rights'
+import { RIGHTS, can, mayChangeAccount, missingRequiredRights, scopeAllowsRight, scopeOf, type Right } from '@/lib/rights'
 import { reportScopeOf } from '@/lib/report/scope'
 import { RIGHT_INFO, rightDescription, rightLabel } from '@/lib/rights-text'
 import type { AreaMap, RoleUser } from '@/lib/roles'
@@ -161,4 +161,11 @@ test('Rollennamen wie Eigenschaften von Object.prototype lösen keinen Fehler au
 test('Matrixeintrag, der keine Liste ist, zählt nicht (kein Teilstring-Treffer)', () => {
   const matrix = { servicedesk: 'xx incidents.read yy' } as unknown as Parameters<typeof can>[2]
   assert.equal(can(deskGroups, 'incidents.read', matrix), false)
+})
+
+test('missingRequiredRights: groups.assign verlangt users.manage', () => {
+  assert.deepEqual(missingRequiredRights(['groups.assign']), ['users.manage'])
+  assert.deepEqual(missingRequiredRights(['groups.assign', 'users.manage']), [])
+  assert.deepEqual(missingRequiredRights(['incidents.read']), [])
+  assert.deepEqual(missingRequiredRights(['unbekannt', 'groups.assign', 'groups.assign']), ['users.manage'])
 })

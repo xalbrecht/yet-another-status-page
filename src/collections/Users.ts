@@ -3,7 +3,9 @@ import { isLocalLoginDisabled } from '@/lib/oidc'
 import { isDemoMode, getDemoUserEmail } from '@/lib/demo'
 import { getServerUrl } from '@/lib/utils'
 import { ta } from '@/lib/i18n/admin'
-import { adminOnlyField, rightOnly, rightOrSelf } from '@/lib/access'
+import { adminOnlyField, rightOnly, rightOnlyField, rightOrSelf } from '@/lib/access'
+import { refusal } from '@/lib/api-refusal'
+import { checkAssignmentChange, type AssignmentRefusal } from '@/lib/assignment-guard'
 import { ROLE_ADMIN, hasRole, rolesOf, type RoleUser } from '@/lib/roles'
 import { mayChangeAccount, rightsOfRole } from '@/lib/rights'
 import { getMatrix } from '@/lib/rights-store'
@@ -36,6 +38,16 @@ const getCookieDomain = (): string | undefined => {
  */
 const mayTouchAccount = async (req: PayloadRequest, target: RoleUser & { id?: number | string }): Promise<boolean> =>
   !req.user || mayChangeAccount(req.user as RoleUser & { id?: number | string }, target, await getMatrix(req.payload), await getAreaMap(req.payload))
+
+/** Meldungen zu den Gründen von `checkAssignmentChange` (Issue #335). */
+const ASSIGNMENT_REFUSALS: Record<AssignmentRefusal, string> = {
+  'no-right': ta('You may not assign service groups.'),
+  'own-account': ta('You cannot change your own service group assignments.'),
+  'role-not-held': ta('Assignments only for roles the account already has. An admin sets the roles.'),
+  'unknown-area': ta('The area does not exist.'),
+  'area-outside-scope': ta('You can only assign or remove areas inside your own scope.'),
+  'account-protected': ta('You cannot change an account with more rights than your own.'),
+}
 
 /** Zählt die Admins außer dem Benutzer mit der Kennung `exceptId`. */
 const otherAdmins = async (req: PayloadRequest, exceptId: number | string): Promise<number> =>
@@ -112,6 +124,17 @@ export const Users: CollectionConfig = {
           // Wer `users.manage` trägt, übernimmt sonst über E-Mail, Passwort oder Schlüssel ein Konto mit mehr Rechten
           if (!(await mayTouchAccount(req, originalDoc))) throw new Error(ta('You cannot change an account with more rights than your own.'))
         }
+        // Zuweisungen ändern Admin und Träger von `groups.assign`, dieser nur im eigenen Bereich (Issue #335). Interne Aufrufe sind frei.
+        if (req.user && data && 'assignments' in data) {
+          const refused = checkAssignmentChange({
+            actor: req.user as RoleUser & { id?: number | string },
+            target: operation === 'create' ? { roles: [], assignments: [] } : (originalDoc as RoleUser & { id?: number | string }),
+            next: data.assignments ?? [],
+            matrix: await getMatrix(req.payload),
+            areas: await getAreaMap(req.payload),
+          })
+          if (refused) throw refusal(ASSIGNMENT_REFUSALS[refused])
+        }
         if (operation === 'update' && hasRole(originalDoc as RoleUser, ROLE_ADMIN)) {
           // Auch `roles: null` oder eine leere Liste nimmt die Rolle weg
           if (data?.roles !== undefined && !rolesOf({ roles: data.roles ?? [] }).includes(ROLE_ADMIN) && (await otherAdmins(req, originalDoc.id)) === 0) {
@@ -155,7 +178,7 @@ export const Users: CollectionConfig = {
       name: 'assignments',
       type: 'array',
       label: ta('Service group assignments'),
-      access: { create: adminOnlyField, update: adminOnlyField },
+      access: { create: rightOnlyField('groups.assign'), update: rightOnlyField('groups.assign') },
       admin: {
         description: ta('Per role: the areas that apply in it. Without an assignment and without an area the role has no access'),
       },

@@ -2,7 +2,7 @@
  * Logik des Dialogs „Rollen und Rechte“ (Issue #326). Reine Funktionen ohne Payload und ohne Texte, damit sie ohne Browser prüfbar sind
  * und Client-Komponenten sie laden dürfen.
  */
-import type { Right } from '@/lib/rights'
+import { REQUIRED_RIGHTS, RIGHTS, type Right } from '@/lib/rights'
 
 /** Gruppen der Matrix im Dialog. Die Überschriften stehen in der Oberfläche (`RolesMatrixView.tsx`). Jedes Recht steht in genau einer Gruppe. */
 export const RIGHT_GROUPS: ReadonlyArray<{ key: 'incidents' | 'reports' | 'services' | 'system'; rights: readonly Right[] }> = [
@@ -59,4 +59,20 @@ export function diffRoles(base: readonly RoleDraft[], draft: readonly RoleDraft[
     rightCount += moved
   }
   return { changes, rightCount }
+}
+
+/**
+ * Schaltet ein Recht ein oder aus. Einschalten nimmt die Pflichtrechte mit (`REQUIRED_RIGHTS`), Ausschalten nimmt die Rechte mit,
+ * die das ausgeschaltete voraussetzen (`users.manage` aus nimmt `groups.assign` mit).
+ */
+export function withRequiredRights(rights: readonly string[], toggled: Right, on: boolean): string[] {
+  const next = new Set(rights)
+  if (on) {
+    next.add(toggled)
+    for (const required of REQUIRED_RIGHTS[toggled] ?? []) next.add(required)
+  } else {
+    next.delete(toggled)
+    for (const right of RIGHTS) if (REQUIRED_RIGHTS[right]?.includes(toggled)) next.delete(right)
+  }
+  return [...next]
 }

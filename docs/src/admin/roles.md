@@ -72,7 +72,7 @@ Admins have no scope: the rules above never restrict them.
 | Availability report settings, status message | `report-settings.manage` | yes | no | no |
 | System information | `system.info` | yes | no | no |
 | Status log rebuild | `statuslog.rebuild` | yes | no | no |
-| Assign service groups to users (not yet in effect) | `groups.assign` | yes | no | no |
+| Assign service groups to users (scope: own areas; needs `users.manage`) | `groups.assign` | yes | no | no |
 
 Each row is one **right** with a fixed name. The access checks in the code use these names, and the table shows the default assignment to the roles. The assignment of rights to the three default roles is stored in the collection `roles`; a migration creates it from this table.
 
@@ -85,8 +85,22 @@ Public read access is unchanged. The status page, the public API and the feeds d
 - **The first user** of an empty installation becomes admin. Otherwise nobody could assign roles.
 - **New users have no role**, including users that [single sign-on](../getting-started/configuration.md#ssooidc-authentication-optional) creates at the first login. They sign in but see nothing until an admin sets roles.
 - **The last admin** cannot be deleted and cannot lose the admin role.
-- **Only admins** define roles, assign roles and change scopes. A user cannot give roles to themselves.
+- **Only admins** define roles and assign roles. Scopes are changed by admins and by users with an *area admin* role (see below). A user cannot give roles to themselves.
 - **Admin accounts** are changed (email, password, API key, deletion) only by an admin or by the account itself. The right `users.manage` does not reach them. It also never changes roles.
+
+## Area admin
+
+A role that carries `groups.assign` lets its users assign areas to other users. Admins create such a role in the dialog **Roles and rights**, for example named *Area admin*. The right needs `users.manage`; the dialog sets it together with `groups.assign`, and the server rejects a role with `groups.assign` but without `users.manage`.
+
+The scope of the right `groups.assign` is the scope of the area admin. Rules the server enforces on every change of the field **Service group assignments**:
+
+- The area admin assigns and removes only areas whose service groups all lie inside the own scope. **Gesamt** only with **Gesamt**. An area without service groups counts as outside. The picker lists every area; the server rejects a foreign area with the reason.
+- Only entries for roles the account already has. The role list stays with admins.
+- The own account is fixed, so an area admin cannot widen the own scope.
+- Admin accounts and accounts with more rights or a larger scope than the own are not changed. This rule also applies to the state after the change: an area admin cannot give an account an area that would put it out of reach.
+- A new account gets no assignment from an area admin, because it has no role yet. An admin sets the roles first.
+
+The rights of the managed account must be a subset of the area admin's own rights. An area admin who carries only `users.manage` and `groups.assign` therefore cannot change a ServiceDesk account. Give the user the ServiceDesk role as well (roles add up), for example with the scope of area **A** for both roles. The user then manages ServiceDesk accounts of area **A**.
 
 ## API access
 

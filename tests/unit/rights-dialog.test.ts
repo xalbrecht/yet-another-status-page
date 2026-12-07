@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { RIGHTS } from '@/lib/rights'
-import { RIGHT_GROUPS, diffRoles, slugifyRoleId, validateNewRole } from '@/lib/rights-dialog'
+import { RIGHT_GROUPS, diffRoles, slugifyRoleId, validateNewRole, withRequiredRights } from '@/lib/rights-dialog'
 
 // Dialog „Rollen und Rechte“ (Issue #326): reine Logik ohne Oberfläche.
 
@@ -54,4 +54,11 @@ test('diffRoles: reiner Namenswechsel zählt keine Rechte, unbekannte Rollen wer
   })
   // Rolle nur im Entwurf (neu angelegt) oder nur in der Basis (gelöscht): keine Änderung
   assert.deepEqual(diffRoles(base, [{ id: 'neu', name: 'Neu', rights: ['report.view'] }]), { changes: [], rightCount: 0 })
+})
+
+test('withRequiredRights: Einschalten nimmt Pflichtrechte mit, Ausschalten nimmt abhängige Rechte mit', () => {
+  assert.deepEqual([...withRequiredRights([], 'groups.assign', true)].sort(), ['groups.assign', 'users.manage'])
+  assert.deepEqual(withRequiredRights(['users.manage', 'groups.assign'], 'users.manage', false), [])
+  assert.deepEqual([...withRequiredRights(['incidents.read'], 'incidents.write', true)].sort(), ['incidents.read', 'incidents.write'])
+  assert.deepEqual(withRequiredRights(['users.manage', 'groups.assign'], 'groups.assign', false), ['users.manage'])
 })

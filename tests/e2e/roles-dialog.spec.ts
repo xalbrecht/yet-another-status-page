@@ -93,6 +93,29 @@ test.describe('Rollen und Rechte', { tag: ['@admin', '@system'] }, () => {
     }
   })
 
+  test('„Dienstgruppen zuweisen“ setzt „Benutzer“ mit und „Benutzer“ aus nimmt es zurück (Issue #335)', async ({ page, request }) => {
+    const name = `E2E Bereichsadmin ${unique()}`
+    const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+    try {
+      await page.goto('/admin/collections/roles', { waitUntil: 'load', timeout: 120000 })
+      await expect(page.getByTestId('roles-matrix')).toBeVisible({ timeout: 60000 })
+      await page.waitForFunction(() => Object.keys(document.querySelector('[data-testid="new-role-add"]') ?? {}).some((key) => key.startsWith('__reactProps')))
+      await page.getByTestId('new-role-name').fill(name)
+      await page.getByTestId('new-role-add').click()
+      await expect(page.getByTestId(`role-head-${id}`)).toBeVisible()
+
+      await page.getByTestId(`right-groups.assign-${id}`).check()
+      await expect(page.getByTestId(`right-users.manage-${id}`)).toBeChecked()
+      await page.getByTestId('roles-save').click()
+      await expect.poll(async () => ((await getRole(request, id))?.rights ?? []).sort()).toEqual(['groups.assign', 'users.manage'])
+
+      await page.getByTestId(`right-users.manage-${id}`).uncheck()
+      await expect(page.getByTestId(`right-groups.assign-${id}`)).not.toBeChecked()
+    } finally {
+      await request.delete(`/api/roles/${id}`)
+    }
+  })
+
   test('doppelte und leere Namen werden abgewiesen', async ({ page }) => {
     await page.goto('/admin/collections/roles', { waitUntil: 'load', timeout: 120000 })
     await expect(page.getByTestId('roles-matrix')).toBeVisible({ timeout: 60000 })

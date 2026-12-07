@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react'
 import { useAdminText } from '@/lib/i18n/admin-client'
-import { diffRoles, validateNewRole } from '@/lib/rights-dialog'
+import { diffRoles, validateNewRole, withRequiredRights } from '@/lib/rights-dialog'
 import type { Right } from '@/lib/rights'
 import { parseJsonBody } from '@/lib/response-body'
 import { RolesMatrixView, type RightRow, type RoleColumn } from './RolesMatrixView'
@@ -56,7 +56,7 @@ export const RolesEditor: React.FC<{ rights: readonly RightRow[]; roles: readonl
   }
 
   const toggle = (roleId: string, right: Right) =>
-    setDraft((rows) => rows.map((role) => (role.id !== roleId ? role : { ...role, rights: role.rights.includes(right) ? role.rights.filter((r) => r !== right) : [...role.rights, right] })))
+    setDraft((rows) => rows.map((role) => (role.id !== roleId ? role : { ...role, rights: withRequiredRights(role.rights, right, !role.rights.includes(right)) })))
   const rename = (roleId: string, name: string) => setDraft((rows) => rows.map((role) => (role.id === roleId ? { ...role, name } : role)))
 
   const save = () =>

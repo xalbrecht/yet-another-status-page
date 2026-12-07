@@ -2,6 +2,7 @@ import { GroupIconField as GroupIconField_b31528e95033385bdd37518aa039fe74 } fro
 import { ServiceDeleteNotice as ServiceDeleteNotice_b44acf9599e0763461dd09edaba54553 } from '@/components/admin/ServiceDeleteNotice'
 import { LocalizedDateField as LocalizedDateField_5565580924a7fcfc6f968cbe9a2ca4e8 } from '@/components/admin/LocalizedDateField'
 import { ServiceStateFilter as ServiceStateFilter_bae5af94238f689413b74e3c586adc4b } from '@/components/admin/ServiceStateFilter'
+import { DraftNotice as DraftNotice_4e775142332ab20740616cd6e1d3f41e } from '@/components/admin/DraftNotice'
 import { UpdateTemplatePicker as UpdateTemplatePicker_85194b4d1de7c3379b0a892b4903ac11 } from '@/components/admin/update-template/UpdateTemplatePicker'
 import { ServiceChoicesField as ServiceChoicesField_733f0c0f59eff127400222c4bbb066e7 } from '@/components/admin/ServiceChoicesField'
 import { NewWithTemplateButton as NewWithTemplateButton_06d16fae53404081c552d973d02d1fdc } from '@/components/admin/incident-wizard/NewWithTemplateButton'
@@ -37,6 +38,7 @@ export const importMap = {
   "@/components/admin/ServiceDeleteNotice#ServiceDeleteNotice": ServiceDeleteNotice_b44acf9599e0763461dd09edaba54553,
   "@/components/admin/LocalizedDateField#LocalizedDateField": LocalizedDateField_5565580924a7fcfc6f968cbe9a2ca4e8,
   "@/components/admin/ServiceStateFilter#ServiceStateFilter": ServiceStateFilter_bae5af94238f689413b74e3c586adc4b,
+  "@/components/admin/DraftNotice#DraftNotice": DraftNotice_4e775142332ab20740616cd6e1d3f41e,
   "@/components/admin/update-template/UpdateTemplatePicker#UpdateTemplatePicker": UpdateTemplatePicker_85194b4d1de7c3379b0a892b4903ac11,
   "@/components/admin/ServiceChoicesField#ServiceChoicesField": ServiceChoicesField_733f0c0f59eff127400222c4bbb066e7,
   "@/components/admin/incident-wizard/NewWithTemplateButton#NewWithTemplateButton": NewWithTemplateButton_06d16fae53404081c552d973d02d1fdc,

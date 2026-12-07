@@ -50,6 +50,16 @@ export const Maintenances: CollectionConfig = {
   },
   fields: [
     {
+      // Hinweis auf offene Entwürfe der Benachrichtigung mit Link (#330), nur bei bestehenden Datensätzen
+      name: 'draftNotice',
+      type: 'ui',
+      admin: {
+        components: {
+          Field: '@/components/admin/DraftNotice#DraftNotice',
+        },
+      },
+    },
+    {
       name: 'title',
       type: 'text',
       required: true,

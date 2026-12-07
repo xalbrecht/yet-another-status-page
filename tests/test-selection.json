@@ -73,6 +73,7 @@
     "src/components/admin/LocalizedDateField.tsx": ["@system"],
     "src/components/admin/RecipientCountField*": ["@abonnenten"],
     "src/components/admin/SendNotification*": ["@abonnenten"],
+    "src/components/admin/DraftNotice*": ["@admin", "@stoerungen", "@wartungen", "@abonnenten"],
     "src/components/status/lagebild/**": ["@lagebild"],
     "src/components/status/StatusBoxes.tsx": ["@statusseite"],
     "src/components/status/**": ["@public"],

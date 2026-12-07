@@ -1095,6 +1095,8 @@
     "Notification draft created (not sent)": "Benachrichtigungsentwurf angelegt (nicht versendet)",
     "View incident": "Störung ansehen",
     "Review and send the notification": "Benachrichtigung prüfen und senden",
+    "1 notification draft is waiting for review and sending.": "1 Benachrichtigungsentwurf wartet auf Prüfung und Versand.",
+    "{count} notification drafts are waiting for review and sending.": "{count} Benachrichtigungsentwürfe warten auf Prüfung und Versand.",
     "Back to the list": "Zurück zur Liste",
     "Report another incident": "Weitere Störung melden",
     "all services of the group {group}": "alle Dienste der Gruppe {group}",

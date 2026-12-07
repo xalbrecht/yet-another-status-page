@@ -1,0 +1,21 @@
+.draft-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border: 1px solid var(--theme-warning-500);
+  border-radius: 4px;
+  background: var(--theme-warning-50);
+  color: var(--theme-text);
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  margin-bottom: 1rem;
+
+  &__link {
+    font-weight: 600;
+    color: var(--theme-text);
+    text-decoration: underline;
+  }
+}

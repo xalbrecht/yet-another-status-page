@@ -94,7 +94,7 @@ A role that carries `groups.assign` lets its users assign areas to other users. 
 
 The scope of the right `groups.assign` is the scope of the area admin. Rules the server enforces on every change of the field **Service group assignments**:
 
-- The area admin assigns and removes only areas whose service groups all lie inside the own scope. **Gesamt** only with **Gesamt**. An area without service groups counts as outside.
+- The area admin assigns and removes only areas whose service groups all lie inside the own scope. **Gesamt** only with **Gesamt**. An area without service groups counts as outside. The picker lists every area; the server rejects a foreign area with the reason.
 - Only entries for roles the account already has. The role list stays with admins.
 - The own account is fixed, so an area admin cannot widen the own scope.
 - Admin accounts and accounts with more rights or a larger scope than the own are not changed. This rule also applies to the state after the change: an area admin cannot give an account an area that would put it out of reach.

@@ -7,7 +7,7 @@ import { adminOnlyField, rightOnly, rightOnlyField, rightOrSelf } from '@/lib/ac
 import { refusal } from '@/lib/api-refusal'
 import { checkAssignmentChange, type AssignmentRefusal } from '@/lib/assignment-guard'
 import { ROLE_ADMIN, hasRole, rolesOf, type RoleUser } from '@/lib/roles'
-import { mayChangeAccount, rightsOfRole, scopeOf } from '@/lib/rights'
+import { mayChangeAccount, rightsOfRole } from '@/lib/rights'
 import { getMatrix } from '@/lib/rights-store'
 import { getAreaMap } from '@/lib/areas-store'
 
@@ -190,15 +190,6 @@ export const Users: CollectionConfig = {
           relationTo: 'areas',
           hasMany: true,
           label: ta('Areas'),
-          // Nur zur Bedienung: Wer nicht Admin ist, sieht nur Bereiche seines eigenen Bereichs. Entscheiden tut der Hook oben.
-          filterOptions: async ({ req }) => {
-            const user = req.user as RoleUser
-            if (!user || hasRole(user, ROLE_ADMIN)) return true
-            const [matrix, areas] = await Promise.all([getMatrix(req.payload), getAreaMap(req.payload)])
-            const own = scopeOf(user, 'groups.assign', matrix, areas)
-            if (own === 'all') return true
-            return { id: { in: Object.keys(areas).filter((id) => areas[id].every((group) => own.includes(Number(group)))) } }
-          },
           admin: { description: ta('The areas that apply in this role. “Gesamt” covers all service groups') },
         },
       ],

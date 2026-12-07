@@ -164,14 +164,31 @@ test.describe('Bereichsadmin', () => {
     expect(await assignmentsOf(target.id)).toEqual([row('servicedesk', data.a)])
   })
 
-  test('Entfernen zählt wie Vergeben: ein Bereich außerhalb des eigenen Bereichs bleibt', { tag: ['@admin', '@system'] }, async () => {
+  test('Ein Konto mit Zuweisung ändert den eigenen Namen, ohne dass die Auswahl der Bereiche das Speichern sperrt', { tag: ['@admin', '@system'] }, async ({ playwright }) => {
+    for (const areaIds of [['all'], [data.b], [data.ab]]) {
+      const own = await makeDesk(areaIds)
+      const client = await loginAs(playwright, own.email)
+      clients.push(client)
+      const response = await client.patch(`/api/users/${own.id}`, { data: { name: 'Eigener Name' } })
+      expect(response.status(), `${areaIds.join(',')}: ${await response.text()}`).toBe(200)
+    }
+    // Auch der Bereichsadmin ändert den eigenen Namen, obwohl eine Zeile einen Bereich außerhalb seines groups.assign-Bereichs trägt
+    expect((await bossClient.patch(`/api/users/${boss.id}`, { data: { name: 'Chef' } })).status()).toBe(200)
+  })
+
+  test('Entfernen zählt wie Vergeben: ein Bereich außerhalb des eigenen Bereichs bleibt', { tag: ['@admin', '@system'] }, async ({ playwright }) => {
     const own = await makeDesk([data.a])
     expect((await bossClient.patch(`/api/users/${own.id}`, { data: { assignments: [] } })).status()).toBe(200)
     expect(await assignmentsOf(own.id)).toEqual([])
-    // Ein Konto mit Bereich b liegt für ihn außerhalb: tabu, auch das Entfernen
-    const other = await makeDesk([data.b])
-    refused(await bossClient.patch(`/api/users/${other.id}`, { data: { assignments: [] } }))
-    expect(await assignmentsOf(other.id)).toEqual([row('servicedesk', data.b)])
+    // Ein Bereichsadmin mit ServiceDesk in a und b, aber groups.assign nur in a: das Konto ist für ihn nicht tabu, Bereich b liegt außerhalb
+    const wide = await createUser(admin, { roles: ['servicedesk', data.roleId], assignments: [row('servicedesk', data.ab), row(data.roleId, data.a)] })
+    users.push(wide.id)
+    const wideClient = await loginAs(playwright, wide.email)
+    clients.push(wideClient)
+    const other = await makeDesk([data.a, data.b])
+    const response = await wideClient.patch(`/api/users/${other.id}`, { data: { assignments: [row('servicedesk', data.a)] } })
+    expect(response.status(), await response.text()).toBe(409)
+    expect(await assignmentsOf(other.id)).toEqual([row('servicedesk', data.a, data.b)])
   })
 
   test('Konten mit Admin-Rolle und mit größerem Bereich sind tabu', { tag: ['@admin', '@system'] }, async () => {
@@ -201,9 +218,11 @@ test.describe('Bereichsadmin', () => {
     users.push(manager.id)
     const client = await loginAs(playwright, manager.email)
     clients.push(client)
-    const target = await makeDesk([])
+    // Ziel mit denselben Rechten wie der Manager: mayTouchAccount lehnt nicht schon vorher ab, nur das Feldrecht und der Hook zählen
+    const target = await createUser(admin, { roles: [id], assignments: [] })
+    users.push(target.id)
     // Das Feldrecht verwirft die Änderung oder der Hook lehnt sie ab: in beiden Fällen bleibt das Konto unverändert
-    await client.patch(`/api/users/${target.id}`, { data: { assignments: [row('servicedesk', data.a)] } })
+    await client.patch(`/api/users/${target.id}`, { data: { assignments: [row(id, data.a)] } })
     expect(await assignmentsOf(target.id)).toEqual([])
   })
 })

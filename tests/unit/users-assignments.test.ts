@@ -81,7 +81,7 @@ test('nicht gesendete Zuweisungen werden nicht geprüft', async () => {
 
 const assignments = Users.fields.find((field) => 'name' in field && field.name === 'assignments') as Field & {
   access: Record<'create' | 'update', (args: { req: unknown }) => Promise<boolean> | boolean>
-  fields: Array<Field & { filterOptions?: (args: { req: unknown }) => Promise<unknown> }>
+  fields: Field[]
 }
 
 test('das Feld assignments gehört Admin und Trägern von groups.assign, roles bleibt beim Admin', async () => {
@@ -95,12 +95,7 @@ test('das Feld assignments gehört Admin und Trägern von groups.assign, roles b
   assert.equal(await roles.access.update({ req: req(P) }), false)
 })
 
-test('die Auswahl der Bereiche zeigt dem Bereichsadmin nur seinen Bereich', async () => {
-  const options = assignments.fields.find((field) => 'name' in field && field.name === 'areas')?.filterOptions
-  assert.ok(options)
-  assert.equal(await options({ req: req({ id: 9, roles: ['admin'] }) }), true)
-  assert.deepEqual(await options({ req: req(P) }), { id: { in: ['a'] } })
-  const wide = { id: 5, roles: ['areaadmin'], assignments: [row('areaadmin', 'all')] }
-  assert.equal(await options({ req: req(wide) }), true)
-  assert.deepEqual(await options({ req: req({ id: 3, roles: ['servicedesk'] }) }), { id: { in: [] } })
+test('das Feld areas hat keine filterOptions: Payload prüft sie bei jedem Speichern und würde Konten mit Zuweisung sperren', () => {
+  const field = assignments.fields.find((f) => 'name' in f && f.name === 'areas') as unknown as { filterOptions?: unknown }
+  assert.equal(field.filterOptions, undefined)
 })

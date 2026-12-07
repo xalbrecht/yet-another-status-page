@@ -11,6 +11,7 @@ const ROOT = join(process.cwd(), 'src')
 const ADMIN_SHORTCUT_FILES: Record<string, string> = {
   'src/lib/roles.ts': 'Rollenbausteine',
   'src/lib/rights.ts': 'Katalog: Admin hat alle Rechte',
+  'src/lib/assignment-guard.ts': 'Bereichsadmin: Admin ändert Zuweisungen ohne Einschränkung',
   'src/lib/access.ts': 'Zugriffshelfer: Admin umgeht die Bereichsprüfung, adminOnlyField für Rollen- und Gruppenfelder',
   'src/lib/affected-services.ts': 'Dienstauswahl: Admin sieht alle Dienste',
   'src/collections/Users.ts': 'Schutz des letzten Admins und der Admin-Konten',

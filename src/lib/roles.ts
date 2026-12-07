@@ -66,9 +66,9 @@ export function hasAnyRole(user: RoleUser, roles: readonly Role[]): boolean {
   return roles.some((role) => own.includes(role))
 }
 
-const areaIdOf = (ref: AreaRef | null | undefined): string | null => (ref && typeof ref === 'object' ? ref.id : (ref ?? null))
+export const areaIdOf = (ref: AreaRef | null | undefined): string | null => (ref && typeof ref === 'object' ? ref.id : (ref ?? null))
 
-const roleIdOf = (ref: RoleRef | null | undefined): string | null => (ref && typeof ref === 'object' ? ref.id : (ref ?? null))
+export const roleIdOf = (ref: RoleRef | null | undefined): string | null => (ref && typeof ref === 'object' ? ref.id : (ref ?? null))
 
 /**
  * Gruppenbereich einer einzelnen Rolle, ohne Prüfung auf Admin. Der Benutzer muss die Rolle haben. „Gesamt“ ergibt „alle“, sonst zählen

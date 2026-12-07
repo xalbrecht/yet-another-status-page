@@ -64,6 +64,22 @@ export const SCOPED_RIGHTS: ReadonlySet<Right> = new Set<Right>([
   'groups.assign',
 ])
 
+/**
+ * Rechte, die ein anderes Recht voraussetzt (Issue #335): Wer `groups.assign` trägt, ändert fremde Konten nur über `users.manage`
+ * (Zugriff auf die Benutzer). Die Sammlung `roles` lehnt eine Rolle ohne das Pflichtrecht ab, der Dialog setzt es mit.
+ */
+export const REQUIRED_RIGHTS: Readonly<Partial<Record<Right, readonly Right[]>>> = { 'groups.assign': ['users.manage'] }
+
+/** Pflichtrechte, die in `rights` fehlen, ohne Doppelte. Unbekannte Kennungen zählen nicht. */
+export function missingRequiredRights(rights: readonly string[]): Right[] {
+  const missing = new Set<Right>()
+  for (const right of RIGHTS) {
+    if (!rights.includes(right)) continue
+    for (const required of REQUIRED_RIGHTS[right] ?? []) if (!rights.includes(required)) missing.add(required)
+  }
+  return [...missing]
+}
+
 /** Rechte einer Rolle in der Matrix. Nur eigene Einträge zählen (kein `constructor` o. Ä.) und nur Listen. */
 export function rightsOfRole(matrix: RightMatrix, role: string): readonly string[] {
   if (!Object.hasOwn(matrix, role)) return []

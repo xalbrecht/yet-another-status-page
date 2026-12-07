@@ -4,6 +4,7 @@ import type { Field } from 'payload'
 import { Roles } from '@/collections/Roles'
 import { Users } from '@/collections/Users'
 import { clearMatrixCache } from '@/lib/rights-store'
+import { ta } from '@/lib/i18n/admin'
 
 beforeEach(() => clearMatrixCache())
 
@@ -171,4 +172,15 @@ test('Löschen folgt derselben Regel wie Ändern', async () => {
   const req = (actor: unknown, target: unknown) => ({ ...usersReq(actor), payload: { ...usersReq(actor).payload, findByID: async () => target } })
   await assert.rejects(async () => remove({ id: 9, req: req({ id: 2, roles: ['verwalter'] }, { id: 9, roles: ['betrieb'] }) }))
   await assert.doesNotReject(async () => remove({ id: 9, req: req({ id: 2, roles: ['verwalter'] }, { id: 9, roles: ['lesen'] }) }))
+})
+
+test('eine Rolle mit groups.assign braucht users.manage', () => {
+  const change = hook('beforeChange')
+  assert.throws(
+    () => change({ data: { rights: ['groups.assign'] }, originalDoc: { id: 'servicedesk' }, operation: 'update' }),
+    (error: { status?: number; message?: string }) => error.status === 409 && error.message === ta('A role with “Assign service groups to users” also needs “Users”.'),
+  )
+  assert.throws(() => change({ data: { id: 'x', rights: ['groups.assign'] }, operation: 'create' }))
+  assert.doesNotThrow(() => change({ data: { rights: ['groups.assign', 'users.manage'] }, originalDoc: { id: 'servicedesk' }, operation: 'update' }))
+  assert.doesNotThrow(() => change({ data: { name: 'Neu' }, originalDoc: { id: 'servicedesk' }, operation: 'update' }))
 })

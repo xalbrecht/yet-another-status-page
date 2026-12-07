@@ -1,7 +1,7 @@
 import type { Access, CollectionConfig } from 'payload'
 import { ta } from '@/lib/i18n/admin'
 import { refusal } from '@/lib/api-refusal'
-import { RIGHTS } from '@/lib/rights'
+import { RIGHTS, missingRequiredRights } from '@/lib/rights'
 import { clearMatrixCache } from '@/lib/rights-store'
 import { BUILT_IN_ROLES, ROLE_ADMIN, hasRole, rolesOf, type RoleUser } from '@/lib/roles'
 
@@ -39,6 +39,8 @@ export const Roles: CollectionConfig = {
     beforeChange: [
       ({ data, originalDoc, operation }) => {
         if (operation === 'update' && originalDoc?.id === ROLE_ADMIN) throw refusal(ta('The admin role cannot be changed.'))
+        // Wer fremde Zuweisungen ändert, braucht den Zugriff auf die Benutzer (Issue #335)
+        if (Array.isArray(data?.rights) && missingRequiredRights(data.rights).length > 0) throw refusal(ta('A role with “Assign service groups to users” also needs “Users”.'))
         return data
       },
     ],

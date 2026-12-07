@@ -41,6 +41,7 @@ export const RolesMatrixView: React.FC<Props> = ({ rights, roles, askDelete, bus
   const warnings: Partial<Record<Right, string>> = {
     'users.manage': ta('Changes neither roles nor accounts with the admin role, but email and password of other accounts.'),
     'settings.manage': ta('Gives access to stored credentials (SMTP, SMS).'),
+    'groups.assign': ta('Needs the right “Users”, which is set with it.'),
   }
   const columns = `minmax(18rem, 1.6fr) repeat(${roles.length}, minmax(9.5rem, 1fr))`
   const total = rights.length

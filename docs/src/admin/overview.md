@@ -101,6 +101,16 @@ What a user sees and changes depends on the user's roles (admin, service desk, p
 └─────────────────────────────────────────────────────────────┘
 ```
 
+## Saving and cancelling
+
+Every form in the admin area has a **Cancel** button to the left of **Save**. It leaves the form without saving:
+
+- On the form of a collection (incident, maintenance, service, user and so on) **Cancel** leads back to the list of that collection.
+- On a settings page (a global) **Cancel** leads back to the dashboard.
+- Without changes the admin area goes back at once. With unsaved changes it asks first. **Stay on this page** keeps the form, **Leave anyway** drops the changes.
+
+In the dialog **Roles and rights** **Cancel** does not leave the page. It returns the matrix to the saved state (see [Roles and Service Groups](roles.md)).
+
 ## Quick Actions
 
 ### Creating an Incident

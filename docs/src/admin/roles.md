@@ -20,7 +20,7 @@ Admins edit roles in **Administration → Roles and rights** (`/admin/collection
 
 The dialog shows a matrix: one row per right, grouped by topic, and one column per role.
 
-- **Rights:** tick a right to give it to a role. Rights marked *with group scope* only apply to the service groups of the user (see below). Rights and names change when you press **Save**. **Discard** returns to the saved state.
+- **Rights:** tick a right to give it to a role. Rights marked *with group scope* only apply to the service groups of the user (see below). Rights and names change when you press **Save**. **Cancel** returns to the saved state and stays on the page.
 - **Admin column:** the admin role has all rights, also future ones. Its column and its name cannot be changed.
 - **Locked rows:** *Assign roles* and *Define roles* are not rights that can be given. They stay with the admin role, because both would lead to the admin role.
 - **New role:** enter a name and press **Create role**. The identifier is derived from the name and cannot be changed later. A new role has no rights at first.

@@ -20,7 +20,7 @@ Run the reconstruction again after you have reworked incidents. It deletes the r
 
 An incident is classified as follows:
 
-1. A classification set by hand on the incident (**Classification for the availability report**, Einordnung für den Verfügbarkeitsbericht) always applies: No impact, Degraded Performance, Partial Outage or Major Outage. It counts as clear.
+1. A classification set by hand on the incident (**Classification for the availability report**, Einordnung für den Verfügbarkeitsbericht) always applies: No impact, Impairment, Partial Outage or Severe Outage. It counts as clear.
 2. With **Automatic** (the default), the rules from the availability report settings decide (see below). If no rule matches, or if there are no rules, the incident counts as Partial Outage and is reported as not clearly classified.
 
 ### Rules for the automatic classification
@@ -32,20 +32,20 @@ The rules are on the page **Availability → Availability report settings** (Ver
 | Searches in | Title, or the text of all updates of the incident |
 | Condition | contains, or starts with |
 | Words | Words or phrases, separated by commas. One of them is enough |
-| Counts as | Maintenance, No impact, Degraded Performance, Partial Outage or Major Outage |
+| Counts as | Maintenance, No impact, Impairment, Partial Outage or Severe Outage |
 
 The rules apply from top to bottom, the first matching rule decides. Upper and lower case do not matter. Example:
 
 | Nr. | Searches in | Condition | Words | Counts as |
 |---|---|---|---|---|
 | 1 | Title | contains | maintenance | Maintenance |
-| 2 | Text of the updates | contains | slow, loading time | Degraded Performance |
-| 3 | Title | starts with | major outage | Major Outage |
+| 2 | Text of the updates | contains | slow, loading time | Impairment |
+| 3 | Title | starts with | major outage | Severe Outage |
 
 | Incident | Result |
 |---|---|
-| "Major outage of service A", update "The service is not reachable." | Major Outage (rule 3) |
-| "Major outage of service A", update "Pages are slow." | Degraded Performance (rule 2 comes first) |
+| "Major outage of service A", update "The service is not reachable." | Severe Outage (rule 3) |
+| "Major outage of service A", update "Pages are slow." | Impairment (rule 2 comes first) |
 | "Problem with service B" | Partial Outage, not clearly classified (no rule matches) |
 
 A new installation has no rules. The rules are used only by the two functions on this page and by the footnote of the availability report. They never change a new incident: for the time after the status log started, the status set in operation counts. Changed rules take effect when you run the reconstruction again.

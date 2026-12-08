@@ -61,10 +61,10 @@ function servicesSection(data: ReportData, locale: string, timeZone: string): Se
 
 function severityLegend(x: number, y: number, withDegraded: boolean): string {
   const entries: Array<[string, string]> = [
-    [ta('Major Outage'), SEVERITY_COLOR.major],
+    [ta('Severe Outage'), SEVERITY_COLOR.major],
     [ta('Partial Outage'), SEVERITY_COLOR.partial],
   ]
-  if (withDegraded) entries.push([ta('Degraded Performance'), SEVERITY_COLOR.degraded])
+  if (withDegraded) entries.push([ta('Impairment'), SEVERITY_COLOR.degraded])
   let cursor = x
   let body = ''
   for (const [label, color] of entries) {

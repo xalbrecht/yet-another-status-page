@@ -78,7 +78,7 @@ test.describe('Lagebild', { tag: ['@public', '@lagebild'] }, () => {
       await expect(page.getByRole('tooltip')).toBeVisible({ timeout: 1000 })
     }).toPass({ timeout: 30_000 })
     await expect(page.getByRole('tooltip')).toContainText(/\d{2}:\d{2}/)
-    await expect(page.getByRole('tooltip')).toContainText(/Schwerer Ausfall|Major Outage|Keine Daten|No data/)
+    await expect(page.getByRole('tooltip')).toContainText(/Schwerer Ausfall|Severe Outage|Keine Daten|No data/)
     // Dienst war erst seit dem Anlegen bekannt und seitdem ausgefallen: Verfügbarkeit unter 100 %
     await expect(panel.getByText(/\d+[.,]\d{2} %/)).toBeVisible()
 
@@ -101,12 +101,12 @@ test.describe('Lagebild', { tag: ['@public', '@lagebild'] }, () => {
 
     // erster Aufruf füllt den Zwischenspeicher
     await page.goto('/')
-    await expect(tile()).toContainText(/Eingeschränkt|Degraded/)
+    await expect(tile()).toContainText(/Beeinträchtigung|Impairment/)
 
     // Zustand ändern und sofort neu laden: der neue Zustand erscheint ohne Wartezeit
     await updateService(service.id, { status: 'major' })
     await page.reload()
-    await expect(tile()).toContainText(/Schwerer Ausfall|Major Outage/)
+    await expect(tile()).toContainText(/Schwerer Ausfall|Severe Outage/)
 
     // auch ein neuer Dienst in der Gruppe erscheint sofort
     await createService({ name: `Zwischenspeicher Zweiter ${id}`, group: group.id })
@@ -259,8 +259,8 @@ test.describe('Lagebild', { tag: ['@public', '@lagebild'] }, () => {
 
     await page.goto('/')
     const view = page.getByTestId('lagebild-a')
-    const entryA = view.getByText(new RegExp(`(Major Outage|Schwerer Ausfall): Filter Alpha ${id}`))
-    const entryB = view.getByText(new RegExp(`(Degraded|Eingeschränkt): Filter Beta ${id}`))
+    const entryA = view.getByText(new RegExp(`(Severe Outage|Schwerer Ausfall): Filter Alpha ${id}`))
+    const entryB = view.getByText(new RegExp(`(Impairment|Beeinträchtigung): Filter Beta ${id}`))
     await expect(entryA).toBeVisible()
     await expect(entryB).toBeVisible()
 
@@ -274,7 +274,7 @@ test.describe('Lagebild', { tag: ['@public', '@lagebild'] }, () => {
     await page.goto(`/?gruppe=${groupB.id}`)
     // Der Tooltip der Kachel „Alle“ nennt die Gruppe ebenfalls, bleibt aber unsichtbar
     await expect(page.getByTestId('lagebild-a').getByText(new RegExp(`Filter Beta ${id}`)).filter({ visible: true }).first()).toBeVisible()
-    await expect(page.getByTestId('lagebild-a').getByText(new RegExp(`(Major Outage|Schwerer Ausfall): Filter Alpha ${id}`))).toHaveCount(0)
+    await expect(page.getByTestId('lagebild-a').getByText(new RegExp(`(Severe Outage|Schwerer Ausfall): Filter Alpha ${id}`))).toHaveCount(0)
   })
 
   test('Meldung setzt den Zustand der betroffenen Dienste und die Behebung setzt ihn zurück', async () => {

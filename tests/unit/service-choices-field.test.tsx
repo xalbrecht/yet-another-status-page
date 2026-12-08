@@ -43,7 +43,7 @@ test('Ansicht: Text mit Zustand, vorbelegter Haken, Hinweis', () => {
   assert.match(html, /data-testid="service-choices"/)
   assert.match(html, /Dienste nach der Behebung/)
   assert.match(html, /Mailversand/)
-  assert.match(html, /Vor dem Vorfall war der Dienst im Zustand „Eingeschränkt“\. Zu diesem Zustand zurückkehren\?/)
+  assert.match(html, /Vor dem Vorfall war der Dienst im Zustand „Beeinträchtigung“\. Zu diesem Zustand zurückkehren\?/)
   assert.match(html, /Vor dem Vorfall war der Dienst im Zustand „Schwerer Ausfall“/)
   assert.equal((html.match(/checked=""/g) ?? []).length, 1)
   assert.match(html, /Ohne Haken wird der Dienst auf „Betriebsbereit“ gesetzt\./)

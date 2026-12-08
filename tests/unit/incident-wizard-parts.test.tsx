@@ -34,7 +34,7 @@ test('ServicesStep: jeder Dienst mit Zustand, ein Dienst mit offener Störung tr
   const markup = render(<ServicesStep group={group} serviceIds={[11]} naming="list" onToggle={noop} onToggleAll={noop} onNaming={noop} listText="" />)
   for (const name of ['E-Mail', 'Webmail', 'Kalender']) assert.ok(markup.includes(name), name)
   assert.equal(markup.split('iw-chip--open').length - 1, 1, 'genau ein Hinweis „offene Störung“')
-  assert.ok(/Eingeschränkt|Degraded Performance/.test(markup))
+  assert.ok(/Beeinträchtigung|Impairment/.test(markup))
   assert.ok(/Betriebsbereit|Operational/.test(markup))
 })
 
@@ -113,7 +113,7 @@ test('PreviewView: Karte mit Titel, Text und Diensten, Folgen mit bisherigem und
   assert.equal(markup.split('<p>').length - 1, 2, 'je Zeile des Textes ein Absatz')
   assert.ok(markup.includes('{{link}}'), 'der Platzhalter bleibt bis zum Veröffentlichen stehen')
   assert.ok(/E-Mail: (Betriebsbereit|Operational) →/.test(markup.replace(/<[^>]+>/g, '')))
-  assert.ok(/Webmail: (Eingeschränkt|Degraded Performance) →/.test(markup.replace(/<[^>]+>/g, '')))
+  assert.ok(/Webmail: (Beeinträchtigung|Impairment) →/.test(markup.replace(/<[^>]+>/g, '')))
   assert.equal(markup.split('<details').length - 1, 3, 'E-Mail, SMS und ntfy')
   assert.ok(markup.includes('iw-pubcard--partial'))
 })

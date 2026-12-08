@@ -57,7 +57,7 @@ export async function buildWorkbook(input: { data: ReportData; params: ReportPar
     ta('Outage duration (min)'),
     ta('Number of outages'),
     ta('Longest outage (min)'),
-    ta('Degraded Performance (min)'),
+    ta('Impairment (min)'),
     ta('Within the maintenance window (SLA) (min)'),
     ta('Additional maintenance (min)'),
     ta('Active in the report period'),
@@ -109,7 +109,7 @@ export async function buildWorkbook(input: { data: ReportData; params: ReportPar
         localStamp(outage.from, timeZone),
         localStamp(outage.to, timeZone),
         minutes(outage.to - outage.from),
-        outage.status === 'major' ? ta('Major Outage') : ta('Partial Outage'),
+        outage.status === 'major' ? ta('Severe Outage') : ta('Partial Outage'),
       ])
     }
   }

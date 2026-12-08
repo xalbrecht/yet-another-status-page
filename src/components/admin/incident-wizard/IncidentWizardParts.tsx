@@ -15,11 +15,11 @@ export type WizardTemplate = { id: number; name: string; impact: Impact | null; 
 export const stateLabel = (state: string, ta: AdminText): string => {
   switch (state) {
     case 'degraded':
-      return ta('Degraded Performance')
+      return ta('Impairment')
     case 'partial':
       return ta('Partial Outage')
     case 'major':
-      return ta('Major Outage')
+      return ta('Severe Outage')
     case 'maintenance':
       return ta('Under Maintenance')
     default:

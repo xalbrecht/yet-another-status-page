@@ -9,9 +9,9 @@ import { canDeleteService, dayBoundary, endsAtBeforeStart } from '@/lib/service-
 
 export const serviceStatusOptions = [
   { label: ta('Operational'), value: 'operational' },
-  { label: ta('Degraded Performance'), value: 'degraded' },
+  { label: ta('Impairment'), value: 'degraded' },
   { label: ta('Partial Outage'), value: 'partial' },
-  { label: ta('Major Outage'), value: 'major' },
+  { label: ta('Severe Outage'), value: 'major' },
   { label: ta('Under Maintenance'), value: 'maintenance' },
 ] as const
 

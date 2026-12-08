@@ -184,7 +184,7 @@ export function ReportView({ data, params, period, locale, timeZone, controls, t
               <div className="availability-report__value">{kpis.monthsMet} <small>{ta('of')} {kpis.monthsTotal}</small></div>
             </div>
             <div className="availability-report__status">
-              <span>{ta('Degraded Performance')}: <b>{formatDuration(kpis.degradedMs)}</b></span>
+              <span>{ta('Impairment')}: <b>{formatDuration(kpis.degradedMs)}</b></span>
               {params.showMaintenance && (
                 <span data-testid="report-maintenance">
                   {ta('Within the maintenance window (SLA)')}: <b>{formatDuration(kpis.maintenanceByKind.sla)}</b>

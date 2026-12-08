@@ -83,9 +83,9 @@ test.describe('Status Page', { tag: ['@public', '@statusseite'] }, () => {
     
     // Check for legend labels (grid on mobile, flex on desktop)
     await expect(page.getByText('Operational').first()).toBeVisible()
-    await expect(page.getByText('Degraded Performance').first()).toBeVisible()
+    await expect(page.getByText('Impairment').first()).toBeVisible()
     await expect(page.getByText('Partial Outage').first()).toBeVisible()
-    await expect(page.getByText('Major Outage').first()).toBeVisible()
+    await expect(page.getByText('Severe Outage').first()).toBeVisible()
     await expect(page.getByText('Maintenance').first()).toBeVisible()
   })
 })

@@ -3,7 +3,7 @@ import { ta } from '@/lib/i18n/admin'
 import type { GroupSheetData } from '@/lib/report/group-sheet'
 import { formatDuration } from '@/lib/report/format'
 
-/** Block 3 des Gruppenblatts: je Dienst ein Balken, aufgeteilt nach Schwerer Ausfall, Teilausfall und Eingeschränkt. Ohne Störungen entfällt der Block. */
+/** Block 3 des Gruppenblatts: je Dienst ein Balken, aufgeteilt nach Schwerer Ausfall, Teilausfall und Beeinträchtigung. Ohne Störungen entfällt der Block. */
 export function DisruptionsByService({ sheet }: { sheet: GroupSheetData }) {
   if (sheet.perService.length === 0) return null
   const total = (entry: GroupSheetData['perService'][number]) => entry.majorMs + entry.partialMs + entry.degradedMs
@@ -24,9 +24,9 @@ export function DisruptionsByService({ sheet }: { sheet: GroupSheetData }) {
         </div>
       ))}
       <div className="availability-report__legend">
-        <span><i className="availability-report__sev-major" />{ta('Major Outage')}</span>
+        <span><i className="availability-report__sev-major" />{ta('Severe Outage')}</span>
         <span><i className="availability-report__sev-partial" />{ta('Partial Outage')}</span>
-        <span><i className="availability-report__sev-degraded" />{ta('Degraded Performance')}</span>
+        <span><i className="availability-report__sev-degraded" />{ta('Impairment')}</span>
       </div>
     </section>
   )

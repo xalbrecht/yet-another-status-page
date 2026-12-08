@@ -15,7 +15,7 @@ Go to **Status → Templates** (Status → Vorlagen).
 | Name | Name | How the template appears in the list, for example "Investigating: partial outage" |
 | Type | Art | **Incident** (Störung) or **Maintenance** (Wartung) |
 | Update status | Status der Aktualisierung | The status of the update for which the template is meant. For an incident: Investigating, Identified, Monitoring or Resolved. For a maintenance: Upcoming, In Progress, Completed or Cancelled. A new status gets templates without further work |
-| Preset impact | Vorbelegung der Auswirkung | Optional, incidents only: Degraded Performance, Partial Outage or Major Outage. Preselects the impact when the template is chosen |
+| Preset impact | Vorbelegung der Auswirkung | Optional, incidents only: Impairment, Partial Outage or Severe Outage. Preselects the impact when the template is chosen |
 | Title | Titel | Title of the incident or maintenance |
 | Text | Text | Text for the status page and the email |
 | SMS text | SMS-Text | Optional, up to 320 characters (longer texts are cut when sent) |

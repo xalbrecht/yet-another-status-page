@@ -81,7 +81,7 @@ test('während einer Aktion sind alle Schaltflächen gesperrt', () => {
 
 test('die Zählung nach Einordnung steht mit lesbaren Namen statt mit internen Schlüsseln', () => {
   const markup = renderToStaticMarkup(<StatusLogView rebuild={rebuild} conversion={null} busy={false} />)
-  assert.match(markup, /Major Outage|Schwerer Ausfall/)
+  assert.match(markup, /Severe Outage|Schwerer Ausfall/)
   assert.doesNotMatch(markup, /<th>major<\/th>/)
   assert.doesNotMatch(markup, /<th>partial \(nicht eindeutig\)<\/th>/)
 })

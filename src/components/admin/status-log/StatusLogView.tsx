@@ -33,11 +33,11 @@ export type StatusLogViewProps = {
 function classLabel(key: string, ta: AdminText): string {
   switch (key) {
     case 'major':
-      return ta('Major Outage')
+      return ta('Severe Outage')
     case 'partial':
       return ta('Partial Outage')
     case 'degraded':
-      return ta('Degraded Performance')
+      return ta('Impairment')
     case 'maintenance':
       return ta('Maintenance')
     case 'none':

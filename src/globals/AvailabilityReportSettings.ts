@@ -117,9 +117,9 @@ export const AvailabilityReportSettings: GlobalConfig = {
               options: [
                 { label: ta('Maintenance'), value: 'maintenance' },
                 { label: ta('No impact'), value: 'none' },
-                { label: ta('Degraded Performance'), value: 'degraded' },
+                { label: ta('Impairment'), value: 'degraded' },
                 { label: ta('Partial Outage'), value: 'partial' },
-                { label: ta('Major Outage'), value: 'major' },
+                { label: ta('Severe Outage'), value: 'major' },
               ],
             },
           ],

@@ -22,7 +22,7 @@ For each point check on Dev first, then on Test. Set a tick (✓) and write find
 | A5 | Time matches local time | Compare the tooltip of the last stroke with the clock of the computer | Deviation at most 10 minutes. A difference of one hour is a time zone error |  | ☐ | ☐ |  |
 | A6 | Switch the look-back | Choose 14, 30, 90, 180 and 365 days one after the other (or `?rueckschau=30`) | Availability per service changes, the address contains the parameter, no error at 365 | E2E: 14, 90 and 180 days, invalid value, address. Open: 30 and 365 days, no error at 365. | ☐ | ☐ |  |
 | A7 | "since …" for a short log | Choose a look-back of 365 days, look at the services | Below the percentage it says "since DD.MM.YYYY" where the log is shorter than the chosen period | Unit (`all-groups-panel`): "since …" in the "All" panel. Open: display at the individual services. | ☐ | ☐ |  |
-| A8 | Availability values are plausible | Find two or three services with known incidents, compare the value with the incident list | Value between 0 and 100 %. A service without disruption shows 100 %. "Degraded Performance" and "Maintenance" count as available |  | ☐ | ☐ |  |
+| A8 | Availability values are plausible | Find two or three services with known incidents, compare the value with the incident list | Value between 0 and 100 %. A service without disruption shows 100 %. "Impairment" and "Maintenance" count as available |  | ☐ | ☐ |  |
 
 ## 2. Variant B
 

@@ -51,7 +51,7 @@ export type RankingRow = {
   maintenanceDownMs: number
   /** Wartungszeit je Art der Wartung */
   maintenanceByKind: Record<MaintenanceKind, number>
-  /** Dauer „Eingeschränkt“ und Wartungszeit im Zeitraum (für den Export) */
+  /** Dauer „Beeinträchtigung“ und Wartungszeit im Zeitraum (für den Export) */
   degradedMs: number
   maintenanceMs: number
   /** einzelne Ausfälle im Zeitraum, aneinandergrenzende zusammengefasst */

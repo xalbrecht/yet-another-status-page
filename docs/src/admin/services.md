@@ -51,9 +51,9 @@ A service is **active** from the start day up to and including the end day. The 
 | Status | German | Color | Description |
 |--------|--------|-------|-------------|
 | Operational | Betriebsbereit | 🟢 Green | Service is working normally |
-| Degraded Performance | Eingeschränkt | 🟡 Yellow | Service is slow or partially impaired |
-| Partial Outage | Teilausfall | 🟠 Orange | Some functionality unavailable |
-| Major Outage | Schwerer Ausfall | 🔴 Red | Service is completely unavailable |
+| Impairment | Beeinträchtigung | 🟡 Yellow | Service is usable but noticeably slower, e.g. long loading times |
+| Partial Outage | Teilausfall | 🟠 Orange | Usable, but individual functions or user groups are affected |
+| Severe Outage | Schwerer Ausfall | 🔴 Red | Not usable for users |
 | Under Maintenance | Wartung | 🔵 Blue | Service is undergoing planned maintenance |
 
 Every status change is written to the **status log** with its time. The [Situation Overview](./situation-overview.md) is calculated from it.

@@ -225,12 +225,12 @@ export const Incidents: CollectionConfig = {
       defaultValue: 'degraded',
       label: ta('Impact on affected services'),
       options: [
-        { label: ta('Degraded Performance'), value: 'degraded' },
+        { label: ta('Impairment'), value: 'degraded' },
         { label: ta('Partial Outage'), value: 'partial' },
-        { label: ta('Major Outage'), value: 'major' },
+        { label: ta('Severe Outage'), value: 'major' },
       ],
       admin: {
-        description: ta('Status set on the affected services while the incident is open. Once resolved, the services return to Operational or, if chosen, to their previous status.'),
+        description: ta('Status set on the affected services while the incident is open. Once resolved, the services return to Operational or, if chosen, to their previous status. Impairment: usable but noticeably slower. Partial Outage: usable, but individual functions or user groups are affected. Severe Outage: not usable for users.'),
       },
     },
     {
@@ -242,14 +242,14 @@ export const Incidents: CollectionConfig = {
       options: [
         { label: ta('Automatic'), value: 'auto' },
         { label: ta('No impact'), value: 'none' },
-        { label: ta('Degraded Performance'), value: 'degraded' },
+        { label: ta('Impairment'), value: 'degraded' },
         { label: ta('Partial Outage'), value: 'partial' },
-        { label: ta('Major Outage'), value: 'major' },
+        { label: ta('Severe Outage'), value: 'major' },
       ],
       admin: {
         position: 'sidebar',
         description: ta(
-          'Applies to the reconstruction of the availability history before the status log began. "Automatic" uses the rules in the site settings.',
+          'Applies to the reconstruction of the availability history before the status log began. "Automatic" uses the rules in the site settings. Impairment: usable but noticeably slower. Partial Outage: usable, but individual functions or user groups are affected. Severe Outage: not usable for users.',
         ),
       },
     },

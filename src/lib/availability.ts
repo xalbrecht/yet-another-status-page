@@ -65,7 +65,7 @@ export function mergeTimelines(timelines: Timeline[]): Timeline {
 
 /**
  * Verfügbarkeit eines Dienstes in Prozent: Anteil der bekannten Zeit seit `windowStart`, in der der Dienst
- * weder „Teilausfall“ noch „Schwerer Ausfall“ hatte. „Eingeschränkt“ und „Wartung“ zählen als verfügbar.
+ * weder „Teilausfall“ noch „Schwerer Ausfall“ hatte. „Beeinträchtigung“ und „Wartung“ zählen als verfügbar.
  * `null`: im Zeitraum ist kein Zustand bekannt.
  */
 export function computeAvailability(timeline: Timeline, windowStart: number, now: number): number | null {

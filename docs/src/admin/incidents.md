@@ -9,7 +9,7 @@ Incidents represent unplanned service disruptions or issues affecting your infra
 3. Fill in the incident details:
    - **Title** - Brief description (e.g., "API Gateway Latency Issues")
    - **Affected Services** - Select impacted services
-   - **Impact on affected services** - Status the affected services receive while the incident is open (Degraded Performance, Partial Outage or Major Outage). Once the incident is resolved, the services return to Operational, unless another open incident still affects them. Every status change is recorded in the status log.
+   - **Impact on affected services** - Status the affected services receive while the incident is open (Impairment, Partial Outage or Severe Outage). Once the incident is resolved, the services return to Operational, unless another open incident still affects them. Every status change is recorded in the status log.
    - **Status** - Current investigation status
 4. Click **Save**
 
@@ -52,13 +52,13 @@ You can skip statuses if appropriate (e.g., go directly to Resolved for quick fi
 
 ## Impact on Affected Services
 
-The field **Impact on affected services** (Auswirkung auf betroffene Dienste) is set when you create the incident, like the component status in Cachet. It is the status the affected services receive while the incident is open. Default: Degraded Performance.
+The field **Impact on affected services** (Auswirkung auf betroffene Dienste) is set when you create the incident, like the component status in Cachet. It is the status the affected services receive while the incident is open. Default: Impairment.
 
 | Impact | German | Display |
 |--------|--------|---------|
-| Degraded Performance | Eingeschränkt | 🟡 Yellow |
+| Impairment | Beeinträchtigung | 🟡 Yellow |
 | Partial Outage | Teilausfall | 🟠 Orange |
-| Major Outage | Schwerer Ausfall | 🔴 Red |
+| Severe Outage | Schwerer Ausfall | 🔴 Red |
 
 - Saving the incident sets this status on all affected services.
 - With several open incidents on one service, the worst impact applies.

@@ -75,7 +75,7 @@ test.describe('Admin: Dienste nach der Behebung', { tag: ['@admin', '@stoerungen
 
     await expect(choiceRows(page)).toHaveCount(1)
     await expect(choiceRows(page).first().locator('input[type="checkbox"]')).toBeChecked()
-    await expect(choiceRows(page).first()).toContainText('Degraded Performance')
+    await expect(choiceRows(page).first()).toContainText('Impairment')
 
     await page.locator('#action-save').click()
     await expect.poll(async () => (await getIncident(request, incident)).status).toBe('resolved')

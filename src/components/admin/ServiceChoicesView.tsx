@@ -15,9 +15,9 @@ export const ServiceChoicesView: React.FC<{ items: ServiceChoiceItem[]; onChange
   if (items.length === 0) return null
   const statusLabel: Record<RememberableStatus, string> = {
     operational: ta('Operational'),
-    degraded: ta('Degraded Performance'),
+    degraded: ta('Impairment'),
     partial: ta('Partial Outage'),
-    major: ta('Major Outage'),
+    major: ta('Severe Outage'),
   }
   return (
     <div className="service-choices" data-testid="service-choices">

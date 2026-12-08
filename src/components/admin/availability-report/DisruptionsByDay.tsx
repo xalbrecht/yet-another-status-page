@@ -70,7 +70,7 @@ export function DisruptionsByDay({ sheet, locale }: { sheet: GroupSheetData; loc
         <line x1={LEFT} x2={W - RIGHT} y1={BASE} y2={BASE} className="availability-report__grid" />
       </svg>
       <div className="availability-report__legend">
-        <span><i className="availability-report__sev-major" />{ta('Major Outage')}</span>
+        <span><i className="availability-report__sev-major" />{ta('Severe Outage')}</span>
         <span><i className="availability-report__sev-partial" />{ta('Partial Outage')}</span>
       </div>
     </section>

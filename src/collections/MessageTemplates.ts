@@ -97,9 +97,9 @@ export const MessageTemplates: CollectionConfig = {
           type: 'select',
           label: ta('Preset impact'),
           options: [
-            { label: ta('Degraded Performance'), value: 'degraded' },
+            { label: ta('Impairment'), value: 'degraded' },
             { label: ta('Partial Outage'), value: 'partial' },
-            { label: ta('Major Outage'), value: 'major' },
+            { label: ta('Severe Outage'), value: 'major' },
           ],
           admin: {
             width: '33%',

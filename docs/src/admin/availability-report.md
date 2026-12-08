@@ -31,11 +31,11 @@ Two tabs below the selection switch the view. The selection (period, calculation
 |---|---|
 | 1 | Development of the group over 12 months with the target line |
 | 2 | The services of the group, weakest first, with availability and outage duration |
-| 3 | Disruptions in the month by service: Major Outage, Partial Outage and Degraded Performance in hours. Only if the group had a disruption |
+| 3 | Disruptions in the month by service: Severe Outage, Partial Outage and Impairment in hours. Only if the group had a disruption |
 | 4 | Disruptions in the month by day: for every affected service on a day a narrow bar, the service name stands upright below it. Only if the group had an outage |
 | 5 | Heat map of the services |
 
-Blocks 3 and 4 show the **last month of the selected period**. For a quarter that is the third month, for a month that has not ended yet only the days up to now. Block 4 shows Partial Outage and Major Outage only, because Degraded Performance has no separate time segments in the calculation.
+Blocks 3 and 4 show the **last month of the selected period**. For a quarter that is the third month, for a month that has not ended yet only the days up to now. Block 4 shows Partial Outage and Severe Outage only, because Impairment has no separate time segments in the calculation.
 
 ## Export
 
@@ -80,7 +80,7 @@ The button **Send by email** above the tabs sends the report to the recipients f
 
 ## Availability
 
-The share of the known time without Partial Outage and Major Outage. Degraded Performance counts as available and is shown as its own time. Time before the first log entry of a service is not counted. The value is rounded down to two decimals. The value of a group, and the total, is the mean of its services, every service weighted equally.
+The share of the known time without Partial Outage and Severe Outage. Impairment counts as available and is shown as its own time. Time before the first log entry of a service is not counted. The value is rounded down to two decimals. The value of a group, and the total, is the mean of its services, every service weighted equally.
 
 ## Maintenance
 

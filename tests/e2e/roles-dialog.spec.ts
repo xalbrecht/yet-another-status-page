@@ -73,7 +73,7 @@ test.describe('Rollen und Rechte', { tag: ['@admin', '@system'] }, () => {
 
       // Verwerfen setzt zurück
       await page.getByTestId(`right-media.manage-${id}`).check()
-      await page.getByTestId('roles-discard').click()
+      await page.getByTestId('roles-cancel').click()
       await expect(page.getByTestId(`right-media.manage-${id}`)).not.toBeChecked()
 
       // Umbenennen

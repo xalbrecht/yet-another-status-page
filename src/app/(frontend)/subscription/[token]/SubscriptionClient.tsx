@@ -73,7 +73,13 @@ export function SubscriptionClient({ siteName, status, token, subscriberContact,
                 {t('subpref.errorText')}
               </p>
             )}
-            <div className="flex justify-end">
+            <div className="flex flex-wrap justify-end gap-3">
+              <Link
+                href="/"
+                className="py-2.5 px-5 rounded-lg border border-border bg-secondary text-secondary-foreground font-medium hover:bg-secondary/80 transition-colors"
+              >
+                {t('subpref.cancel')}
+              </Link>
               <button
                 onClick={handleSave}
                 disabled={isSaving || !isGroupChoiceValid(choice)}

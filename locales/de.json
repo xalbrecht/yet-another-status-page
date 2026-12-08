@@ -157,6 +157,7 @@
     "subpref.metaDescription": "Dienstgruppen für die Statusmeldungen von {siteName} wählen.",
     "subpref.title": "Dienstgruppen wählen",
     "subpref.intro": "Hier ändern Sie, zu welchen Dienstgruppen Sie Meldungen erhalten. Die Adresse und alles andere bleiben unverändert.",
+    "subpref.cancel": "Abbrechen",
     "subpref.save": "Auswahl speichern",
     "subpref.saving": "Wird gespeichert …",
     "subpref.savedTitle": "Ihre Auswahl ist gespeichert",

@@ -155,6 +155,7 @@
     "subpref.metaDescription": "Choose the service groups for {siteName} status updates.",
     "subpref.title": "Choose service groups",
     "subpref.intro": "Change which service groups you receive updates for. Your address and everything else stay as they are.",
+    "subpref.cancel": "Cancel",
     "subpref.save": "Save selection",
     "subpref.saving": "Saving …",
     "subpref.savedTitle": "Your selection has been saved",

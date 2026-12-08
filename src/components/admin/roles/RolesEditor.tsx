@@ -128,8 +128,8 @@ export const RolesEditor: React.FC<{ rights: readonly RightRow[]; roles: readonl
             status || ta('No changes')
           )}
         </span>
-        <button type="button" className="btn btn--style-secondary btn--size-medium" disabled={!dirty || busy} onClick={discard} data-testid="roles-discard">
-          {ta('Discard')}
+        <button type="button" className="btn btn--style-secondary btn--size-medium" disabled={!dirty || busy} onClick={discard} data-testid="roles-cancel">
+          {ta('Cancel')}
         </button>
         <button type="button" className="btn btn--style-primary btn--size-medium" disabled={!dirty || busy} onClick={save} data-testid="roles-save">
           {ta('Save')}

@@ -49,6 +49,7 @@ import { isDemoMode } from '@/lib/demo'
 // Utils
 import { getServerUrl } from '@/lib/utils'
 import { i18nState } from '@/lib/i18n/state'
+import { withCancelButton, withCancelButtonGlobal } from '@/lib/admin-cancel'
 
 const adminLanguage = (i18nState.language in payloadTranslations ? i18nState.language : 'en') as keyof typeof payloadTranslations
 
@@ -153,8 +154,8 @@ export default buildConfig({
     Roles,
     Areas,
     Media,
-  ],
-  globals: [Settings, StatusMessage, AvailabilityReportSettings, EmailSettings, SmsSettings],
+  ].map(withCancelButton),
+  globals: [Settings, StatusMessage, AvailabilityReportSettings, EmailSettings, SmsSettings].map(withCancelButtonGlobal),
   plugins,
   editor: lexicalEditor({
     features: () => [

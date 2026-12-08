@@ -111,8 +111,8 @@ test.describe('Status Page - Different Status Levels', { tag: ['@public', '@stat
 
     await page.goto('/')
     
-    // Should show major outage message
-    await expect(page.getByText('Major system outage in progress')).toBeVisible()
+    // Banner nennt den schweren Ausfall
+    await expect(page.getByText('At least one system has a severe outage')).toBeVisible()
   })
 })
 

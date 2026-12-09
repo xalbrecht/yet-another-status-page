@@ -114,6 +114,7 @@ Diese Punkte prüft ein Test vollständig. Sie stehen nicht mehr in den Tabellen
 | G6 | Tooltip mit Tastatur | `status-boxes.spec.ts` (Tab, Esc, `aria-describedby`), `group-tooltip.test.tsx` (Zustandstext) |
 | G10 | Adresse | `lagebild.spec.ts` (Filter je Gruppe), `status-boxes.spec.ts` (Kachel „Alle“) |
 | G12 | Liste (Original) unverändert | `status-boxes.spec.ts` (Variante off), `status-page.spec.ts` (Legende) |
+| G15 | Legende der Stufen: Platz und Seiten | `legend.spec.ts`, `legend.test.ts` (Platz, Häkchen je Seitenart, Rückfall auf die Karte) |
 | G13, G14 | Variante per Adresse und Marke „Testmodus“ | entfallen mit dem Testmodus „Beide“ (#21) |
 | H5 | Dezimalzeichen im Tooltip | `report-group-sheet-view.test.tsx` (Dezimalzeichen im Tooltip) |
 | H6 | Kurzer Ausfall sichtbar | `report-group-sheet-view.test.tsx` (Mindesthöhe eines kurzen Ausfalls) |

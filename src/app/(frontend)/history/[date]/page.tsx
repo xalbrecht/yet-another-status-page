@@ -7,6 +7,8 @@ import type { Incident } from '@/payload-types'
 import { getIncidentStatus } from '@/collections/Incidents'
 import { getCachedPayload, getSettings } from '@/lib/payload'
 import { Header } from '@/components/status/Header'
+import { StatusLegend } from '@/components/status/StatusLegend'
+import { legendFor } from '@/lib/legend'
 import { Footer } from '@/components/status/Footer'
 import { IncidentTimelineWithLinks } from '@/components/status/IncidentTimeline'
 import { cn, getMediaUrl } from '@/lib/utils'
@@ -171,6 +173,7 @@ export default async function WeekPage({ params }: PageProps) {
 
   const { settings, weekStart, weekEnd, incidents, prevWeekSlug, nextWeekSlug } = data
   const totalIncidents = incidents.reduce((sum, day) => sum + day.incidents.length, 0)
+  const legendVariant = legendFor(settings, 'history')
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -193,6 +196,13 @@ export default async function WeekPage({ params }: PageProps) {
             {t('history.backToCurrent')}
           </Link>
         </div>
+
+        {/* Legende der Stufen (Issue #349) */}
+        {legendVariant && (
+          <div className="mb-8">
+            <StatusLegend variant={legendVariant} />
+          </div>
+        )}
 
         {/* Title and Week Range */}
         <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">

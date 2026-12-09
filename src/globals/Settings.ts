@@ -280,6 +280,43 @@ export const Settings: GlobalConfig = {
                 description: ta('Logo to display on dark backgrounds (recommended: SVG or PNG with transparent background)'),
               },
             },
+            {
+              name: 'legendPlacement',
+              type: 'select',
+              label: ta('Place of the legend'),
+              defaultValue: 'card',
+              options: [
+                { label: ta('Card below the banner'), value: 'card' },
+                { label: ta('Names visible, explanation collapsible'), value: 'compact' },
+                { label: ta('Box in the right column'), value: 'side' },
+              ],
+              admin: {
+                description: ta(
+                  'The legend explains the levels of a disruption. "Card below the banner" shows all levels with their explanation. "Names visible, explanation collapsible" needs little space and opens the explanation with a button. "Box in the right column" only exists on the start page with a situation overview. Everywhere else the card is shown.',
+                ),
+              },
+            },
+            {
+              name: 'legendOnHome',
+              type: 'checkbox',
+              label: ta('Legend on the start page'),
+              defaultValue: true,
+            },
+            {
+              name: 'legendOnIncident',
+              type: 'checkbox',
+              label: ta('Legend on a single incident'),
+              defaultValue: true,
+            },
+            {
+              name: 'legendOnHistory',
+              type: 'checkbox',
+              label: ta('Legend on the history'),
+              defaultValue: true,
+              admin: {
+                description: ta('Without a tick the legend does not appear on any page.'),
+              },
+            },
           ],
         },
         {

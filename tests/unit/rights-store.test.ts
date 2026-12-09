@@ -2,20 +2,20 @@ import { test, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
 import type { Payload } from 'payload'
 import { DEFAULT_MATRIX, RIGHTS, can } from '@/lib/rights'
-import { clearMatrixCache, ensureBuiltInRoles, getMatrix, matrixFor, matrixFromRoles } from '@/lib/rights-store'
+import { builtInName, clearMatrixCache, ensureBuiltInRoles, getMatrix, matrixFor, matrixFromRoles } from '@/lib/rights-store'
 
 beforeEach(() => clearMatrixCache())
 
 /** Gefälschte Payload-Instanz: `find` liefert die Rollen, `create` merkt sie sich. */
 function fakePayload(initial: { id: string; rights?: string[] }[]) {
-  const roles = [...initial]
+  const roles: { id: string; name?: string; rights?: string[] }[] = [...initial]
   const calls = { find: 0, create: [] as string[] }
   const payload = {
     find: async () => {
       calls.find += 1
       return { docs: [...roles] }
     },
-    create: async ({ data }: { data: { id: string; rights: string[] } }) => {
+    create: async ({ data }: { data: { id: string; name?: string; rights: string[] } }) => {
       calls.create.push(data.id)
       roles.push(data)
       return data
@@ -95,4 +95,17 @@ test('ensureBuiltInRoles: legt fehlende Grundrollen mit der Vorgabe an und läss
   calls.create.length = 0
   await ensureBuiltInRoles(payload)
   assert.deepEqual(calls.create, [])
+})
+
+// Issue #337: Die Anzeigenamen der Grundrollen folgen DEFAULT_LANGUAGE (die Unit-Tests laufen auf Deutsch), die Kennungen bleiben.
+test('builtInName: Grundrollen heißen in der Sprache des Servers, Admin bleibt Admin', () => {
+  assert.equal(builtInName('admin'), 'Admin')
+  assert.equal(builtInName('servicedesk'), 'ServiceDesk')
+  assert.equal(builtInName('produktmanager'), 'Produktmanager')
+})
+
+test('ensureBuiltInRoles: neue Grundrollen tragen den Namen der Serversprache', async () => {
+  const { payload, roles } = fakePayload([])
+  await ensureBuiltInRoles(payload)
+  assert.deepEqual(roles.map((role) => [role.id, role.name]).sort(), [['admin', 'Admin'], ['produktmanager', 'Produktmanager'], ['servicedesk', 'ServiceDesk']])
 })

@@ -1,4 +1,4 @@
-import { DEFAULT_MATRIX, can, type RightMatrix } from '@/lib/rights'
+import { DEFAULT_MATRIX, can, matrixOfUser, type Right, type RightMatrix } from '@/lib/rights'
 import type { RoleUser } from '@/lib/roles'
 import { isStatusLogMaintenanceDisabled } from '@/lib/status-log-maintenance'
 
@@ -31,4 +31,13 @@ export function adminMenuVisibility(
     recompute,
     helpers: statusLog || recompute,
   }
+}
+
+/**
+ * `admin.hidden` für Seiten, die ohne ein bestimmtes Recht keinen Nutzen haben (Issue #338): Menüpunkt und Seite entfallen
+ * (die Seite ist dann „nicht gefunden“). Die Schnittstelle bleibt lesbar, `admin.hidden` wirkt nur in der Oberfläche.
+ * Die Rechte stammen aus dem Feld `matrix` am eigenen Benutzer, ohne Anmeldung gilt kein Recht.
+ */
+export function hiddenWithoutRight(right: Right) {
+  return ({ user }: { user?: unknown }): boolean => !user || !can(user as RoleUser, right, matrixOfUser(user))
 }

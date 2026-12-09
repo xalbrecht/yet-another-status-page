@@ -76,6 +76,8 @@ Admins have no scope: the rules above never restrict them.
 
 Each row is one **right** with a fixed name. The access checks in the code use these names, and the table shows the default assignment to the roles. The assignment of rights to the three default roles is stored in the collection `roles`; a migration creates it from this table.
 
+Without `settings.manage` the three settings pages (Site Settings, Email Settings, SMS Settings) are not in the menu and the pages are "Nothing found". The API still returns the public fields, because the status page reads them.
+
 "Scope" means: only for services in the service groups of the user. Reports of a user with a scope contain only these services, and the figures are calculated from them, not taken from the overall report.
 
 Public read access is unchanged. The status page, the public API and the feeds do not depend on roles.

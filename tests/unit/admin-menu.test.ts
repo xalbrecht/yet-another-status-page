@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { adminMenuVisibility } from '@/lib/admin-menu'
+import { adminMenuVisibility, hiddenWithoutRight } from '@/lib/admin-menu'
 
 /** Sichtbarkeit der Menüpunkte außerhalb der Sammlungen je Rolle (Issue #309). */
 const user = (...roles: Array<'admin' | 'servicedesk' | 'produktmanager'>) => ({ roles })
@@ -40,4 +40,20 @@ test('eine übergebene Matrix ersetzt die Vorgabe: ServiceDesk mit Berichtsrecht
   assert.deepEqual(adminMenuVisibility(user('produktmanager'), { matrix }), {
     availability: false, reportSettings: false, statusLog: false, recompute: false, helpers: false,
   })
+})
+
+/** `admin.hidden` der Einstellungsseiten (Issue #338): sichtbar nur mit dem Recht, ohne Anmeldung nie. */
+test('hiddenWithoutRight: Admin sieht die Seite, ohne Anmeldung und ohne Recht ist sie verborgen', () => {
+  const hidden = hiddenWithoutRight('settings.manage')
+  assert.equal(hidden({ user: { roles: ['admin'] } }), false)
+  assert.equal(hidden({ user: { roles: ['servicedesk'], matrix: { servicedesk: ['incidents.read'] } } }), true)
+  assert.equal(hidden({ user: { roles: ['produktmanager'] } }), true)
+  assert.equal(hidden({ user: null }), true)
+  assert.equal(hidden({}), true)
+})
+
+test('hiddenWithoutRight: eine eigene Rolle mit dem Recht sieht die Seite', () => {
+  const hidden = hiddenWithoutRight('settings.manage')
+  assert.equal(hidden({ user: { roles: ['betrieb'], matrix: { betrieb: ['settings.manage'] } } }), false)
+  assert.equal(hidden({ user: { roles: ['betrieb'], matrix: { betrieb: ['report.view'] } } }), true)
 })

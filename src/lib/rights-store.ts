@@ -1,5 +1,6 @@
 import type { Payload } from 'payload'
 import { DEFAULT_MATRIX, RIGHTS, type RightMatrix } from '@/lib/rights'
+import { ta } from '@/lib/i18n/admin'
 import { BUILT_IN_ROLES, ROLE_ADMIN } from '@/lib/roles'
 import { createTimedCache, type TimedCache } from '@/lib/timed-cache'
 
@@ -43,10 +44,9 @@ export async function matrixFor(req: { payload?: Payload } | undefined, override
   return req?.payload ? getMatrix(req.payload) : DEFAULT_MATRIX
 }
 
-const BUILT_IN_NAMES: Record<(typeof BUILT_IN_ROLES)[number], string> = {
-  admin: 'Admin',
-  servicedesk: 'Service desk',
-  produktmanager: 'Product manager',
+/** Anzeigename einer Grundrolle in der Sprache des Servers (DEFAULT_LANGUAGE, Issue #337). Die Kennungen bleiben gleich. */
+export function builtInName(id: (typeof BUILT_IN_ROLES)[number]): string {
+  return { admin: 'Admin', servicedesk: ta('Service desk'), produktmanager: ta('Product manager') }[id]
 }
 
 /**
@@ -60,7 +60,7 @@ export async function ensureBuiltInRoles(payload: Payload): Promise<void> {
     if (have.has(id)) continue
     const rights = id === ROLE_ADMIN ? [] : [...(DEFAULT_MATRIX[id] ?? [])]
     try {
-      await payload.create({ collection: 'roles', data: { id, name: BUILT_IN_NAMES[id], rights }, overrideAccess: true })
+      await payload.create({ collection: 'roles', data: { id, name: builtInName(id), rights }, overrideAccess: true })
     } catch (error) {
       // Eine zweite Instanz war schneller
       if (!(await payload.findByID({ collection: 'roles', id, depth: 0, overrideAccess: true, disableErrors: true }))) throw error

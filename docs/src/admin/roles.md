@@ -12,6 +12,8 @@ A user **without a role** can sign in but cannot enter the admin area. The right
 | **Service desk** | Reports and maintains incidents and maintenances, sends notifications. |
 | **Product manager** | Plans maintenances and reads the availability report for the own services. |
 
+The names above are the English names. With a German interface (`DEFAULT_LANGUAGE=de`) the roles are called **Admin**, **ServiceDesk** and **Produktmanager**. The identifiers `admin`, `servicedesk` and `produktmanager` are the same in every language. An update renames the two roles only if they still carry the old English name: a name that an administrator changed stays.
+
 The three roles ship with every installation and cannot be deleted. The admin role always has all rights and cannot be changed. Further roles are records in the collection `roles` (REST: `/api/roles`, admin only). A role has an identifier (lowercase letters, digits and hyphens, up to 40 characters, unchanged once created), a name and a list of rights from the table below. A role that is still assigned to users cannot be deleted.
 
 ### The dialog "Roles and rights"

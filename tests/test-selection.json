@@ -29,6 +29,8 @@
     "src/collections/index.ts": ["*"],
     "src/globals/**": ["*"],
 
+    "src/assets/fonts/**": ["@statusseite"],
+    "src/lib/fonts.ts": ["@statusseite"],
     "src/app/(frontend)/history/**": ["@statusseite"],
     "src/app/(frontend)/i/**": ["@stoerungen"],
     "src/app/(frontend)/m/**": ["@wartungen"],

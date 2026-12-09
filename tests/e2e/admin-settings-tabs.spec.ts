@@ -16,7 +16,7 @@ const TABS: Array<{ label: RegExp; fields: string[] }> = [
   { label: /^(General|Allgemein)$/, fields: ['siteName', 'siteDescription', 'footerText', 'metaTitle', 'metaDescription', 'historyMetaTitle', 'historyMetaDescription'] },
   { label: /^(Start page|Startseite)$/, fields: ['lagebildVariant', 'maintenanceTerminalRetentionHours'] },
   { label: /^(Refresh|Aktualisierung)$/, fields: ['autoRefreshMinutes'] },
-  { label: /^(Appearance|Erscheinungsbild)$/, fields: ['favicon', 'logoLight', 'logoDark'] },
+  { label: /^(Appearance|Erscheinungsbild)$/, fields: ['favicon', 'logoLight', 'logoDark', 'legendPlacement', 'legendOnHome', 'legendOnIncident', 'legendOnHistory'] },
   { label: /^(Localization|Lokalisierung)$/, fields: ['timezone', 'locale', 'weekStartsOn'] },
 ]
 

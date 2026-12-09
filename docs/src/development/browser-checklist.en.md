@@ -108,6 +108,7 @@ A test covers these points completely. They no longer appear in the tables; thei
 | G6 | Tooltip with the keyboard | `status-boxes.spec.ts` (Tab, Esc, `aria-describedby`), `group-tooltip.test.tsx` (Zustandstext) |
 | G10 | Address | `lagebild.spec.ts` (Filter je Gruppe), `status-boxes.spec.ts` (Kachel „Alle“) |
 | G12 | List (original) unchanged | `status-boxes.spec.ts` (Variante off), `status-page.spec.ts` (Legende) |
+| G15 | Legend of the levels: place and pages | `legend.spec.ts`, `legend.test.ts` (place, tick per page type, fall back to the card) |
 | G13, G14 | Variant by address and badge "Test mode" | removed with the test mode "Both" (#21) |
 | H5 | Decimal mark in the tooltip | `report-group-sheet-view.test.tsx` (Dezimalzeichen im Tooltip) |
 | H6 | Short outage visible | `report-group-sheet-view.test.tsx` (Mindesthöhe eines kurzen Ausfalls) |

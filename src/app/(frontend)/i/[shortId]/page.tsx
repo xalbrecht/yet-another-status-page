@@ -7,6 +7,8 @@ import type { Incident } from '@/payload-types'
 import { getIncidentStatus, getIncidentResolvedAt } from '@/collections/Incidents'
 import { getCachedPayload, getSettings } from '@/lib/payload'
 import { Header } from '@/components/status/Header'
+import { StatusLegend } from '@/components/status/StatusLegend'
+import { legendFor } from '@/lib/legend'
 import { Footer } from '@/components/status/Footer'
 import { CopyLinkButton } from '@/components/status/CopyLinkButton'
 import { IncidentUpdatesTimeline } from '@/components/status/IncidentUpdatesTimeline'
@@ -102,6 +104,7 @@ export default async function IncidentPage({ params }: PageProps) {
 
   const { settings, incident } = data
   const isResolved = incident.status === 'resolved'
+  const legendVariant = legendFor(settings, 'incident')
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -125,6 +128,13 @@ export default async function IncidentPage({ params }: PageProps) {
           </Link>
           <CopyLinkButton />
         </div>
+
+        {/* Legende der Stufen (Issue #349) */}
+        {legendVariant && (
+          <div className="mb-8">
+            <StatusLegend variant={legendVariant} />
+          </div>
+        )}
 
         {/* Incident Header */}
         <div className="mb-8 rounded-lg border border-border bg-card p-6">

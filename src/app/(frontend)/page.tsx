@@ -17,6 +17,7 @@ import { ServiceGroup } from '@/components/status/ServiceGroup'
 import { MaintenanceCard } from '@/components/status/MaintenanceCard'
 import { IncidentTimelineWithLinks } from '@/components/status/IncidentTimeline'
 import { StatusLegend } from '@/components/status/StatusLegend'
+import { legendFor } from '@/lib/legend'
 import { Lagebild } from '@/components/status/lagebild/Lagebild'
 import { StatusBoxes } from '@/components/status/StatusBoxes'
 import { loadLagebildCached } from '@/lib/lagebild-cache'
@@ -325,6 +326,8 @@ export default async function StatusPage({
   } = await getStatusData(rueckschau, balken)
   const { t, tf } = translatorsFor()
   const initialGroup = typeof gruppe === 'string' ? gruppe : null
+  // Die rechte Spalte gibt es nur mit Lagebild und Boxen (Issue #349)
+  const legendVariant = legendFor(settings, 'home', Boolean(boxes))
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -344,6 +347,13 @@ export default async function StatusPage({
           <StatusBanner status={overallStatus} message={statusMessage.customStatusMessage ?? undefined} />
           {maintenanceBar && <MaintenanceBar text={maintenanceBar} outlined={overallStatus === 'maintenance'} />}
         </section>
+
+        {/* Legende der Stufen (Issue #349): Karte oder Zeile unter dem Banner, die Box steht in der rechten Spalte */}
+        {legendVariant && legendVariant !== 'side' && (
+          <section className="mb-8">
+            <StatusLegend variant={legendVariant} />
+          </section>
+        )}
 
         {boxes ? (
           <>
@@ -366,7 +376,8 @@ export default async function StatusPage({
                   />
                 )}
               </div>
-              <div className={boxes.placement === 'before' ? 'order-first lg:order-none' : 'order-last'}>
+              <div className={cn('flex flex-col gap-6', boxes.placement === 'before' ? 'order-first lg:order-none' : 'order-last')}>
+                {legendVariant === 'side' && <StatusLegend variant="side" />}
                 <StatusBoxes
                   incidents={boxes.incidentItems}
                   maintenances={boxes.maintenanceItems}
@@ -412,11 +423,6 @@ export default async function StatusPage({
                   </div>
                 )
               })}
-            </section>
-
-            {/* Status Legend */}
-            <section className="mb-10">
-              <StatusLegend />
             </section>
           </>
         )}

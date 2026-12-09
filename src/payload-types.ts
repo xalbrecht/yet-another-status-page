@@ -1315,6 +1315,16 @@ export interface Setting {
    */
   logoDark?: (number | null) | Media;
   /**
+   * The legend explains the levels of a disruption. "Card below the banner" shows all levels with their explanation. "Names visible, explanation collapsible" needs little space and opens the explanation with a button. "Box in the right column" only exists on the start page with a situation overview. Everywhere else the card is shown.
+   */
+  legendPlacement?: ('card' | 'compact' | 'side') | null;
+  legendOnHome?: boolean | null;
+  legendOnIncident?: boolean | null;
+  /**
+   * Without a tick the legend does not appear on any page.
+   */
+  legendOnHistory?: boolean | null;
+  /**
    * Timezone used for public timestamps, history weeks, and admin date pickers. Visitors see this timezone, not their own.
    */
   timezone?:
@@ -1569,6 +1579,10 @@ export interface SettingsSelect<T extends boolean = true> {
   favicon?: T;
   logoLight?: T;
   logoDark?: T;
+  legendPlacement?: T;
+  legendOnHome?: T;
+  legendOnIncident?: T;
+  legendOnHistory?: T;
   timezone?: T;
   dateLocale?: T;
   locale?: T;

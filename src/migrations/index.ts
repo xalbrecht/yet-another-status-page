@@ -46,6 +46,7 @@ import * as migration_20261203_100000_add_status_message_global from './20261203
 import * as migration_20261203_200000_add_availability_settings_global from './20261203_200000_add_availability_settings_global';
 import * as migration_20261204_100000_roles_as_data from './20261204_100000_roles_as_data';
 import * as migration_20261204_200000_areas from './20261204_200000_areas';
+import * as migration_20261209_100000_settings_legend from './20261209_100000_settings_legend';
 
 export const migrations = [
   {
@@ -287,5 +288,10 @@ export const migrations = [
     up: migration_20261204_200000_areas.up,
     down: migration_20261204_200000_areas.down,
     name: '20261204_200000_areas',
+  },
+  {
+    up: migration_20261209_100000_settings_legend.up,
+    down: migration_20261209_100000_settings_legend.down,
+    name: '20261209_100000_settings_legend',
   },
 ];

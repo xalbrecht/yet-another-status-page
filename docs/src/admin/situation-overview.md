@@ -8,7 +8,7 @@ Go to **Configuration → Site Settings → Situation overview** (Konfiguration 
 
 | Option | German | Result |
 |--------|--------|--------|
-| List (original) | Liste (Original) | No situation overview and no boxes. The start page shows the list of services per group, the legend and the incidents of the last days (default) |
+| List (original) | Liste (Original) | No situation overview and no boxes. The start page shows the list of services per group and the incidents of the last days (default) |
 | Situation overview A | Lagebild A | Tiles per group. The tile **All** is preselected. A click on a tile opens the services of the group below the tile row |
 | Situation overview B | Lagebild B | Tiles per group, each with its own small bar. Nothing is preselected. A click opens the services of the group below the tile row, like in variant A |
 
@@ -89,3 +89,21 @@ Every status change of a service is recorded in **Status → Status log** (Statu
 ## Status from incidents
 
 Each incident has the field **Impact on affected services**. Saving an incident sets that status on the affected services. The worst impact of all open incidents applies. When the last open incident of a service is resolved, the service returns to Operational. A service in **Under Maintenance** stays in maintenance.
+
+
+## Legend of the levels
+
+The legend explains the levels of a disruption: Operational, Maintenance, Impairment, Partial Outage and Severe Outage. It shows the name and, for the three levels of a disruption, one sentence of explanation. It appears with every display option, also without the situation overview.
+
+Go to **Configuration → Site Settings → Appearance** (Konfiguration → Website-Einstellungen → Erscheinungsbild):
+
+| Setting | German | Effect |
+|---|---|---|
+| Place of the legend: Card below the banner | Platz der Legende: Karte unter dem Banner | All levels with their explanation in two columns directly below the status banner (default) |
+| Place of the legend: Names visible, explanation collapsible | Platz der Legende: Namen sichtbar, Erklärung ausklappbar | One row with the names. The button **What do the levels mean?** (Was bedeuten die Stufen?) opens and closes the explanation |
+| Place of the legend: Box in the right column | Platz der Legende: Box in der rechten Spalte | A box above **Current incidents** in the right column. This column exists only on the start page with the situation overview. On every other page the card is shown instead |
+| Legend on the start page | Legende auf der Startseite | Switches the legend on the start page on or off |
+| Legend on a single incident | Legende auf einer einzelnen Störung | Switches the legend on the pages of single incidents on or off (`/i/<id>`) |
+| Legend on the history | Legende auf dem Verlauf | Switches the legend on the weekly history pages on or off (`/history/<date>`) |
+
+All three ticks are set by default. Without any tick the legend does not appear. The pages of single maintenances have no legend, because maintenance has no disruption levels.

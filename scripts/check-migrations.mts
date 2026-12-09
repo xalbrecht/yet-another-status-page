@@ -35,18 +35,6 @@ const ALLOWED: { prefix: string; reason: string }[] = [
   { prefix: 'enum enum_settings_report_sheet_active_style ', reason: 'seit Issue #312 im Global availability-settings, die alten Spalten und die alte Regeltabelle bleiben bis zum Folge-Issue stehen (Zurückrollen)' },
   { prefix: 'index CREATE INDEX settings_classification_rules_', reason: 'seit Issue #312 im Global availability-settings, die alten Spalten und die alte Regeltabelle bleiben bis zum Folge-Issue stehen (Zurückrollen)' },
   { prefix: 'index CREATE UNIQUE INDEX settings_classification_rules_', reason: 'seit Issue #312 im Global availability-settings, die alten Spalten und die alte Regeltabelle bleiben bis zum Folge-Issue stehen (Zurückrollen)' },
-  { prefix: 'table users_roles', reason: 'seit Issue #323 ersetzt (Rollen als Verweis, Zuweisungen), die alten Strukturen bleiben bis zum Folge-Issue stehen (Zurückrollen)' },
-  { prefix: 'column users_roles.', reason: 'seit Issue #323 ersetzt (Rollen als Verweis, Zuweisungen), die alten Strukturen bleiben bis zum Folge-Issue stehen (Zurückrollen)' },
-  { prefix: 'constraint users_roles ', reason: 'seit Issue #323 ersetzt (Rollen als Verweis, Zuweisungen), die alten Strukturen bleiben bis zum Folge-Issue stehen (Zurückrollen)' },
-  { prefix: 'enum enum_users_roles', reason: 'seit Issue #323 ersetzt (Rollen als Verweis, Zuweisungen), die alten Strukturen bleiben bis zum Folge-Issue stehen (Zurückrollen)' },
-  { prefix: 'index CREATE INDEX users_roles_', reason: 'seit Issue #323 ersetzt (Rollen als Verweis, Zuweisungen), die alten Strukturen bleiben bis zum Folge-Issue stehen (Zurückrollen)' },
-  { prefix: 'index CREATE UNIQUE INDEX users_roles_', reason: 'seit Issue #323 ersetzt (Rollen als Verweis, Zuweisungen), die alten Strukturen bleiben bis zum Folge-Issue stehen (Zurückrollen)' },
-  { prefix: 'column users.servicedesk_alle_gruppen ', reason: 'seit Issue #323 ersetzt (Rollen als Verweis, Zuweisungen), die alten Strukturen bleiben bis zum Folge-Issue stehen (Zurückrollen)' },
-  { prefix: 'column users.produktmanager_alle_gruppen ', reason: 'seit Issue #323 ersetzt (Rollen als Verweis, Zuweisungen), die alten Strukturen bleiben bis zum Folge-Issue stehen (Zurückrollen)' },
-  { prefix: 'column users_assignments.all_groups ', reason: 'seit Issue #328 ersetzt (Zuweisungen mit Bereichen), die alten Spalten und Gruppenverweise bleiben bis zum Folge-Issue stehen (Zurückrollen)' },
-  { prefix: 'column users_rels.service_groups_id ', reason: 'seit Issue #328 ersetzt (Zuweisungen mit Bereichen), die alten Spalten und Gruppenverweise bleiben bis zum Folge-Issue stehen (Zurückrollen)' },
-  { prefix: 'constraint users_rels users_rels_service_groups_fk ', reason: 'seit Issue #328 ersetzt (Zuweisungen mit Bereichen), die alten Spalten und Gruppenverweise bleiben bis zum Folge-Issue stehen (Zurückrollen)' },
-  { prefix: 'index CREATE INDEX users_rels_service_groups_id_idx ', reason: 'seit Issue #328 ersetzt (Zuweisungen mit Bereichen), die alten Spalten und Gruppenverweise bleiben bis zum Folge-Issue stehen (Zurückrollen)' },
 ]
 
 const adminUrl = process.env.CHECK_MIGRATIONS_DATABASE_URL || 'postgres://postgres:test@localhost:5432/postgres'

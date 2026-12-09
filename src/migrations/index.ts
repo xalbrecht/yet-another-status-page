@@ -48,6 +48,7 @@ import * as migration_20261204_100000_roles_as_data from './20261204_100000_role
 import * as migration_20261204_200000_areas from './20261204_200000_areas';
 import * as migration_20261209_100000_settings_legend from './20261209_100000_settings_legend';
 import * as migration_20261209_200000_roles_builtin_names from './20261209_200000_roles_builtin_names';
+import * as migration_20261209_300000_drop_old_user_role_fields from './20261209_300000_drop_old_user_role_fields';
 
 export const migrations = [
   {
@@ -299,5 +300,10 @@ export const migrations = [
     up: migration_20261209_200000_roles_builtin_names.up,
     down: migration_20261209_200000_roles_builtin_names.down,
     name: '20261209_200000_roles_builtin_names',
+  },
+  {
+    up: migration_20261209_300000_drop_old_user_role_fields.up,
+    down: migration_20261209_300000_drop_old_user_role_fields.down,
+    name: '20261209_300000_drop_old_user_role_fields',
   },
 ];

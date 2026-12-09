@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { getWithReset, withResetRetry } from '../utils/api-retry'
+import { deleteWithReset, getWithReset, withResetRetry } from '../utils/api-retry'
 
 /**
  * Lesehilfe der E2E-Tests (#278): Der Server schließt ruhende Verbindungen nach 6 s. Eine Anfrage im selben Moment trifft die
@@ -75,4 +75,71 @@ test('Umhüllung: post wird nie wiederholt', async () => {
 test('Umhüllung: andere Eigenschaften bleiben erreichbar', () => {
   const context = fakeContext([])
   assert.equal((withResetRetry(context as never) as never as typeof context).tag, 'x')
+})
+
+/** `DELETE` (#343): einmal wiederholen, ein 404 nach dem Abbruch gilt als Erfolg. */
+const response = (status: number) => ({ status: () => status, ok: () => status >= 200 && status < 300, statusText: () => String(status), marker: 'r' })
+const deleteContext = (outcomes: Array<Error | ReturnType<typeof response>>) => {
+  const calls: string[] = []
+  let index = 0
+  return {
+    calls,
+    delete: async (url: string) => {
+      calls.push(`delete ${url}`)
+      const outcome = outcomes[index++]
+      if (outcome instanceof Error) throw outcome
+      return outcome
+    },
+    post: async (url: string) => {
+      calls.push(`post ${url}`)
+      const outcome = outcomes[index++]
+      if (outcome instanceof Error) throw outcome
+      return outcome
+    },
+  }
+}
+type DeleteContext = ReturnType<typeof deleteContext>
+const wrapped = (context: DeleteContext) => withResetRetry(context as never) as never as DeleteContext
+
+test('delete: ein Abbruch wird einmal wiederholt, die Antwort des zweiten Versuchs gilt', async () => {
+  const context = deleteContext([new Error('read ECONNRESET'), response(200)])
+  const result = await wrapped(context).delete('/api/users/8')
+  assert.equal((result as never as ReturnType<typeof response>).status(), 200)
+  assert.deepEqual(context.calls, ['delete /api/users/8', 'delete /api/users/8'])
+})
+
+test('delete: ein 404 nach dem Abbruch gilt als Erfolg, die übrigen Eigenschaften bleiben', async () => {
+  const context = deleteContext([new Error('socket hang up'), response(404)])
+  const result = (await wrapped(context).delete('/api/users/8')) as never as ReturnType<typeof response>
+  assert.equal(result.status(), 200)
+  assert.equal(result.ok(), true)
+  assert.equal(result.statusText(), 'OK')
+  assert.equal(result.marker, 'r')
+})
+
+test('delete: ein 404 ohne Abbruch bleibt ein 404', async () => {
+  const context = deleteContext([response(404)])
+  const result = (await wrapped(context).delete('/api/users/8')) as never as ReturnType<typeof response>
+  assert.equal(result.status(), 404)
+  assert.equal(result.ok(), false)
+  assert.equal(context.calls.length, 1)
+})
+
+test('delete: ein zweiter Abbruch wird weitergereicht, ein anderer Fehler nicht wiederholt', async () => {
+  const twice = deleteContext([new Error('read ECONNRESET'), new Error('read ECONNRESET'), response(200)])
+  await assert.rejects(() => wrapped(twice).delete('/x'), /ECONNRESET/)
+  assert.equal(twice.calls.length, 2)
+  const timeout = deleteContext([new Error('Timeout 30000ms exceeded'), response(200)])
+  await assert.rejects(() => wrapped(timeout).delete('/x'), /Timeout/)
+  assert.equal(timeout.calls.length, 1)
+})
+
+test('delete: andere Statuscodes nach dem Abbruch bleiben unverändert', async () => {
+  const context = deleteContext([new Error('read ECONNRESET'), response(403)])
+  const result = (await wrapped(context).delete('/x')) as never as ReturnType<typeof response>
+  assert.equal(result.status(), 403)
+})
+
+test('deleteWithReset ohne Umhüllung: liefert die Antwort', async () => {
+  assert.equal(((await deleteWithReset(async () => response(200) as never)) as never as ReturnType<typeof response>).status(), 200)
 })

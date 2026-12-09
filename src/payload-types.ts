@@ -313,11 +313,11 @@ export interface Incident {
    */
   affectedServices?: (number | Service)[] | null;
   /**
-   * Status set on the affected services while the incident is open. Once resolved, the services return to Operational or, if chosen, to their previous status.
+   * Status set on the affected services while the incident is open. Once resolved, the services return to Operational or, if chosen, to their previous status. Impairment: usable but noticeably slower. Partial Outage: usable, but individual functions or user groups are affected. Severe Outage: not usable for users.
    */
   impact: 'degraded' | 'partial' | 'major';
   /**
-   * Applies to the reconstruction of the availability history before the status log began. "Automatic" uses the rules in the site settings.
+   * Applies to the reconstruction of the availability history before the status log began. "Automatic" uses the rules in the site settings. Impairment: usable but noticeably slower. Partial Outage: usable, but individual functions or user groups are affected. Severe Outage: not usable for users.
    */
   availabilityClass?: ('auto' | 'none' | 'degraded' | 'partial' | 'major') | null;
   /**
@@ -676,7 +676,7 @@ export interface Area {
   id: string;
   name: string;
   /**
-   * The service groups of this area. A change applies at once to everyone who has the area
+   * The service groups of this area. A change applies to everyone who has the area, other instances of the application within 10 seconds
    */
   groups?: (number | ServiceGroup)[] | null;
   updatedAt: string;

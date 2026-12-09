@@ -1171,7 +1171,6 @@
     "Create role": "Rolle anlegen",
     "Define roles": "Rollen definieren",
     "Delete": "Löschen",
-    "Discard": "Verwerfen",
     "Each role is a set of rights. A user with several roles has the rights of all their roles. The scope of service groups stays with the user.": "Jede Rolle ist ein Satz von Rechten. Ein Benutzer mit mehreren Rollen hat die Rechte aller seiner Rollen. Der Gruppenbereich (welche Dienstgruppen jemand sieht) steht weiter am Benutzer.",
     "Give users roles or take them away": "Benutzern Rollen geben oder nehmen",
     "Gives access to stored credentials (SMTP, SMS).": "Gibt Zugriff auf gespeicherte Zugangsdaten (SMTP, SMS).",

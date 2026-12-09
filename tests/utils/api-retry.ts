@@ -26,13 +26,41 @@ export async function retryOnReset<T>(action: () => Promise<T>, attempts = 3): P
 }
 
 /**
- * Umhüllt einen `APIRequestContext` so, dass `get` nach einem Verbindungsabbruch wiederholt wird (Issue #332).
- * Alle anderen Methoden, auch `post`, `patch` und `delete`, bleiben unverändert: Ein Schreibzugriff nach einem Abbruch
- * könnte doppelt ankommen.
+ * `DELETE` mit einer Wiederholung nach einem Verbindungsabbruch (Issue #343). Löschen derselben Kennung ist wiederholbar:
+ * Hat der Server den ersten Versuch doch verarbeitet, antwortet der zweite mit 404. Diese Antwort gilt dann als Erfolg
+ * (Status 200), weil das Ziel erreicht ist: Das Objekt ist weg. Ohne Abbruch bleibt jede Antwort unverändert, auch ein 404.
+ * Ein zweiter Abbruch wird weitergereicht.
+ */
+export async function deleteWithReset(action: () => Promise<APIResponse>): Promise<APIResponse> {
+  try {
+    return await action()
+  } catch (error) {
+    if (!RESET.test(String((error as Error).message))) throw error
+  }
+  const response = await action()
+  if (response.status() !== 404) return response
+  return new Proxy(response, {
+    get(target, property) {
+      if (property === 'status') return () => 200
+      if (property === 'ok') return () => true
+      if (property === 'statusText') return () => 'OK'
+      const value = Reflect.get(target, property, target)
+      return typeof value === 'function' ? value.bind(target) : value
+    },
+  })
+}
+
+/**
+ * Umhüllt einen `APIRequestContext` so, dass `get` nach einem Verbindungsabbruch wiederholt wird (Issue #332) und
+ * `delete` einmal (Issue #343, siehe `deleteWithReset`). `post`, `patch` und `put` bleiben unverändert: Ein Schreibzugriff
+ * nach einem Abbruch könnte doppelt ankommen.
  */
 export function withResetRetry(request: APIRequestContext): APIRequestContext {
   return new Proxy(request, {
     get(target, property) {
+      if (property === 'delete') {
+        return (url: string, options?: Parameters<APIRequestContext['delete']>[1]) => deleteWithReset(() => target.delete(url, options))
+      }
       if (property === 'get') {
         return (url: string, options?: Parameters<APIRequestContext['get']>[1]) => retryOnReset(() => target.get(url, options))
       }

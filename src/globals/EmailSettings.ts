@@ -2,6 +2,7 @@ import { validateRecipients } from '@/lib/report/export/recipients'
 import { MAIL_PART_LIMIT_DEFAULT_MB, MAIL_PART_LIMIT_MAX_MB, MAIL_PART_LIMIT_MIN_MB } from '@/lib/report/export/mail-limit'
 import type { FieldAccess, GlobalConfig } from 'payload'
 import { ta } from '@/lib/i18n/admin'
+import { hiddenWithoutRight } from '@/lib/admin-menu'
 import { rightAccess, rightOnlyField } from '@/lib/access'
 
 /** Das Global ist öffentlich lesbar (die Statusseite braucht einzelne Felder). Adressen von Mitarbeitern und die SMTP-Angaben (Server, Benutzer, Absender) lesen nur Admins. Server-Code liest über die lokale API ohne Feldprüfung. */
@@ -12,6 +13,8 @@ export const EmailSettings: GlobalConfig = {
   label: ta('Email Settings'),
   admin: {
     group: ta('Configuration'),
+    // Ohne das Recht zum Ändern gibt es hier nur gesperrte Felder: Menüpunkt und Seite entfallen (Issue #338)
+    hidden: hiddenWithoutRight('settings.manage'),
   },
   access: {
     read: () => true,

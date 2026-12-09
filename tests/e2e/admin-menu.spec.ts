@@ -14,6 +14,10 @@ const unique = () => `${Date.now()}-${Math.floor(Math.random() * 1e6)}`
 
 type Role = 'servicedesk' | 'produktmanager'
 
+/** Einstellungsseiten, die nur mit dem Recht `settings.manage` Sinn haben (Issue #338). */
+const SETTINGS_ITEMS = ['nav-global-settings', 'nav-global-email-settings', 'nav-global-sms-settings']
+const SETTINGS_PATHS = ['/admin/globals/settings', '/admin/globals/email-settings', '/admin/globals/sms-settings']
+
 async function userContext(browser: Browser, request: APIRequestContext, role: Role) {
   const email = `menue-${role}-${unique()}@example.com`
   const created = await request.post('/api/users', {
@@ -71,6 +75,8 @@ test.describe('Admin: Menü', { tag: ['@admin', '@system'] }, () => {
     expect(menu.slice(0, 5).every((g) => g.open)).toBe(true)
     // Das Statusprotokoll steht nicht mehr in der Gruppe „Status“
     expect(menu[0].items).not.toContain('nav-service-status-events')
+    // Der Administrator hat das Recht settings.manage und sieht die drei Einstellungsseiten (Issue #338)
+    expect(menu.flatMap((g) => g.items)).toEqual(expect.arrayContaining(SETTINGS_ITEMS))
   })
 
   test('Hilfsfunktionen klappen auf Klick auf, die Punkte öffnen ihre Seiten', async ({ page }) => {
@@ -102,6 +108,7 @@ test.describe('Admin: Menü', { tag: ['@admin', '@system'] }, () => {
       expect(ids).not.toContain('nav-service-status-events')
       expect(ids).not.toContain('nav-recompute')
       expect(ids).not.toContain('nav-global-status-message')
+      for (const id of SETTINGS_ITEMS) expect(ids).not.toContain(id)
       expect(menu.every((g) => g.items.length > 0)).toBe(true)
       expect(menu[0].items).toContain('nav-incidents')
     } finally {
@@ -118,11 +125,30 @@ test.describe('Admin: Menü', { tag: ['@admin', '@system'] }, () => {
       expect(menu[menu.length - 1].items).toEqual(['nav-service-status-events'])
       expect(menu.flatMap((g) => g.items)).not.toContain('nav-recompute')
       expect(menu.flatMap((g) => g.items)).not.toContain('nav-global-status-message')
+      for (const id of SETTINGS_ITEMS) expect(menu.flatMap((g) => g.items)).not.toContain(id)
       expect(menu.every((g) => g.items.length > 0)).toBe(true)
     } finally {
       await cleanup()
     }
   })
+
+  for (const role of ['servicedesk', 'produktmanager'] as const) {
+    test(`${role === 'servicedesk' ? 'ServiceDesk' : 'Produktmanager'}: die drei Einstellungsseiten ohne das Recht settings.manage sind nicht erreichbar, kein Knopf „Bearbeiten“`, async ({ browser, request }) => {
+      const { context, cleanup } = await userContext(browser, request, role)
+      try {
+        const page = await context.newPage()
+        for (const path of SETTINGS_PATHS) {
+          await page.goto(path, { waitUntil: 'load', timeout: 120000 })
+          await expect(page.getByRole('heading', { level: 1 }).first(), path).toHaveText(/Nothing found|Nichts gefunden|Not found/i, { timeout: 60000 })
+          await expect(page.getByRole('link', { name: /^(Edit|Bearbeiten)$/ }), path).toHaveCount(0)
+        }
+        // Die Schnittstelle bleibt lesbar: die Statusseite braucht sie
+        expect((await context.request.get('/api/globals/settings')).status()).toBe(200)
+      } finally {
+        await cleanup()
+      }
+    })
+  }
 
   for (const scheme of ['light', 'dark'] as const) {
     test(`Gruppenüberschriften erreichen im ${scheme === 'light' ? 'hellen' : 'dunklen'} Design 4,5 : 1`, async ({ browser }) => {

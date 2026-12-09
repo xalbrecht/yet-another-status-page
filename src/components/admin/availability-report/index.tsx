@@ -52,7 +52,7 @@ export async function AvailabilityReportView({ initPageResult, params, searchPar
   const controls = <ReportControls params={controlParams} periodKey={periodKey} periodOptions={options} />
   const tabs = (
     <>
-      {exportable && <SendReportButton key={selectionQuery(search)} recipients={recipients} query={selectionQuery(search)} />}
+      {exportable && <SendReportButton key={selectionQuery(search)} recipients={recipients} query={selectionQuery(search)} settingsLink={can(req.user as RoleUser, 'settings.manage', matrix)} />}
       {exportable && <ExportButtons search={search} groupId={requested.view === 'groups' && result.ok ? result.data.scope.groupId : null} />}
       <ViewTabs active={requested.view} hrefs={reportTabHrefs(search, groupInvalid)} />
     </>

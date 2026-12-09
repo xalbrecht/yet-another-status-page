@@ -2,6 +2,7 @@ import type { GlobalConfig } from 'payload'
 import { rightAccess } from '@/lib/access'
 import { TIMEZONE_OPTIONS } from '@/lib/datetime'
 import { ta } from '@/lib/i18n/admin'
+import { hiddenWithoutRight } from '@/lib/admin-menu'
 import { translatorsFor } from '@/lib/i18n/translators'
 
 export const Settings: GlobalConfig = {
@@ -9,6 +10,8 @@ export const Settings: GlobalConfig = {
   label: ta('Site Settings'),
   admin: {
     group: ta('Configuration'),
+    // Ohne das Recht zum Ändern gibt es hier nur gesperrte Felder: Menüpunkt und Seite entfallen (Issue #338)
+    hidden: hiddenWithoutRight('settings.manage'),
   },
   access: {
     read: () => true,

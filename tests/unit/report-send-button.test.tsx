@@ -40,6 +40,12 @@ test('ohne Empfänger: keine Schaltfläche, Hinweis mit Link auf die E-Mail-Eins
   assert.doesNotMatch(markup, HELP)
 })
 
+test('ohne Empfänger und ohne das Recht settings.manage: der Hinweis bleibt, der Link auf die nicht erreichbare Seite entfällt (#338)', () => {
+  const markup = renderToStaticMarkup(<SendReportForm recipients={[]} settingsLink={false} state={{ kind: 'idle' }} />)
+  assert.match(markup, /Keine Empfänger|No recipients/)
+  assert.doesNotMatch(markup, /email-settings/)
+})
+
 test('eine Adresse mit < wird maskiert', () => {
   const markup = render({ kind: 'confirm' }, ['<script>@x.de'])
   assert.doesNotMatch(markup, /<script>/)

@@ -10,9 +10,9 @@ import { SendReportForm, type SendState } from './SendReportForm'
  */
 type Resume = { planId: string; nextMail: number }
 
-export function SendReportButton(props: { recipients: string[]; query: string }) {
+export function SendReportButton(props: { recipients: string[]; query: string; settingsLink?: boolean }) {
   const ta = useAdminText()
-  const { recipients, query } = props
+  const { recipients, query, settingsLink } = props
   const [state, setState] = React.useState<SendState>({ kind: 'idle' })
   const [resume, setResume] = React.useState<Resume | null>(null)
 
@@ -44,6 +44,7 @@ export function SendReportButton(props: { recipients: string[]; query: string })
   return (
     <SendReportForm
       recipients={recipients}
+      settingsLink={settingsLink}
       state={state}
       onAsk={() => setState({ kind: 'confirm' })}
       onCancel={() => setState({ kind: 'idle' })}

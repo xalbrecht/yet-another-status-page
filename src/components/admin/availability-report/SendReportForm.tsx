@@ -14,6 +14,8 @@ export type SendState =
 
 export type SendReportFormProps = {
   recipients: string[]
+  /** Link auf die E-Mail-Einstellungen: nur für Benutzer mit dem Recht `settings.manage`, für andere ist die Seite nicht erreichbar (Issue #338). Vorgabe: ja. */
+  settingsLink?: boolean
   state: SendState
   onAsk?: () => void
   onCancel?: () => void
@@ -87,7 +89,7 @@ function ErrorBox(props: { state: Extract<SendState, { kind: 'error' }>; onResum
 
 export function SendReportForm(props: SendReportFormProps) {
   const ta = useAdminText()
-  const { recipients, state, onAsk, onCancel, onConfirm, onResume, onRestart } = props
+  const { recipients, settingsLink = true, state, onAsk, onCancel, onConfirm, onResume, onRestart } = props
   const askRef = React.useRef<HTMLButtonElement>(null)
   const confirmRef = React.useRef<HTMLButtonElement>(null)
   const statusRef = React.useRef<HTMLDivElement>(null)
@@ -104,7 +106,7 @@ export function SendReportForm(props: SendReportFormProps) {
     return (
       <div className="availability-report__send" data-testid="report-send">
         <p className="availability-report__muted">
-          {ta('No recipients entered.')} <a href={SETTINGS_HREF}>{ta('Open the email settings')}</a>
+          {ta('No recipients entered.')}{settingsLink && <> <a href={SETTINGS_HREF}>{ta('Open the email settings')}</a></>}
         </p>
       </div>
     )

@@ -22,19 +22,6 @@ const ALLOWED: { prefix: string; reason: string }[] = [
   { prefix: 'column settings.timezone ', reason: 'Migration legt varchar an, der Entwicklungsmodus einen Enum mit rund 400 Zeitzonen' },
   { prefix: 'enum enum_settings_timezone', reason: 'nur im Entwicklungsmodus vorhanden (siehe settings.timezone)' },
   { prefix: 'enum enum_settings_week_starts_on ', reason: 'Reihenfolge der Werte, ohne Wirkung' },
-  { prefix: 'column settings.maintenance_mode_enabled ', reason: 'seit Issue #311 im Global status-message, die alte Spalte bleibt bis zum Folge-Issue stehen (Zurückrollen)' },
-  { prefix: 'column settings.custom_status_message ', reason: 'seit Issue #311 im Global status-message, die alte Spalte bleibt bis zum Folge-Issue stehen (Zurückrollen)' },
-  { prefix: 'column settings.availability_target ', reason: 'seit Issue #312 im Global availability-settings, die alten Spalten und die alte Regeltabelle bleiben bis zum Folge-Issue stehen (Zurückrollen)' },
-  { prefix: 'column settings.report_heat_ended_style ', reason: 'seit Issue #312 im Global availability-settings, die alten Spalten und die alte Regeltabelle bleiben bis zum Folge-Issue stehen (Zurückrollen)' },
-  { prefix: 'column settings.report_sheet_active_style ', reason: 'seit Issue #312 im Global availability-settings, die alten Spalten und die alte Regeltabelle bleiben bis zum Folge-Issue stehen (Zurückrollen)' },
-  { prefix: 'table settings_classification_rules', reason: 'seit Issue #312 im Global availability-settings, die alten Spalten und die alte Regeltabelle bleiben bis zum Folge-Issue stehen (Zurückrollen)' },
-  { prefix: 'column settings_classification_rules.', reason: 'seit Issue #312 im Global availability-settings, die alten Spalten und die alte Regeltabelle bleiben bis zum Folge-Issue stehen (Zurückrollen)' },
-  { prefix: 'constraint settings_classification_rules ', reason: 'seit Issue #312 im Global availability-settings, die alten Spalten und die alte Regeltabelle bleiben bis zum Folge-Issue stehen (Zurückrollen)' },
-  { prefix: 'enum enum_settings_classification_rules_', reason: 'seit Issue #312 im Global availability-settings, die alten Spalten und die alte Regeltabelle bleiben bis zum Folge-Issue stehen (Zurückrollen)' },
-  { prefix: 'enum enum_settings_report_heat_ended_style ', reason: 'seit Issue #312 im Global availability-settings, die alten Spalten und die alte Regeltabelle bleiben bis zum Folge-Issue stehen (Zurückrollen)' },
-  { prefix: 'enum enum_settings_report_sheet_active_style ', reason: 'seit Issue #312 im Global availability-settings, die alten Spalten und die alte Regeltabelle bleiben bis zum Folge-Issue stehen (Zurückrollen)' },
-  { prefix: 'index CREATE INDEX settings_classification_rules_', reason: 'seit Issue #312 im Global availability-settings, die alten Spalten und die alte Regeltabelle bleiben bis zum Folge-Issue stehen (Zurückrollen)' },
-  { prefix: 'index CREATE UNIQUE INDEX settings_classification_rules_', reason: 'seit Issue #312 im Global availability-settings, die alten Spalten und die alte Regeltabelle bleiben bis zum Folge-Issue stehen (Zurückrollen)' },
 ]
 
 const adminUrl = process.env.CHECK_MIGRATIONS_DATABASE_URL || 'postgres://postgres:test@localhost:5432/postgres'

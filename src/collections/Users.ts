@@ -1,5 +1,5 @@
 import type { CollectionConfig, PayloadRequest } from 'payload'
-import { isLocalLoginDisabled } from '@/lib/oidc'
+import { isLocalLoginDisabled, isOIDCEnabled } from '@/lib/oidc'
 import { isDemoMode, getDemoUserEmail } from '@/lib/demo'
 import { getServerUrl } from '@/lib/utils'
 import { ta } from '@/lib/i18n/admin'
@@ -221,6 +221,19 @@ export const Users: CollectionConfig = {
       admin: {
         position: 'sidebar',
         description: ta('Only a marker for takeover and evaluation. Changes no behavior: test subscribers still receive notifications, test users can still sign in'),
+      },
+    },
+    {
+      // Kennung des Kontos beim SSO-Anbieter. Hier deklariert, nicht nur vom OIDC-Plugin, damit das
+      // Datenbankschema mit und ohne SSO gleich ist.
+      name: 'sub',
+      type: 'text',
+      index: true,
+      access: { update: () => false },
+      admin: {
+        hidden: !isOIDCEnabled(),
+        readOnly: true,
+        description: ta('Subject identifier from the SSO provider'),
       },
     },
   ],

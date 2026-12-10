@@ -72,6 +72,7 @@
     "src/components/admin/SystemInfo*": ["@system"],
     "src/components/admin/Dashboard*": ["@system"],
     "src/components/admin/Demo*": ["@system"],
+    "src/components/admin/SSOLogin*": ["@system"],
     "src/components/admin/LocalizedDateField.tsx": ["@system"],
     "src/components/admin/RecipientCountField*": ["@abonnenten"],
     "src/components/admin/SendNotification*": ["@abonnenten"],

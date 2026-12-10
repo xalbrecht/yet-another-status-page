@@ -22,11 +22,13 @@ import { SendNotificationCollectionButton as SendNotificationCollectionButton_d0
 import { RecipientCountField as RecipientCountField_a92dd7a84f1ac5bf2f0c7a2ae42e7fcd } from '@/components/admin/RecipientCountField'
 import { RolesAdminView as RolesAdminView_a4e06e0c83717e7c94b0596b41016589 } from '@/components/admin/roles'
 import { RecalculateLink as RecalculateLink_1fd4d690d50fd1620b62d4c8059c2208 } from '@/components/admin/availability-settings/RecalculateLink'
+import { SSOLoginButton as SSOLoginButton_ac0dd14361e95cb25c4148a8231b8df7 } from '@/components/admin/SSOLoginButton'
 import { AvailabilityNavGroup as AvailabilityNavGroup_41ce3692e6fe5cf4fbab0367638791a7 } from '@/components/admin/nav/NavGroups'
 import { HelpersNavGroup as HelpersNavGroup_41ce3692e6fe5cf4fbab0367638791a7 } from '@/components/admin/nav/NavGroups'
 import { SystemNavLine as SystemNavLine_46c0d64f8848b895e6aede541fc021c5 } from '@/components/admin/SystemInfo'
 import { DashboardWidgets as DashboardWidgets_55e8c9f1aba7d352d950aef48719be05 } from '@/components/admin/DashboardWidgets'
 import { SystemCard as SystemCard_46c0d64f8848b895e6aede541fc021c5 } from '@/components/admin/SystemInfo'
+import { SSOLoginError as SSOLoginError_ac0dd14361e95cb25c4148a8231b8df7 } from '@/components/admin/SSOLoginButton'
 import { AvailabilityReportView as AvailabilityReportView_5550af07d623cc41d27945af83527692 } from '@/components/admin/availability-report'
 import { StatusLogAdminView as StatusLogAdminView_99d04bdba5865d3d3bff5f4a304dc81d } from '@/components/admin/status-log'
 import { IncidentFromTemplateView as IncidentFromTemplateView_a925f0e00babbf0f132057dbed4787e5 } from '@/components/admin/incident-wizard'
@@ -59,11 +61,13 @@ export const importMap = {
   "@/components/admin/RecipientCountField#RecipientCountField": RecipientCountField_a92dd7a84f1ac5bf2f0c7a2ae42e7fcd,
   "@/components/admin/roles#RolesAdminView": RolesAdminView_a4e06e0c83717e7c94b0596b41016589,
   "@/components/admin/availability-settings/RecalculateLink#RecalculateLink": RecalculateLink_1fd4d690d50fd1620b62d4c8059c2208,
+  "@/components/admin/SSOLoginButton#SSOLoginButton": SSOLoginButton_ac0dd14361e95cb25c4148a8231b8df7,
   "@/components/admin/nav/NavGroups#AvailabilityNavGroup": AvailabilityNavGroup_41ce3692e6fe5cf4fbab0367638791a7,
   "@/components/admin/nav/NavGroups#HelpersNavGroup": HelpersNavGroup_41ce3692e6fe5cf4fbab0367638791a7,
   "@/components/admin/SystemInfo#SystemNavLine": SystemNavLine_46c0d64f8848b895e6aede541fc021c5,
   "@/components/admin/DashboardWidgets#DashboardWidgets": DashboardWidgets_55e8c9f1aba7d352d950aef48719be05,
   "@/components/admin/SystemInfo#SystemCard": SystemCard_46c0d64f8848b895e6aede541fc021c5,
+  "@/components/admin/SSOLoginButton#SSOLoginError": SSOLoginError_ac0dd14361e95cb25c4148a8231b8df7,
   "@/components/admin/availability-report#AvailabilityReportView": AvailabilityReportView_5550af07d623cc41d27945af83527692,
   "@/components/admin/status-log#StatusLogAdminView": StatusLogAdminView_99d04bdba5865d3d3bff5f4a304dc81d,
   "@/components/admin/incident-wizard#IncidentFromTemplateView": IncidentFromTemplateView_a925f0e00babbf0f132057dbed4787e5,

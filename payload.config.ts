@@ -116,6 +116,9 @@ export default buildConfig({
       titleSuffix: ' | Status',
     },
     components: {
+      // Beide zeigen nichts, solange OIDC nicht eingerichtet ist
+      beforeLogin: ['@/components/admin/SSOLoginButton#SSOLoginError'],
+      afterLogin: ['@/components/admin/SSOLoginButton#SSOLoginButton'],
       beforeDashboard: ['@/components/admin/DashboardWidgets#DashboardWidgets', '@/components/admin/SystemInfo#SystemCard'],
       afterNavLinks: [
         '@/components/admin/nav/NavGroups#AvailabilityNavGroup',

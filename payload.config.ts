@@ -50,6 +50,7 @@ import { isDemoMode } from '@/lib/demo'
 import { getServerUrl } from '@/lib/utils'
 import { i18nState } from '@/lib/i18n/state'
 import { withCancelButton, withCancelButtonGlobal } from '@/lib/admin-cancel'
+import { getPayloadSecret } from '@/lib/secret'
 
 const adminLanguage = (i18nState.language in payloadTranslations ? i18nState.language : 'en') as keyof typeof payloadTranslations
 
@@ -168,7 +169,7 @@ export default buildConfig({
       FixedToolbarFeature(),
     ],
   }),
-  secret: process.env.PAYLOAD_SECRET || 'default-secret-change-me',
+  secret: getPayloadSecret(),
   typescript: {
     outputFile: path.resolve(dirname, 'src/payload-types.ts'),
     autoGenerate,

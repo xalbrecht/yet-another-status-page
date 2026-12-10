@@ -15,10 +15,10 @@ Rechtesystem sowie eine vollständig deutsche Oberfläche.
 | Merkmal | Original | Fork |
 |---|---|---|
 | Basis | Version 0.7.0 (08.12.2026) | abgezweigt von Version 0.6.0, die Änderungen aus 0.7.0 sind einzeln übernommen (siehe unten) |
-| Umfang der Änderungen | – | rund 600 Dateien, etwa 51.000 Zeilen hinzugefügt |
+| Umfang der Änderungen | – | rund 600 Dateien, etwa 45.000 Zeilen hinzugefügt |
 | Datenbankmigrationen | 7 | 53 |
 | Browser-Tests (E2E), Dateien | 10 | 60 |
-| Einheitstests, Dateien | – | 147 |
+| Einheitstests, Dateien | – | 149 |
 | Rollen | feste Rolle „Admin“ und ein Redakteur | frei definierbare Rollen mit 19 einzeln vergebbaren Rechten |
 | Sprache | Englisch | Englisch als Vorgabe, Deutsch mitgeliefert, eigene Sprachen per Datei |
 
@@ -99,7 +99,7 @@ Der größte Umbau am Zugriffsmodell.
 
 ## 9. Qualität und Betrieb
 
-- **Tests:** Browser-Tests von 10 auf 60 Dateien, dazu 147 Dateien mit Einheitstests. Die CI wählt die Browser-Tests nach geänderten Pfaden und teilt sie auf zwei Läufe auf.
+- **Tests:** Browser-Tests von 10 auf 60 Dateien, dazu 149 Dateien mit Einheitstests. Die CI wählt die Browser-Tests nach geänderten Pfaden und teilt sie auf zwei Läufe auf.
 - **Prüfungen in der CI:** Typprüfung, Lint, Einheitstests, Prüfung jeder Migration gegen das Schema, Zugriffsschutz der Admin-Routen.
 - **Schrift Inter lokal** eingebunden, ohne Abruf bei einem Dritten.
 - **Abhängigkeiten angehoben:** Next.js 16.5, React 19.3, Payload 3.94, Tailwind 4.3.

@@ -18,9 +18,11 @@ const withMinifiedClassName = <T>(run: () => T): T => {
   }
 }
 
-test('ein einfacher APIError verliert bei leerem Klassennamen seine Meldung (Ursache)', () => {
+// Payload 3.90 verlor die Meldung bei leerem Klassennamen („An unknown error occurred.“), seit 3.94 bleibt sie erhalten.
+// Der Test hält den neuen Stand fest: Kehrt der Fehler zurück, schützt `refusal` weiter.
+test('Payload behält die Meldung eines einfachen APIError auch bei leerem Klassennamen', () => {
   const body = withMinifiedClassName(() => formatErrors(new APIError('Grund', 409)))
-  assert.equal(body.errors[0].message, 'An unknown error occurred.')
+  assert.equal(body.errors[0].message, 'Grund')
 })
 
 test('refusal nennt den Grund auch bei leerem Klassennamen', () => {

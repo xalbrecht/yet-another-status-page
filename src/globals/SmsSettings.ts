@@ -13,7 +13,8 @@ export const SmsSettings: GlobalConfig = {
     hidden: hiddenWithoutRight('settings.manage'),
   },
   access: {
-    read: () => true,
+    // Twilio-Konto und Absender: nur mit Recht lesbar. Server-Code liest über die lokale API ohne Zugriffsprüfung.
+    read: rightAccess('settings.manage'),
     update: rightAccess('settings.manage'),
   },
   fields: [

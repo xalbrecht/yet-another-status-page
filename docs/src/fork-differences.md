@@ -14,9 +14,9 @@ Rechtesystem sowie eine vollständig deutsche Oberfläche.
 
 | Merkmal | Original | Fork |
 |---|---|---|
-| Basis | Version 0.7.0 (08.12.2026) | abgezweigt von Version 0.6.0, Änderungen aus 0.7.0 sind einzeln zu übernehmen (siehe unten) |
+| Basis | Version 0.7.0 (08.12.2026) | abgezweigt von Version 0.6.0, die Änderungen aus 0.7.0 sind einzeln übernommen (siehe unten) |
 | Umfang der Änderungen | – | rund 600 Dateien, etwa 51.000 Zeilen hinzugefügt |
-| Datenbankmigrationen | 11 | 56 |
+| Datenbankmigrationen | 7 | 53 |
 | Browser-Tests (E2E), Dateien | 10 | 60 |
 | Einheitstests, Dateien | – | 147 |
 | Rollen | feste Rolle „Admin“ und ein Redakteur | frei definierbare Rollen mit 19 einzeln vergebbaren Rechten |
@@ -102,15 +102,15 @@ Der größte Umbau am Zugriffsmodell.
 - **Tests:** Browser-Tests von 10 auf 60 Dateien, dazu 147 Dateien mit Einheitstests. Die CI wählt die Browser-Tests nach geänderten Pfaden und teilt sie auf zwei Läufe auf.
 - **Prüfungen in der CI:** Typprüfung, Lint, Einheitstests, Prüfung jeder Migration gegen das Schema, Zugriffsschutz der Admin-Routen.
 - **Schrift Inter lokal** eingebunden, ohne Abruf bei einem Dritten.
-- **Abhängigkeiten angehoben:** Next.js 16.4, React 19.3, Payload 3.90, Tailwind 4.3.
+- **Abhängigkeiten angehoben:** Next.js 16.5, React 19.3, Payload 3.94, Tailwind 4.3.
 - **Dokumentation:** neue Seiten zu Rollen, Lagebild, Verfügbarkeitsbericht, Vorlagen, Pflege des Statusprotokolls, Sprachen, Tests und Browser-Prüfliste.
 
-## Was dem Fork fehlt
+## Stand der Übernahme aus Version 0.7.0
 
-Das Original hat seit dem Abzweig Version 0.7.0 veröffentlicht. Der Fork übernimmt die Änderungen einzeln, weil die Historien nicht zusammenlaufen und ein `git merge` Dutzende Dateien in Konflikt bringt.
+Das Original hat seit dem Abzweig Version 0.7.0 veröffentlicht. Der Fork übernahm die Änderungen einzeln, weil die Historien nicht zusammenlaufen und ein `git merge` Dutzende Dateien in Konflikt bringt. Alle drei Änderungen sind übernommen:
 
-1. **Sicherheitskorrektur:** Der Start verlangt ein echtes `PAYLOAD_SECRET`, und ein unauthentifizierter API-Zugriff ist geschlossen. Im Fork sind die meisten Stellen über das Rechtesystem schon geschlossen. Offen waren das Secret und die SMS-Einstellungen.
-2. **Sicherheitsupdates** für Payload, Next.js und nodemailer.
-3. **SSO-Knopf** auf der Anmeldeseite des Admins.
+1. **Sicherheitskorrektur:** Der Start verlangt ein echtes `PAYLOAD_SECRET`. Ein unauthentifizierter API-Zugriff ist geschlossen. Im Fork waren die meisten Stellen über das Rechtesystem schon geschlossen. Offen waren das Secret und die SMS-Einstellungen, beide sind jetzt geschlossen.
+2. **Sicherheitsupdates** für Payload, Next.js und nodemailer. Der Fork liegt bei Payload 3.94.2, Next.js 16.5.1 und React 19.3.1. Das Original setzt React 19.2.9, der Fork bleibt auf der 19.3-Linie.
+3. **SSO-Knopf** auf der Anmeldeseite des Admins, mit der Spalte `users.sub`. Die Texte folgen der gewählten Sprache.
 
-Der Stand dieser drei Punkte steht im Verlauf der Pull Requests des Forks. Diese Seite führt ihn nach, sobald ein Punkt übernommen ist.
+Die Versionsnummer im Fork bleibt bei 0.6.0. Neue Änderungen des Originals kommen mit der nächsten Version hinzu und werden hier nachgeführt.

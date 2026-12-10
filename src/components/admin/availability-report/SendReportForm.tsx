@@ -1,4 +1,5 @@
 import React from 'react'
+import Link from 'next/link'
 import { useAdminText } from '@/lib/i18n/admin-client'
 
 /**
@@ -106,7 +107,7 @@ export function SendReportForm(props: SendReportFormProps) {
     return (
       <div className="availability-report__send" data-testid="report-send">
         <p className="availability-report__muted">
-          {ta('No recipients entered.')}{settingsLink && <> <a href={SETTINGS_HREF}>{ta('Open the email settings')}</a></>}
+          {ta('No recipients entered.')}{settingsLink && <> <Link href={SETTINGS_HREF}>{ta('Open the email settings')}</Link></>}
         </p>
       </div>
     )

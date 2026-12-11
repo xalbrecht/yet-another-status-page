@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ThemeToggle } from "./ThemeToggle";
 import { cn } from "@/lib/utils";
 import { AutoRefresh } from "./AutoRefresh";
+import { useHelpAvailable } from "@/components/help/HelpAvailable";
 import type { AutoRefreshProps } from "@/lib/auto-refresh";
 
 interface HeaderProps {
@@ -27,6 +28,7 @@ export function Header({
   children,
 }: HeaderProps) {
   const { t } = useTranslation();
+  const helpAvailable = useHelpAvailable();
   const subtitleText = subtitle ?? t("header.subtitle");
   const hasLogo = Boolean(logoLightUrl || logoDarkUrl);
 
@@ -69,6 +71,11 @@ export function Header({
           <p className="hidden text-sm font-medium text-muted-foreground sm:block">{subtitleText}</p>
         </div>
         <div className="flex items-center gap-3">
+          {helpAvailable ? (
+            <Link href="/help" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+              {t("header.help")}
+            </Link>
+          ) : null}
           {children}
           <ThemeToggle />
         </div>

@@ -119,6 +119,26 @@ The referenced secret must contain a key with a full `postgresql://user:password
 
 Files uploaded through the Payload admin land in `/app/public/media`. By default the chart provisions a `5Gi` `ReadWriteOnce` PVC. Increase or disable it via `persistence.size` / `persistence.enabled`. For multi-replica deployments, switch to object storage (e.g. configure `@payloadcms/storage-vercel-blob` via `extraEnv`) or use a `ReadWriteMany` storage class.
 
+### Help folder
+
+The help reads its texts from `HELP_DIR` (default `/app/help`, the short default help of the image). To provide your own texts, mount a volume that holds the folder and point `HELP_DIR` at it. The chart has no value of its own for this, use the generic ones:
+
+```yaml
+extraEnv:
+  - name: HELP_DIR
+    value: /app/help-custom
+extraVolumes:
+  - name: help
+    configMap:
+      name: my-help        # or a persistentVolumeClaim
+extraVolumeMounts:
+  - name: help
+    mountPath: /app/help-custom
+    readOnly: true
+```
+
+A ConfigMap holds only flat file names, so a folder with sub-folders (`de/`, `en/`) needs a volume with a directory tree (for example a PVC or an init container that copies the files). Format of the folder: [Help](../admin/help.md).
+
 ### Interface language
 
 The chart sets `DEFAULT_LANGUAGE` from the value `language`. German and English are built in. Further languages go into `locales.files` (file name → JSON text). The chart stores them in a ConfigMap, mounts it at `/app/locales` and sets `LOCALES_DIR`. The pods restart when the content changes.

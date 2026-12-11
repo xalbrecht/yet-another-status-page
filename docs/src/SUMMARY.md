@@ -24,6 +24,7 @@
 - [Templates](./admin/templates.md)
 - [Notifications](./admin/notifications.md)
 - [Subscribers](./admin/subscribers.md)
+- [Help](./admin/help.md)
 
 # Development
 

@@ -1,6 +1,6 @@
 # Fork und Original
 
-Stand 10.12.2026. Diese Seite beschreibt in großen Blöcken, was dieser Fork gegenüber dem Original
+Stand 11.12.2026. Diese Seite beschreibt in großen Blöcken, was dieser Fork gegenüber dem Original
 ([Hostzero-GmbH/yet-another-status-page](https://github.com/Hostzero-GmbH/yet-another-status-page))
 erweitert. Einzelheiten stehen in den Seiten des Admin-Handbuchs.
 
@@ -15,12 +15,13 @@ Rechtesystem sowie eine vollständig deutsche Oberfläche.
 | Merkmal | Original | Fork |
 |---|---|---|
 | Basis | Version 0.7.0 (08.12.2026) | abgezweigt von Version 0.6.0, die Änderungen aus 0.7.0 sind einzeln übernommen (siehe unten) |
-| Umfang der Änderungen | – | rund 600 Dateien, etwa 45.000 Zeilen hinzugefügt |
+| Umfang der Änderungen | – | rund 630 Dateien, etwa 46.800 Zeilen hinzugefügt |
 | Datenbankmigrationen | 7 | 53 |
-| Browser-Tests (E2E), Dateien | 10 | 60 |
-| Einheitstests, Dateien | – | 149 |
+| Browser-Tests (E2E), Dateien | 10 | 62 |
+| Einheitstests, Dateien | – | 156 |
 | Rollen | feste Rolle „Admin“ und ein Redakteur | frei definierbare Rollen mit 19 einzeln vergebbaren Rechten |
 | Sprache | Englisch | Englisch als Vorgabe, Deutsch mitgeliefert, eigene Sprachen per Datei |
+| Hilfe | – | Kapitel und FAQ auf der Statusseite und im Admin, Texte aus einem Hilfeordner |
 
 ## 1. Startseite mit Lagebild
 
@@ -96,14 +97,15 @@ Der größte Umbau am Zugriffsmodell.
 - **Knopf „Abbrechen“** neben „Speichern“ in jeder Sammlung und jeder Einstellungsseite.
 - **Testdatensätze gekennzeichnet**, **Image-Tag und Build-Datum** sichtbar.
 - **API:** Laufende Wartungen je Dienst erscheinen in der öffentlichen API.
+- **Hilfe:** Kapitel und FAQ auf der Statusseite (`/help`, Link in der Kopfzeile) und im Admin (`/admin/help`, Menügruppe „Hilfe“). Die Texte liegen in einem Hilfeordner (`HELP_DIR`), das Image bringt eine kurze Standardhilfe mit. Im Admin sieht jedes Konto nur die Kapitel, für die es das Recht hat. Siehe [Help](admin/help.md).
 
 ## 9. Qualität und Betrieb
 
-- **Tests:** Browser-Tests von 10 auf 60 Dateien, dazu 149 Dateien mit Einheitstests. Die CI wählt die Browser-Tests nach geänderten Pfaden und teilt sie auf zwei Läufe auf.
+- **Tests:** Browser-Tests von 10 auf 62 Dateien, dazu 156 Dateien mit Einheitstests. Die CI wählt die Browser-Tests nach geänderten Pfaden und teilt sie auf zwei Läufe auf.
 - **Prüfungen in der CI:** Typprüfung, Lint, Einheitstests, Prüfung jeder Migration gegen das Schema, Zugriffsschutz der Admin-Routen.
 - **Schrift Inter lokal** eingebunden, ohne Abruf bei einem Dritten.
 - **Abhängigkeiten angehoben:** Next.js 16.5, React 19.3, Payload 3.94, Tailwind 4.3.
-- **Dokumentation:** neue Seiten zu Rollen, Lagebild, Verfügbarkeitsbericht, Vorlagen, Pflege des Statusprotokolls, Sprachen, Tests und Browser-Prüfliste.
+- **Dokumentation:** neue Seiten zu Rollen, Hilfe, Lagebild, Verfügbarkeitsbericht, Vorlagen, Pflege des Statusprotokolls, Sprachen, Tests und Browser-Prüfliste.
 
 ## Stand der Übernahme aus Version 0.7.0
 

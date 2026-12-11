@@ -298,3 +298,13 @@ After configuring SMTP or Twilio:
 2. **Use HTTPS**: Always deploy behind HTTPS in production
 3. **Secure database**: Use strong passwords and restrict database access
 4. **Regular backups**: Schedule regular database backups
+
+## Help
+
+The help (chapters and FAQ on the status page and in the admin panel) reads its texts from a folder.
+
+| Variable | Meaning | Default |
+|----------|---------|---------|
+| `HELP_DIR` | Directory with the help folder (one sub-folder per language, each with an `index.json`) | `help` in the working directory |
+
+Without a usable folder the server uses the short default help of the image. Format, rights and an example: [Help](../admin/help.md).

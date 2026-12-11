@@ -59,18 +59,36 @@ export function pageImages(md: string): string[] {
   return [...found]
 }
 
-function parseFaq(md: string): { intro: string; items: Array<{ question: string; answerMd: string }> } {
-  const intro: string[] = []
-  const result: Array<{ question: string; lines: string[] }> = []
-  let fence: string | null = null
-  for (const line of md.split(/\r?\n/)) {
-    const marker = /^\s*(```|~~~)/.exec(line)?.[1]
-    if (marker) fence = fence === null ? marker : fence === marker ? null : fence
-    const heading = fence === null ? /^##\s+(.+?)\s*#*\s*$/.exec(line) : null
-    if (heading) result.push({ question: heading[1], lines: [] })
-    else (result.at(-1)?.lines ?? intro).push(line)
+type Token = ReturnType<InstanceType<typeof MarkdownIt>['parse']>[number]
+
+/** Text einer Inline-Zeile ohne Auszeichnung: Texte, Code, Linktexte und Alternativtexte von Bildern. */
+function inlineText(children: Token[] | null): string {
+  const parts: string[] = []
+  for (const child of children ?? []) {
+    if (child.type === 'text' || child.type === 'code_inline') parts.push(child.content)
+    else if (child.type === 'softbreak' || child.type === 'hardbreak') parts.push(' ')
+    else if (child.type === 'image') parts.push(child.content)
   }
-  return { intro: intro.join('\n').trim(), items: result.map(({ question, lines }) => ({ question, answerMd: lines.join('\n').trim() })) }
+  return parts.join('').replace(/\s+/g, ' ').trim()
+}
+
+/**
+ * Zerlegt eine FAQ-Datei an den Überschriften der Ebene 2 auf oberster Ebene, so wie der Renderer sie liest: `##` mit bis zu drei
+ * Leerzeichen Einrückung und Setext-Überschriften (Zeile mit `---` darunter). Codeblöcke, Listen und Zitate zählen nicht.
+ */
+function parseFaq(md: string): { intro: string; items: Array<{ question: string; answerMd: string }> } {
+  const lines = md.split(/\r?\n/)
+  const tokens = new MarkdownIt({ html: false }).parse(md, {})
+  const heads: Array<{ question: string; start: number; end: number }> = []
+  tokens.forEach((token, index) => {
+    if (token.type !== 'heading_open' || token.tag !== 'h2' || token.level !== 0 || !token.map) return
+    heads.push({ question: inlineText(tokens[index + 1]?.children ?? null), start: token.map[0], end: token.map[1] })
+  })
+  const slice = (from: number, to: number) => lines.slice(from, to).join('\n').trim()
+  return {
+    intro: slice(0, heads[0]?.start ?? lines.length),
+    items: heads.map((head, index) => ({ question: head.question, answerMd: slice(head.end, heads[index + 1]?.start ?? lines.length) })),
+  }
 }
 
 /** Fragen und Antworten einer FAQ-Datei: jede Überschrift der Ebene 2 ist eine Frage, der Text bis zur nächsten die Antwort. */
@@ -85,11 +103,7 @@ export function plainText(md: string): string {
   const parts: string[] = []
   for (const token of parser.parse(md, {})) {
     if (token.type === 'fence' || token.type === 'code_block') parts.push(token.content)
-    for (const child of token.children ?? []) {
-      if (child.type === 'text' || child.type === 'code_inline') parts.push(child.content)
-      else if (child.type === 'softbreak' || child.type === 'hardbreak') parts.push(' ')
-      else if (child.type === 'image') parts.push(child.content)
-    }
+    if (token.children) parts.push(inlineText(token.children))
     if (token.type.endsWith('_close')) parts.push(' ')
   }
   return parts.join('').replace(/\s+/g, ' ').trim()

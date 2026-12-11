@@ -1,5 +1,6 @@
 import MarkdownIt from 'markdown-it'
 import type { HelpPageMeta } from './manifest'
+import type { SearchEntry } from './search'
 
 /** Schema am Anfang eines Ziels (`javascript:`, `https:` …). Ohne Schema und ohne `//` ist das Ziel relativ. */
 const SCHEME = /^[a-z][a-z0-9+.-]*:/i
@@ -72,16 +73,8 @@ export function plainText(md: string): string {
   return parts.join('').replace(/\s+/g, ' ').trim()
 }
 
-export type SearchEntry = { id: string; title: string; text: string }
-
 /** Eintrag je Seite für die Suchliste: Kennung, Titel und Klartext. */
 export const searchEntries = (pages: Array<{ meta: HelpPageMeta; markdown: string }>): SearchEntry[] =>
   pages.map(({ meta, markdown }) => ({ id: meta.id, title: meta.title, text: plainText(markdown) }))
 
-const fold = (value: string): string => value.normalize('NFC').toLowerCase()
-
-/** Trifft die Anfrage Titel oder Text? Teilstring ohne Beachtung der Schreibweise, nie ein regulärer Ausdruck. Leere Anfrage trifft alles. */
-export function matches(entry: { title: string; text: string }, query: string): boolean {
-  const needle = fold(query).trim()
-  return needle === '' || fold(entry.title).includes(needle) || fold(entry.text).includes(needle)
-}
+export { matches, type SearchEntry } from './search'

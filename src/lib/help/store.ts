@@ -3,6 +3,8 @@ import { dirname, join, sep } from 'node:path'
 import { can, type RightMatrix } from '@/lib/rights'
 import { rolesOf, type RoleUser } from '@/lib/roles'
 import { parseManifest, type HelpPageMeta } from './manifest'
+import { searchEntries } from './render'
+import type { SearchEntry } from './search'
 
 /** Wer die Hilfe liest: anonym (öffentliche Statusseite) oder ein angemeldetes Konto mit seiner Rechtematrix (Admin-Bereich). */
 export type Viewer = { kind: 'anon' } | { kind: 'user'; user: RoleUser; matrix: RightMatrix }
@@ -104,4 +106,14 @@ export async function readPage(
 export async function resolveAsset(index: HelpIndex, meta: HelpPageMeta, file: string): Promise<string | null> {
   if (file === '' || file.includes('\0') || file.startsWith('/') || file.includes('\\')) return null
   return realInside(dirname(join(index.dir, meta.file)), file)
+}
+
+/**
+ * Suchliste für den Browser: Kennung, Titel und Klartext der Seiten, die der Betrachter sehen darf. Für die Admin-Hilfe ohne Konto
+ * mit Rolle ergibt sie `null` (die Route antwortet dann 401), damit niemand erfährt, ob es Admin-Seiten gibt.
+ */
+export async function buildSearchIndex(index: HelpIndex, audience: HelpAudience, viewer: Viewer): Promise<SearchEntry[] | null> {
+  if (audience === 'admin' && (viewer.kind !== 'user' || rolesOf(viewer.user).length === 0)) return null
+  const pages = await Promise.all(visiblePages(index, audience, viewer).map((meta) => readPage(index, meta.id, audience, viewer)))
+  return searchEntries(pages.filter((page): page is NonNullable<typeof page> => page !== null))
 }

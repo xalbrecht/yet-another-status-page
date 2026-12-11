@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DEFAULT_MATRIX } from '@/lib/rights'
@@ -50,5 +50,25 @@ test('Admin-Suchliste enthält nur Seiten, die das Konto sehen darf', async () =
     assert.ok(!JSON.stringify(servicedesk).includes('geheim'))
     const admin = await buildSearchIndex(index, 'admin', user(['admin']))
     assert.deepEqual(admin?.map((e) => e.id), ['grundlagen', 'konten'])
+  })
+})
+
+/** Issue #372: Die Suchliste liest eine Seite nur neu, wenn sich die Datei geändert hat (Zeitstempel oder Größe). */
+test('Suchliste liest unveränderte Dateien nicht neu und erkennt geänderte', async () => {
+  await withRoot(async (root) => {
+    const file = join(root, 'de/lesen.md')
+    const index = await loadHelpIndex('de', root)
+    const atime = new Date('2026-01-01T00:00:00Z')
+    const mtime = new Date('2026-01-02T00:00:00Z')
+    utimesSync(file, atime, mtime)
+    assert.equal((await buildSearchIndex(index, 'public', anon))?.[0].text, 'Ein öffentlicher Text')
+    // Gleiche Größe und gleicher Zeitstempel: Die Datei gilt als unverändert, der Text kommt aus dem Zwischenspeicher.
+    writeFileSync(file, 'Ein anderer Text..........')
+    assert.equal(statSync(file).size, 26)
+    utimesSync(file, atime, mtime)
+    assert.equal((await buildSearchIndex(index, 'public', anon))?.[0].text, 'Ein öffentlicher Text')
+    // Neuer Zeitstempel: Die Seite wird neu gelesen.
+    utimesSync(file, atime, new Date(mtime.getTime() + 5000))
+    assert.equal((await buildSearchIndex(index, 'public', anon))?.[0].text, 'Ein anderer Text..........')
   })
 })

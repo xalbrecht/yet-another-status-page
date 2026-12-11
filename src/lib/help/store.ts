@@ -3,7 +3,7 @@ import { dirname, join, sep } from 'node:path'
 import { can, type RightMatrix } from '@/lib/rights'
 import { rolesOf, type RoleUser } from '@/lib/roles'
 import { parseManifest, type HelpPageMeta } from './manifest'
-import { pageImages, searchEntries } from './render'
+import { pageImages, plainText } from './render'
 import type { SearchEntry } from './search'
 
 /** Wer die Hilfe liest: anonym (öffentliche Statusseite) oder ein angemeldetes Konto mit seiner Rechtematrix (Admin-Bereich). */
@@ -138,14 +138,38 @@ export async function resolveAsset(index: HelpIndex, meta: HelpPageMeta, file: s
   return realInside(dirname(join(index.dir, meta.file)), file)
 }
 
+/** Klartext je Seitendatei für die Suchliste. Er wird neu gebaut, sobald sich Zeitstempel oder Größe der Datei ändern. */
+const textCache = new Map<string, { mtimeMs: number; size: number; text: string }>()
+
+async function searchText(index: HelpIndex, meta: HelpPageMeta): Promise<string | null> {
+  const path = await realInside(index.dir, meta.file)
+  if (!path) return null
+  try {
+    const { mtimeMs, size } = await stat(path)
+    const cached = textCache.get(path)
+    if (cached && cached.mtimeMs === mtimeMs && cached.size === size) return cached.text
+    const text = plainText(await readFile(path, 'utf8'))
+    textCache.set(path, { mtimeMs, size, text })
+    return text
+  } catch {
+    return null
+  }
+}
+
 /**
  * Suchliste für den Browser: Kennung, Titel und Klartext der Seiten, die der Betrachter sehen darf. Für die Admin-Hilfe ohne Konto
- * mit Rolle ergibt sie `null` (die Route antwortet dann 401), damit niemand erfährt, ob es Admin-Seiten gibt.
+ * mit Rolle ergibt sie `null` (die Route antwortet dann 401), damit niemand erfährt, ob es Admin-Seiten gibt. Die Rechteprüfung läuft
+ * bei jedem Aufruf, nur der Klartext der Dateien kommt aus dem Zwischenspeicher.
  */
 export async function buildSearchIndex(index: HelpIndex, audience: HelpAudience, viewer: Viewer): Promise<SearchEntry[] | null> {
   if (audience === 'admin' && (viewer.kind !== 'user' || rolesOf(viewer.user).length === 0)) return null
-  const pages = await Promise.all(visiblePages(index, audience, viewer).map((meta) => readPage(index, meta.id, audience, viewer)))
-  return searchEntries(pages.filter((page): page is NonNullable<typeof page> => page !== null))
+  const entries = await Promise.all(
+    visiblePages(index, audience, viewer).map(async (meta) => {
+      const text = await searchText(index, meta)
+      return text === null ? null : { id: meta.id, title: meta.title, text }
+    }),
+  )
+  return entries.filter((entry): entry is SearchEntry => entry !== null)
 }
 
 /**

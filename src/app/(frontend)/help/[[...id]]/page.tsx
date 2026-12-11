@@ -41,7 +41,8 @@ export default async function HelpPage({ params, searchParams }: PageProps) {
   const page = await readPage(index, segments?.[0] ?? pages[0].id, 'public', anon)
   if (!page) notFound()
 
-  // Ohne Skript filtert der Server die Kapitelleiste (`?q=`), mit Skript übernimmt der Browser
+  // Der Server filtert die Kapitelleiste nur für einen Deep-Link `?q=`. Beim Tippen filtert der Browser. Ohne Skript gibt es keinen Rückfall,
+  // weil die Seite streamt (`loading.tsx`).
   const hits: string[] = []
   if (query.trim() !== '') {
     for (const meta of pages) {

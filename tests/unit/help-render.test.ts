@@ -1,0 +1,79 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { matches, plainText, renderMarkdown, searchEntries, splitFaq } from '@/lib/help/render'
+
+/** Issue #366: Der Text der Hilfe kommt vom Betreiber und wird auf der öffentlichen Seite ausgeliefert. Nichts daraus darf Skript ausführen. */
+const render = (md: string) => renderMarkdown(md, { assetUrl: (file) => `/api/help/asset/seite/${file}` })
+
+test('rohes HTML erscheint als Text, nicht als Element', () => {
+  const html = render('<script>alert(1)</script>\n\n<img src=x onerror=alert(1)>')
+  assert.ok(!html.includes('<script'), html)
+  assert.ok(!html.includes('<img src=x'), html)
+  assert.ok(html.includes('&lt;script&gt;'), html)
+})
+
+test('Links: nur https, mailto, Anker und relative Ziele bekommen ein href', () => {
+  for (const bad of ['javascript:alert(1)', 'JaVaScRiPt:alert(1)', 'data:text/html;base64,AAA', 'http://example.org', 'vbscript:x', '//example.org/x', 'file:///etc/passwd']) {
+    assert.ok(!/href=/.test(render(`[x](${bad})`)), bad)
+  }
+  assert.match(render('[x](https://example.org)'), /href="https:\/\/example.org"/)
+  assert.match(render('[x](mailto:a@example.org)'), /href="mailto:a@example.org"/)
+  assert.match(render('[x](#abschnitt)'), /href="#abschnitt"/)
+  assert.match(render('[x](andere-seite)'), /href="andere-seite"/)
+})
+
+test('externe Links öffnen in neuem Tab und tragen rel="noopener noreferrer"', () => {
+  const html = render('[x](https://example.org)')
+  assert.match(html, /rel="noopener noreferrer"/)
+  assert.match(html, /target="_blank"/)
+  assert.ok(!/target=/.test(render('[x](#a)')))
+})
+
+test('Bilder: relative Pfade laufen über assetUrl, alle anderen Quellen entfallen', () => {
+  assert.match(render('![Bild](bilder/x.png)'), /src="\/api\/help\/asset\/seite\/bilder\/x\.png"/)
+  assert.match(render('![Bild](./bilder/x.png)'), /src="\/api\/help\/asset\/seite\/bilder\/x\.png"/)
+  for (const bad of ['data:image/png;base64,AAA', 'https://example.org/x.png', '//example.org/x.png', 'javascript:alert(1)']) {
+    assert.ok(!/<img/.test(render(`![Bild](${bad})`)), bad)
+  }
+})
+
+test('splitFaq trennt an Überschriften der Ebene 2, die Einleitung gehört nicht dazu', () => {
+  const faq = splitFaq('Einleitung\n\n## Erste Frage?\nAntwort eins.\n\nNoch ein Absatz.\n\n### Unterpunkt\nDetail\n\n## Zweite Frage?\nAntwort zwei.\n')
+  assert.deepEqual(faq.map((f) => f.question), ['Erste Frage?', 'Zweite Frage?'])
+  assert.equal(faq[0].answerMd, 'Antwort eins.\n\nNoch ein Absatz.\n\n### Unterpunkt\nDetail')
+  assert.equal(faq[1].answerMd, 'Antwort zwei.')
+})
+
+test('splitFaq ohne Überschrift ergibt eine leere Liste, eine ## in einem Codeblock trennt nicht', () => {
+  assert.deepEqual(splitFaq('Nur Text.\n\n# Titel\n'), [])
+  assert.deepEqual(splitFaq(''), [])
+  const faq = splitFaq('## Frage\n```\n## kein Titel\n```\nEnde')
+  assert.equal(faq.length, 1)
+  assert.ok(faq[0].answerMd.includes('## kein Titel'))
+})
+
+test('plainText entfernt Auszeichnung und behält die Wörter', () => {
+  const text = plainText('# Titel\n\nEin **fetter** Satz mit [Link](https://example.org) und `Code`.\n\n- Punkt eins\n- Punkt zwei\n\n![Alt-Text](bild.png)')
+  for (const word of ['Titel', 'fetter', 'Link', 'Code', 'Punkt eins', 'Punkt zwei']) assert.ok(text.includes(word), word)
+  assert.ok(!/[*`#\[\]()]/.test(text), text)
+  assert.ok(!text.includes('https://example.org'), text)
+})
+
+test('searchEntries liefert Kennung, Titel und Klartext je Seite', () => {
+  const meta = { id: 'abo', file: 'abo.md', title: 'Abonnieren', audience: 'public' as const, kind: 'page' as const }
+  assert.deepEqual(searchEntries([{ meta, markdown: 'Ein **Text**.' }]), [{ id: 'abo', title: 'Abonnieren', text: 'Ein Text.' }])
+})
+
+test('matches: Teilstring ohne Beachtung der Schreibweise, Sonderzeichen wörtlich, leere Anfrage trifft alles', () => {
+  const entry = { title: 'Störungen melden', text: 'Rechnung (100%) bei C:\\temp' }
+  assert.equal(matches(entry, 'STÖRUNG'), true)
+  assert.equal(matches(entry, 'melden'), true)
+  assert.equal(matches(entry, '(100%'), true)
+  assert.equal(matches(entry, '\\temp'), true)
+  assert.equal(matches(entry, '(100'), true)
+  assert.equal(matches(entry, '.*'), false)
+  assert.equal(matches(entry, '['), false)
+  assert.equal(matches(entry, 'nichts'), false)
+  assert.equal(matches(entry, ''), true)
+  assert.equal(matches(entry, '   '), true)
+})

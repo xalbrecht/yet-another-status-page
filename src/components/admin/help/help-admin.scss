@@ -1,0 +1,9 @@
+// Admin-Hilfe (Issue #367): bildet die Farbvariablen der Hilfe auf die Payload-Farben ab
+.help-admin .help-root {
+  --help-fg: var(--theme-text);
+  --help-muted: var(--theme-elevation-600);
+  --help-card: var(--theme-elevation-50);
+  --help-border: var(--theme-elevation-150);
+  --help-accent: var(--theme-elevation-100);
+  --help-link: var(--theme-text);
+}

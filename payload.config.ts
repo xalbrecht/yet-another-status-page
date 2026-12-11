@@ -123,6 +123,7 @@ export default buildConfig({
       afterNavLinks: [
         '@/components/admin/nav/NavGroups#AvailabilityNavGroup',
         '@/components/admin/nav/NavGroups#HelpersNavGroup',
+        '@/components/admin/nav/NavGroups#HelpNavGroup',
         '@/components/admin/SystemInfo#SystemNavLine',
       ],
       views: {
@@ -133,6 +134,11 @@ export default buildConfig({
         statusLog: {
           Component: '@/components/admin/status-log#StatusLogAdminView',
           path: '/protokoll-pflege',
+        },
+        help: {
+          Component: '@/components/admin/help#HelpAdminView',
+          // Die Seitenkennung steht als weiterer Pfadteil in der Adresse (`/admin/help/<id>`), Payload gleicht Ansichten ohne `exact` am Anfang ab
+          path: '/help',
         },
         incidentFromTemplate: {
           Component: '@/components/admin/incident-wizard#IncidentFromTemplateView',

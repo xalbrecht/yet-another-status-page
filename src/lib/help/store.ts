@@ -18,8 +18,16 @@ const LOG = '[help]'
 /** Hilfeordner: `HELP_DIR`, sonst `help` im Arbeitsverzeichnis der Anwendung (im Image die Standardhilfe). */
 export const helpRoot = (): string => process.env.HELP_DIR || join(process.cwd(), 'help')
 
-/** Liste je Sprachordner im Speicher, neu gelesen, sobald sich der Zeitstempel von `index.json` ändert (kein Neustart nötig). */
-const cache = new Map<string, { mtimeMs: number; index: HelpIndex }>()
+/**
+ * Liste je Sprachordner im Speicher. Die Inhaltsliste wird neu gelesen, sobald sich ihr Zeitstempel ändert (kein Neustart nötig).
+ * Welche Seitendateien es gibt, prüft der Server alle `RECHECK_MS` neu: Wird ein Volume per Kopie aktualisiert, kommt `index.json`
+ * oft vor den Seitendateien, und eine zu früh gemeldete fehlende Datei soll nicht bis zum Neustart festhängen.
+ */
+type CacheEntry = { mtimeMs: number; checkedAt: number; pages: HelpPageMeta[]; index: HelpIndex }
+const cache = new Map<string, CacheEntry>()
+const RECHECK_MS = 10_000
+/** Ordner, für die schon gemeldet wurde, dass keine Hilfe darin liegt (je Ordner eine Zeile im Log, nicht je Anfrage). */
+const reported = new Set<string>()
 
 const insideOf = (base: string, path: string): boolean => path === base || path.startsWith(base + sep)
 
@@ -33,7 +41,7 @@ async function realInside(base: string, relative: string): Promise<string | null
   }
 }
 
-async function readIndex(language: string, dir: string): Promise<{ mtimeMs: number; index: HelpIndex } | null> {
+async function readIndex(language: string, dir: string, now: number): Promise<HelpIndex | null> {
   const file = join(dir, 'index.json')
   let mtimeMs: number
   try {
@@ -42,34 +50,56 @@ async function readIndex(language: string, dir: string): Promise<{ mtimeMs: numb
     return null
   }
   const key = `${dir}\0${language}`
-  const hit = cache.get(key)
-  if (hit && hit.mtimeMs === mtimeMs) return hit
-  let raw: unknown = null
-  try {
-    raw = JSON.parse(await readFile(file, 'utf8'))
-  } catch (error) {
-    console.warn(`${LOG} ${file} nicht lesbar: ${(error as Error).message}`)
+  let entry = cache.get(key)
+  if (!entry || entry.mtimeMs !== mtimeMs) {
+    let raw: unknown = null
+    try {
+      raw = JSON.parse(await readFile(file, 'utf8'))
+    } catch (error) {
+      console.warn(`${LOG} ${file} nicht lesbar: ${(error as Error).message}`)
+    }
+    const { pages, warnings } = parseManifest(raw)
+    for (const warning of warnings) console.warn(`${LOG} ${file}: ${warning}`)
+    entry = { mtimeMs, checkedAt: Number.NEGATIVE_INFINITY, pages, index: { language, dir, pages: [] } }
+    cache.set(key, entry)
   }
-  const { pages, warnings } = parseManifest(raw)
-  for (const warning of warnings) console.warn(`${LOG} ${file}: ${warning}`)
-  const existing: HelpPageMeta[] = []
-  for (const page of pages) {
-    if (await realInside(dir, page.file)) existing.push(page)
-    else console.warn(`${LOG} ${file}: Seite „${page.id}“ entfällt, Datei „${page.file}“ fehlt oder liegt außerhalb des Ordners`)
+  if (now - entry.checkedAt >= RECHECK_MS) {
+    const existing: HelpPageMeta[] = []
+    for (const page of entry.pages) {
+      if (await realInside(dir, page.file)) existing.push(page)
+      else console.warn(`${LOG} ${file}: Seite „${page.id}“ entfällt, Datei „${page.file}“ fehlt oder liegt außerhalb des Ordners`)
+    }
+    entry.index = { language, dir, pages: existing }
+    entry.checkedAt = now
   }
-  const entry = { mtimeMs, index: { language, dir, pages: existing } }
-  cache.set(key, entry)
-  return entry
+  return entry.index
 }
 
+/** Standardhilfe des Images (`help` im Arbeitsverzeichnis), wenn der Ordner des Betreibers keine Hilfe enthält. */
+const defaultRoot = (): string => join(process.cwd(), 'help')
+
 /**
- * Lädt die Inhaltsliste der Sprache, fehlt der Sprachordner, die von `de`. Ohne Ordner und bei kaputter Datei ist die Liste leer:
- * Die Hilfe ist eine Zugabe und darf die Anwendung nie stoppen.
+ * Lädt die Inhaltsliste der Sprache, fehlt der Sprachordner, die von `de`. Enthält der Ordner des Betreibers (`root`) keine Hilfe,
+ * gilt die Standardhilfe (`fallbackRoot`, `null` schaltet das ab), und das Log nennt den Ordner einmal. Auch ohne beides ist die
+ * Liste leer statt eines Fehlers: Die Hilfe ist eine Zugabe und darf die Anwendung nie stoppen.
  */
-export async function loadHelpIndex(language: string, root: string = helpRoot()): Promise<HelpIndex> {
-  for (const lang of language === FALLBACK_LANGUAGE ? [language] : [language, FALLBACK_LANGUAGE]) {
-    const found = await readIndex(lang, join(root, lang))
-    if (found) return found.index
+export async function loadHelpIndex(
+  language: string,
+  root: string = helpRoot(),
+  fallbackRoot: string | null = defaultRoot(),
+  now: number = Date.now(),
+): Promise<HelpIndex> {
+  const languages = language === FALLBACK_LANGUAGE ? [language] : [language, FALLBACK_LANGUAGE]
+  const roots = fallbackRoot && fallbackRoot !== root ? [root, fallbackRoot] : [root]
+  for (const candidate of roots) {
+    for (const lang of languages) {
+      const found = await readIndex(lang, join(candidate, lang), now)
+      if (found) return found
+    }
+    if (!reported.has(candidate)) {
+      reported.add(candidate)
+      console.warn(`${LOG} keine Hilfe in „${candidate}“ gefunden (erwartet: <Ordner>/${language}/index.json)${candidate === root && roots.length > 1 ? ', es gilt die Standardhilfe' : ''}`)
+    }
   }
   return { language, dir: join(root, language), pages: [] }
 }

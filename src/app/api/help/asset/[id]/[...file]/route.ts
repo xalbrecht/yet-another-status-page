@@ -1,11 +1,10 @@
-import { readFile } from 'node:fs/promises'
 import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import { headers } from 'next/headers'
 import config from '@payload-config'
 import { getTranslators } from '@/lib/i18n/server'
-import { assetContentType, assetHeaders } from '@/lib/help/asset'
-import { loadHelpIndex, resolvePageAsset } from '@/lib/help/store'
+import { loadAsset } from '@/lib/help/serve'
+import { loadHelpIndex } from '@/lib/help/store'
 import { viewerFromHeaders } from '@/lib/help/viewer'
 
 export const dynamic = 'force-dynamic'
@@ -19,20 +18,9 @@ const notFound = () => new NextResponse('Not found', { status: 404 })
  */
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string; file: string[] }> }) {
   const { id, file } = await params
-  const relative = file.join('/')
-  const type = assetContentType(relative)
-  if (!type) return notFound()
   const payload = await getPayload({ config })
   const viewer = await viewerFromHeaders(payload, await headers())
   const index = await loadHelpIndex(getTranslators().lang)
-  const asset = await resolvePageAsset(index, id, relative, viewer)
-  if (!asset) return notFound()
-  try {
-    const body = await readFile(asset.path)
-    return new NextResponse(new Uint8Array(body), {
-      headers: assetHeaders(type, asset.audience),
-    })
-  } catch {
-    return notFound()
-  }
+  const asset = await loadAsset(index, id, file.join('/'), viewer)
+  return asset ? new NextResponse(asset.body, { headers: asset.headers }) : notFound()
 }

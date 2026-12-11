@@ -49,7 +49,7 @@ test('fehlende Sprache fällt auf „de“ zurück, fehlt auch das, ist die List
   try {
     assert.equal((await loadHelpIndex('fr', root)).language, 'de')
     assert.equal((await loadHelpIndex('de', root)).pages.length, 3)
-    const empty = await quiet(() => loadHelpIndex('de', join(root, 'gibt-es-nicht')))
+    const empty = await quiet(() => loadHelpIndex('de', join(root, 'gibt-es-nicht'), null))
     assert.deepEqual(empty.pages, [])
   } finally {
     rmSync(root, { recursive: true, force: true })
@@ -181,6 +181,45 @@ test('resolvePageAsset liefert nur Bilder, die der Text der Seite einbindet, und
     assert.equal(await ok('konten', 'bilder/konten.png', user(['servicedesk'])), false)
     assert.equal(await ok('konten', 'bilder/konten.png', user(['admin'])), true)
     assert.equal(await ok('gibt-es-nicht', 'bilder/offen.png', anon), false)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+/** Befund 2 des Abschluss-Reviews: Ein falscher HELP_DIR darf die Hilfe nicht stillschweigend abschalten. */
+test('fehlt der Hilfeordner, gilt die Standardhilfe, und der Betreiber sieht eine Warnung (je Ordner einmal)', async () => {
+  const fallback = makeRoot(files)
+  const lost = join(tmpdir(), `help-gibt-es-nicht-${Date.now()}`)
+  const messages: string[] = []
+  console.warn = (message: string) => void messages.push(String(message))
+  try {
+    const first = await loadHelpIndex('de', lost, fallback)
+    const second = await loadHelpIndex('de', lost, fallback)
+    assert.deepEqual(first.pages.map((p) => p.id), ['lesen', 'grundlagen', 'konten'])
+    assert.equal(second.pages.length, 3)
+    const hits = messages.filter((m) => m.includes(lost))
+    assert.equal(hits.length, 1, messages.join('\n'))
+  } finally {
+    console.warn = warn
+    rmSync(fallback, { recursive: true, force: true })
+  }
+})
+
+/** Befund 3: Eine Datei, die erst nach der Inhaltsliste auf das Volume kommt, erscheint ohne Neustart und ohne neue Inhaltsliste. */
+test('eine nachgelieferte Seitendatei erscheint nach kurzer Zeit, ohne dass sich index.json ändert', async () => {
+  const root = makeRoot({ ...files, 'de/index.json': index(
+    { id: 'lesen', file: 'lesen.md', title: 'Lesen', audience: 'public' },
+    { id: 'spaet', file: 'spaet.md', title: 'Spät', audience: 'public' },
+  ) })
+  try {
+    const t0 = Date.now()
+    const before = await quiet(() => loadHelpIndex('de', root, null, t0))
+    assert.deepEqual(before.pages.map((p) => p.id), ['lesen'])
+    writeFileSync(join(root, 'de/spaet.md'), '# Spät')
+    const soon = await quiet(() => loadHelpIndex('de', root, null, t0 + 1000))
+    assert.deepEqual(soon.pages.map((p) => p.id), ['lesen'], 'innerhalb der Frist bleibt der Stand')
+    const later = await quiet(() => loadHelpIndex('de', root, null, t0 + 30_000))
+    assert.deepEqual(later.pages.map((p) => p.id), ['lesen', 'spaet'])
   } finally {
     rmSync(root, { recursive: true, force: true })
   }

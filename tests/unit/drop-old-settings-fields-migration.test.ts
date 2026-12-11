@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import pg from 'pg'
 import { drizzle } from 'drizzle-orm/node-postgres'
 import { up, down } from '@/migrations/20261209_400000_drop_old_settings_fields'
+import { dropTestDatabase } from './drop-test-database'
 
 /**
  * Die Migration gegen eine echte PostgreSQL (Issue #318). Läuft nur mit gesetztem `TEST_DATABASE_URL`, sonst übersprungen.
@@ -91,7 +92,7 @@ test('Migration: up entfernt die alten Felder in settings, down stellt sie mit d
     assert.deepEqual(await rows(`select 1 from pg_type where typname = 'enum_settings_report_heat_ended_style'`), [])
   } finally {
     await pool.end()
-    await admin.query(`drop database if exists ${name} with (force)`)
+    await dropTestDatabase(admin, name)
     await admin.end()
   }
 })

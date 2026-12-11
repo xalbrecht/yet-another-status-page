@@ -67,7 +67,8 @@ Pages are Markdown (headings, lists, tables, links, images, code, emphasis).
 
 - **Raw HTML is not rendered.** `<script>` and similar tags are shown as text.
 - **Links** to `https:` and `mailto:` addresses and relative links work. Other schemes (`http:`, `javascript:`, `data:`) stay plain text.
-- **Links between chapters** use the full path of the page: `/help/<id>` on the status page and `/admin/help/<id>` in the admin panel. Headings have no anchors, so a link to a heading does not work.
+- **Links between chapters** point to the Markdown file of the other page, relative to the current file: `[Accounts](konten.md)`, `[Accounts](../konten.md)` from a sub-folder. The server turns it into the address of the page (`/help/<id>` on the status page, `/admin/help/<id>` in the admin panel). Add `#heading-id` to reach a heading: `[Reset a password](konten.md#reset-a-password)`. A link to a page the reader may not see, or to a file that is not in `index.json`, shows only its text without a link. A full path (`/help/<id>`) still works for pages that are public.
+- **Headings have an anchor.** The identifier is the heading text in lower case with letters and digits kept, spaces turned into `-` and other characters removed: `## Reset a password (admin)` becomes `#reset-a-password-admin`. A heading that occurs twice gets `-1`, `-2` for the later ones. Answers on a FAQ page have no anchors, because every answer is rendered on its own.
 - **Images** are relative to the page file (`![Legend](bilder/legende.png)`). Allowed types: `png`, `jpg`, `jpeg`, `gif`, `webp`, `svg`. The server delivers an image only if the text of a page the visitor may see includes it. An image of an `admin` page is never delivered to a visitor who is not signed in. Every other file of the folder (Markdown, JSON, scripts) is never delivered.
 
 ## The FAQ

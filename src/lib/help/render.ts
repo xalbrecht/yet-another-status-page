@@ -26,14 +26,14 @@ export function renderMarkdown(md: string, options: { assetUrl: (file: string) =
   parser.validateLink = linkAllowed
   parser.renderer.rules.image = (tokens, index) => {
     const token = tokens[index]
-    const src = token.attrGet('src') ?? ''
+    const src = String(token.attrGet('src') ?? '')
     if (!isRelative(src)) return ''
     const file = decode(src).replace(/^\.\//, '')
     return `<img src="${parser.utils.escapeHtml(options.assetUrl(file))}" alt="${parser.utils.escapeHtml(token.content)}" loading="lazy">`
   }
   const defaultLinkOpen = parser.renderer.rules.link_open ?? ((tokens, index, opts, _env, self) => self.renderToken(tokens, index, opts))
   parser.renderer.rules.link_open = (tokens, index, opts, env, self) => {
-    const href = tokens[index].attrGet('href') ?? ''
+    const href = String(tokens[index].attrGet('href') ?? '')
     if (/^https:/i.test(href)) {
       tokens[index].attrSet('target', '_blank')
       tokens[index].attrSet('rel', 'noopener noreferrer')
@@ -43,8 +43,8 @@ export function renderMarkdown(md: string, options: { assetUrl: (file: string) =
   return parser.render(md)
 }
 
-/** Fragen und Antworten einer FAQ-Datei: jede Überschrift der Ebene 2 ist eine Frage, der Text bis zur nächsten die Antwort. */
-export function splitFaq(md: string): Array<{ question: string; answerMd: string }> {
+function parseFaq(md: string): { intro: string; items: Array<{ question: string; answerMd: string }> } {
+  const intro: string[] = []
   const result: Array<{ question: string; lines: string[] }> = []
   let fence: string | null = null
   for (const line of md.split(/\r?\n/)) {
@@ -52,10 +52,16 @@ export function splitFaq(md: string): Array<{ question: string; answerMd: string
     if (marker) fence = fence === null ? marker : fence === marker ? null : fence
     const heading = fence === null ? /^##\s+(.+?)\s*#*\s*$/.exec(line) : null
     if (heading) result.push({ question: heading[1], lines: [] })
-    else result.at(-1)?.lines.push(line)
+    else (result.at(-1)?.lines ?? intro).push(line)
   }
-  return result.map(({ question, lines }) => ({ question, answerMd: lines.join('\n').trim() }))
+  return { intro: intro.join('\n').trim(), items: result.map(({ question, lines }) => ({ question, answerMd: lines.join('\n').trim() })) }
 }
+
+/** Fragen und Antworten einer FAQ-Datei: jede Überschrift der Ebene 2 ist eine Frage, der Text bis zur nächsten die Antwort. */
+export const splitFaq = (md: string): Array<{ question: string; answerMd: string }> => parseFaq(md).items
+
+/** Text vor der ersten Frage einer FAQ-Datei (ohne Frage der ganze Text). */
+export const faqIntro = (md: string): string => parseFaq(md).intro
 
 /** Text ohne Auszeichnung für die Suche. Linkziele und Bildquellen zählen nicht, Alternativtexte und Linktexte schon. */
 export function plainText(md: string): string {

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { matches, plainText, renderMarkdown, searchEntries, splitFaq } from '@/lib/help/render'
+import { faqIntro, matches, plainText, renderMarkdown, searchEntries, splitFaq } from '@/lib/help/render'
 
 /** Issue #366: Der Text der Hilfe kommt vom Betreiber und wird auf der öffentlichen Seite ausgeliefert. Nichts daraus darf Skript ausführen. */
 const render = (md: string) => renderMarkdown(md, { assetUrl: (file) => `/api/help/asset/seite/${file}` })
@@ -76,4 +76,10 @@ test('matches: Teilstring ohne Beachtung der Schreibweise, Sonderzeichen wörtli
   assert.equal(matches(entry, 'nichts'), false)
   assert.equal(matches(entry, ''), true)
   assert.equal(matches(entry, '   '), true)
+})
+
+test('faqIntro liefert den Text vor der ersten Frage, ohne Frage den ganzen Text', () => {
+  assert.equal(faqIntro('Einleitung.\n\n## Frage\nAntwort'), 'Einleitung.')
+  assert.equal(faqIntro('## Frage\nAntwort'), '')
+  assert.equal(faqIntro('Nur Text.'), 'Nur Text.')
 })

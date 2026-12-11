@@ -11,7 +11,7 @@ type Props = {
   currentId: string
   /** Abruf der Suchliste (rechtegefiltert vom Server), erst beim ersten Fokus im Suchfeld. */
   searchUrl: string
-  /** Anfrage und Treffer, die der Server ohne Skript schon bestimmt hat (`?q=`). */
+  /** Anfrage und Treffer, die der Server für einen Deep-Link `?q=` schon bestimmt hat. */
   initialQuery: string
   initialHits: string[]
   action: string
@@ -19,7 +19,7 @@ type Props = {
 }
 
 /**
- * Kapitelleiste mit Suche (Issue #366). Ohne Skript ist die Suche ein Formular (`?q=`), der Server filtert. Mit Skript holt der Browser
+ * Kapitelleiste mit Suche (Issue #366). Ein Deep-Link `?q=` filtert auf dem Server. Der Browser holt
  * beim ersten Fokus die Suchliste und filtert beim Tippen sofort. Die Liste enthält nur Seiten, die das Konto sehen darf.
  */
 export function HelpNav({ pages, currentId, searchUrl, initialQuery, initialHits, action, labels }: Props) {

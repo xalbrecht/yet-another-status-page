@@ -12,7 +12,7 @@ export type HelpLayoutProps = {
   note?: string
   searchUrl: string
   query: string
-  /** Seiten, die der Server für `query` schon bestimmt hat (Rückfall ohne Skript). */
+  /** Seiten, die der Server für `query` schon bestimmt hat (Deep-Link `?q=`). */
   hits: string[]
   /** Pfad der Hilfe, an den das Suchformular sendet (`/help`). */
   action: string

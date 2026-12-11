@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { faqIntro, matches, pageImages, plainText, renderMarkdown, searchEntries, splitFaq } from '@/lib/help/render'
+import { chapterLinks, faqIntro, matches, pageImages, plainText, renderMarkdown, searchEntries, splitFaq } from '@/lib/help/render'
 
 /** Issue #366: Der Text der Hilfe kommt vom Betreiber und wird auf der öffentlichen Seite ausgeliefert. Nichts daraus darf Skript ausführen. */
 const render = (md: string) => renderMarkdown(md, { assetUrl: (file) => `/api/help/asset/seite/${file}` })
@@ -123,4 +123,68 @@ test('splitFaq: Zeilenenden CRLF, Schlussmarkierung und Unterüberschriften blei
   const faq = splitFaq('## Frage ##\r\nAntwort\r\n\r\n### Unter\r\nDetail\r\n')
   assert.equal(faq[0].question, 'Frage')
   assert.ok(faq[0].answerMd.includes('### Unter'))
+})
+
+/** Issue #376: Verweise zwischen Kapiteln und Anker an Überschriften. */
+const pages = [
+  { id: 'start', file: 'start.md' },
+  { id: 'konten', file: 'konten.md' },
+  { id: 'tiefer', file: 'kapitel/tiefer.md' },
+]
+const renderAt = (md: string, file: string, options: { anchors?: boolean } = {}) =>
+  renderMarkdown(md, { assetUrl: (f) => f, links: chapterLinks(pages, file, '/help'), ...options })
+
+test('Kapitelverweis: *.md-Ziele werden zur Adresse der Seite, ein Anker bleibt erhalten', () => {
+  assert.match(renderAt('[x](konten.md)', 'start.md'), /href="\/help\/konten"/)
+  assert.match(renderAt('[x](./konten.md)', 'start.md'), /href="\/help\/konten"/)
+  assert.match(renderAt('[x](konten.md#passwort-ändern)', 'start.md'), /href="\/help\/konten#passwort-%C3%A4ndern"/)
+  assert.match(renderAt('[x](KONTEN.md)', 'start.md'), /^<p>x<\/p>/)
+})
+
+test('Kapitelverweis: das Ziel gilt relativ zur Datei der Seite, auch in Unterordnern', () => {
+  assert.match(renderAt('[x](../konten.md)', 'kapitel/tiefer.md'), /href="\/help\/konten"/)
+  assert.match(renderAt('[x](tiefer.md)', 'kapitel/anders.md'), /href="\/help\/tiefer"/)
+  assert.match(renderAt('[x](kapitel/tiefer.md)', 'start.md'), /href="\/help\/tiefer"/)
+  assert.ok(!/href=/.test(renderAt('[x](../../konten.md)', 'kapitel/tiefer.md')))
+})
+
+test('Kapitelverweis: ein Ziel ohne sichtbare Seite bleibt Text ohne Link', () => {
+  const html = renderAt('Siehe [**Admin**-Kapitel](geheim.md#x) hier.', 'start.md')
+  assert.ok(!/href=|<a/.test(html), html)
+  assert.match(html, /Siehe <strong>Admin<\/strong>-Kapitel hier\./)
+})
+
+test('Kapitelverweis: andere Ziele bleiben unverändert', () => {
+  const html = renderAt('[a](https://example.org) [b](#abschnitt) [c](bilder/x.png) [d](javascript:alert(1)) [e](mailto:a@example.org)', 'start.md')
+  assert.match(html, /href="https:\/\/example.org"/)
+  assert.match(html, /href="#abschnitt"/)
+  assert.match(html, /href="bilder\/x.png"/)
+  assert.ok(!/href="javascript:/.test(html), html)
+  assert.match(html, /href="mailto:a@example.org"/)
+})
+
+test('Kapitelverweis: der Rückgabewert einer Seitenliste führt nur zu den übergebenen Seiten', () => {
+  const links = chapterLinks([{ id: 'a b', file: 'a.md' }], 'a.md', '/admin/help')
+  assert.equal(links.hrefFor('a.md'), '/admin/help/a%20b')
+  assert.equal(links.hrefFor('b.md'), null)
+})
+
+test('Anker: Überschriften bekommen eine id aus ihrem Text', () => {
+  const html = render('# Passwort ändern\n\n## Über uns: Die Konten (neu)!\n\n### **Fett** und `Code`')
+  assert.match(html, /<h1 id="passwort-ändern">/)
+  assert.match(html, /<h2 id="über-uns-die-konten-neu">/)
+  assert.match(html, /<h3 id="fett-und-code">/)
+})
+
+test('Anker: gleiche Überschriften werden durchnummeriert, leere und reservierte Namen bekommen keine Doppelung', () => {
+  const html = render('## Titel\n\n## Titel\n\n## Titel\n\n## !!!\n\n## Help Search')
+  assert.match(html, /<h2 id="titel">/)
+  assert.match(html, /<h2 id="titel-1">/)
+  assert.match(html, /<h2 id="titel-2">/)
+  assert.ok(!/<h2 id="">/.test(html) && !/<h2 id="help-search">/.test(html), html)
+  assert.match(html, /<h2 id="help-search-1">/)
+})
+
+test('Anker: in den Antworten einer FAQ-Seite werden keine ids vergeben', () => {
+  assert.ok(!/id=/.test(renderAt('### Unterpunkt\nText', 'start.md', { anchors: false })))
 })

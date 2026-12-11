@@ -10,7 +10,7 @@ import { getSettings } from '@/lib/payload'
 import { getMediaUrl } from '@/lib/utils'
 import { loadHelpIndex, readPage, visiblePages, type Viewer } from '@/lib/help/store'
 import { matches } from '@/lib/help/search'
-import { faqIntro, plainText, renderMarkdown, splitFaq } from '@/lib/help/render'
+import { chapterLinks, faqIntro, plainText, renderMarkdown, splitFaq } from '@/lib/help/render'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -51,6 +51,7 @@ export default async function HelpPage({ params, searchParams }: PageProps) {
   }
 
   const assetUrl = (file: string) => `/api/help/asset/${encodeURIComponent(page.meta.id)}/${file.split('/').map(encodeURIComponent).join('/')}`
+  const links = chapterLinks(pages, page.meta.file, '/help')
   const faq = page.meta.kind === 'faq' ? splitFaq(page.markdown) : []
   const intro = page.meta.kind === 'faq' ? faqIntro(page.markdown) : page.markdown
   const settings = await getSettings()
@@ -69,8 +70,8 @@ export default async function HelpPage({ params, searchParams }: PageProps) {
           pages={pages.map((meta) => ({ id: meta.id, title: meta.title, href: `/help/${meta.id}` }))}
           currentId={page.meta.id}
           title={page.meta.title}
-          html={renderMarkdown(intro, { assetUrl })}
-          faq={faq.map((item) => ({ question: item.question, html: renderMarkdown(item.answerMd, { assetUrl }) }))}
+          html={renderMarkdown(intro, { assetUrl, links })}
+          faq={faq.map((item) => ({ question: item.question, html: renderMarkdown(item.answerMd, { assetUrl, links, anchors: false }) }))}
           searchUrl="/api/help/search-index?audience=public"
           query={query}
           hits={hits}

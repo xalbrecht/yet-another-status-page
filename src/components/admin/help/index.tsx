@@ -9,7 +9,7 @@ import { getTranslators } from '@/lib/i18n/server'
 import { matrixFor } from '@/lib/rights-store'
 import type { RoleUser } from '@/lib/roles'
 import { matches } from '@/lib/help/search'
-import { faqIntro, plainText, renderMarkdown, splitFaq } from '@/lib/help/render'
+import { chapterLinks, faqIntro, plainText, renderMarkdown, splitFaq } from '@/lib/help/render'
 import { loadHelpIndex, readPage, visiblePages, type Viewer } from '@/lib/help/store'
 import './help-admin.scss'
 
@@ -49,6 +49,7 @@ export async function HelpAdminView({ initPageResult, params, searchParams }: Ad
   }
 
   const assetUrl = (file: string) => `/api/help/asset/${encodeURIComponent(page.meta.id)}/${file.split('/').map(encodeURIComponent).join('/')}`
+  const links = chapterLinks(pages, page.meta.file, BASE)
   const faq = page.meta.kind === 'faq' ? splitFaq(page.markdown) : []
   const intro = page.meta.kind === 'faq' ? faqIntro(page.markdown) : page.markdown
 
@@ -69,8 +70,8 @@ export async function HelpAdminView({ initPageResult, params, searchParams }: Ad
             pages={pages.map((meta) => ({ id: meta.id, title: meta.title, href: `${BASE}/${meta.id}` }))}
             currentId={page.meta.id}
             title={page.meta.title}
-            html={renderMarkdown(intro, { assetUrl })}
-            faq={faq.map((item) => ({ question: item.question, html: renderMarkdown(item.answerMd, { assetUrl }) }))}
+            html={renderMarkdown(intro, { assetUrl, links })}
+            faq={faq.map((item) => ({ question: item.question, html: renderMarkdown(item.answerMd, { assetUrl, links, anchors: false }) }))}
             searchUrl="/api/help/search-index?audience=admin"
             query={query}
             hits={hits}

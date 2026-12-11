@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, utimesSync, writeFileSync 
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DEFAULT_MATRIX } from '@/lib/rights'
-import { loadHelpIndex, readPage, resolveAsset, visiblePages, type Viewer } from '@/lib/help/store'
+import { loadHelpIndex, readPage, resolveAsset, resolvePageAsset, visiblePages, type Viewer } from '@/lib/help/store'
 
 /** Issue #366: Der Hilfeordner kommt vom Betreiber. Fehler darin dürfen nie die Anwendung stoppen und nie eine Seite preisgeben. */
 const warn = console.warn
@@ -147,6 +147,40 @@ test('resolveAsset bleibt im Ordner der Seite: „..“, Kodierung, absolute Pfa
     for (const file of ['../index.json', '../geheim.txt', '%2e%2e/geheim.txt', '/etc/passwd', 'link.png', 'gibt-es-nicht.png', 'a\0b.png', '']) {
       assert.equal(await resolveAsset(loaded, konten, file), null, JSON.stringify(file))
     }
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+/** Befund der Sicherheitsprüfung zu Issue #366: Eine Seite im Wurzelordner der Sprache darf nicht jedes Bild darunter abrufen. */
+test('resolvePageAsset liefert nur Bilder, die der Text der Seite einbindet, und nur für sichtbare Seiten', async () => {
+  const root = makeRoot({
+    'de/index.json': index(
+      { id: 'lesen', file: 'lesen.md', title: 'Lesen', audience: 'public' },
+      { id: 'grundlagen', file: 'grundlagen.md', title: 'Grundlagen', audience: 'admin' },
+      { id: 'konten', file: 'konten.md', title: 'Konten', audience: 'admin', right: 'users.manage' },
+    ),
+    'de/lesen.md': '![Offen](bilder/offen.png)',
+    'de/grundlagen.md': '![Alle Konten](./bilder/grundlagen.png)',
+    'de/konten.md': '![Nur Konten](bilder/konten.png)\n\n![Offen](bilder/offen.png)',
+    'de/bilder/offen.png': 'P1',
+    'de/bilder/grundlagen.png': 'P2',
+    'de/bilder/konten.png': 'P3',
+  })
+  try {
+    const loaded = await loadHelpIndex('de', root)
+    const ok = async (id: string, file: string, viewer: Viewer) => (await resolvePageAsset(loaded, id, file, viewer)) !== null
+    // öffentliche Seite: nur ihr eigenes Bild, nicht die Bilder der Admin-Seiten im selben Ordner
+    assert.equal(await ok('lesen', 'bilder/offen.png', anon), true)
+    assert.equal(await ok('lesen', 'bilder/konten.png', anon), false)
+    assert.equal(await ok('lesen', 'bilder/grundlagen.png', anon), false)
+    // Admin-Seiten: anonym nie, mit Rolle nur das eigene Bild, mit Recht auch die Bilder der Seite mit Recht
+    assert.equal(await ok('grundlagen', 'bilder/grundlagen.png', anon), false)
+    assert.equal(await ok('grundlagen', 'bilder/grundlagen.png', user(['servicedesk'])), true)
+    assert.equal(await ok('grundlagen', 'bilder/konten.png', user(['servicedesk'])), false)
+    assert.equal(await ok('konten', 'bilder/konten.png', user(['servicedesk'])), false)
+    assert.equal(await ok('konten', 'bilder/konten.png', user(['admin'])), true)
+    assert.equal(await ok('gibt-es-nicht', 'bilder/offen.png', anon), false)
   } finally {
     rmSync(root, { recursive: true, force: true })
   }

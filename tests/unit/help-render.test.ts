@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { faqIntro, matches, plainText, renderMarkdown, searchEntries, splitFaq } from '@/lib/help/render'
+import { faqIntro, matches, pageImages, plainText, renderMarkdown, searchEntries, splitFaq } from '@/lib/help/render'
 
 /** Issue #366: Der Text der Hilfe kommt vom Betreiber und wird auf der öffentlichen Seite ausgeliefert. Nichts daraus darf Skript ausführen. */
 const render = (md: string) => renderMarkdown(md, { assetUrl: (file) => `/api/help/asset/seite/${file}` })
@@ -82,4 +82,10 @@ test('faqIntro liefert den Text vor der ersten Frage, ohne Frage den ganzen Text
   assert.equal(faqIntro('Einleitung.\n\n## Frage\nAntwort'), 'Einleitung.')
   assert.equal(faqIntro('## Frage\nAntwort'), '')
   assert.equal(faqIntro('Nur Text.'), 'Nur Text.')
+})
+
+test('pageImages nennt die relativen Bilder des Textes, ohne ./ und dekodiert, nicht die fremden Quellen', () => {
+  const md = '![a](bilder/x.png) und ![b](./bilder/y%20z.png)\n\n![c](https://example.org/c.png) ![d](data:image/png;base64,AAA) ![e](//example.org/e.png)\n\n[Link](bilder/link.png)'
+  assert.deepEqual(pageImages(md).sort(), ['bilder/x.png', 'bilder/y z.png'])
+  assert.deepEqual(pageImages('Kein Bild'), [])
 })

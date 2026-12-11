@@ -43,6 +43,22 @@ export function renderMarkdown(md: string, options: { assetUrl: (file: string) =
   return parser.render(md)
 }
 
+/** Relative Bilder, die der Text einbindet (ohne `./`, dekodiert). Nur diese Dateien darf die Bildroute für die Seite ausliefern. */
+export function pageImages(md: string): string[] {
+  const found = new Set<string>()
+  const walk = (tokens: ReturnType<InstanceType<typeof MarkdownIt>['parse']>) => {
+    for (const token of tokens) {
+      if (token.type === 'image') {
+        const src = String(token.attrGet('src') ?? '')
+        if (isRelative(src)) found.add(decode(src).replace(/^\.\//, ''))
+      }
+      if (token.children) walk(token.children)
+    }
+  }
+  walk(new MarkdownIt({ html: false }).parse(md, {}))
+  return [...found]
+}
+
 function parseFaq(md: string): { intro: string; items: Array<{ question: string; answerMd: string }> } {
   const intro: string[] = []
   const result: Array<{ question: string; lines: string[] }> = []

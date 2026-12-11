@@ -3,7 +3,7 @@ import { dirname, join, sep } from 'node:path'
 import { can, type RightMatrix } from '@/lib/rights'
 import { rolesOf, type RoleUser } from '@/lib/roles'
 import { parseManifest, type HelpPageMeta } from './manifest'
-import { searchEntries } from './render'
+import { pageImages, searchEntries } from './render'
 import type { SearchEntry } from './search'
 
 /** Wer die Hilfe liest: anonym (öffentliche Statusseite) oder ein angemeldetes Konto mit seiner Rechtematrix (Admin-Bereich). */
@@ -116,4 +116,17 @@ export async function buildSearchIndex(index: HelpIndex, audience: HelpAudience,
   if (audience === 'admin' && (viewer.kind !== 'user' || rolesOf(viewer.user).length === 0)) return null
   const pages = await Promise.all(visiblePages(index, audience, viewer).map((meta) => readPage(index, meta.id, audience, viewer)))
   return searchEntries(pages.filter((page): page is NonNullable<typeof page> => page !== null))
+}
+
+/**
+ * Pfad eines Bildes für eine Seite (Bildroute). Gilt nur, wenn der Betrachter die Seite sehen darf und der Text der Seite das Bild
+ * einbindet: Eine Seite im Wurzelordner der Sprache erreicht sonst jedes Bild darunter, auch die der Admin-Seiten.
+ */
+export async function resolvePageAsset(index: HelpIndex, id: string, file: string, viewer: Viewer): Promise<{ path: string; audience: HelpAudience } | null> {
+  const meta = index.pages.find((page) => page.id === id)
+  if (!meta) return null
+  const page = await readPage(index, id, meta.audience, viewer)
+  if (!page || !pageImages(page.markdown).includes(file)) return null
+  const path = await resolveAsset(index, meta, file)
+  return path ? { path, audience: meta.audience } : null
 }

@@ -84,6 +84,15 @@ test('faqIntro liefert den Text vor der ersten Frage, ohne Frage den ganzen Text
   assert.equal(faqIntro('Nur Text.'), 'Nur Text.')
 })
 
+/** Issue #373: Der Browser löst `..` in der Bildadresse selbst auf, die Bildroute muss denselben Pfad kennen. */
+test('Bildpfade mit „..“ werden aufgelöst, Pfade aus dem Ordner heraus abgelehnt', () => {
+  assert.deepEqual(pageImages('![a](a/../b.png) ![b](./a/./c.png) ![c](a/b/../../d.png)').sort(), ['b.png', 'a/c.png', 'd.png'].sort())
+  assert.deepEqual(pageImages('![x](../geheim.png) ![y](a/../../geheim.png) ![z](%2e%2e/geheim.png) ![w](a\\..\\..\\geheim.png)'), [])
+  const html = render('![a](a/../b.png)')
+  assert.ok(html.includes('src="/api/help/asset/seite/b.png"'), html)
+  for (const bad of ['../geheim.png', 'a/../../geheim.png', '%2e%2e/geheim.png']) assert.ok(!/<img/.test(render(`![x](${bad})`)), bad)
+})
+
 test('pageImages nennt die relativen Bilder des Textes, ohne ./ und dekodiert, nicht die fremden Quellen', () => {
   const md = '![a](bilder/x.png) und ![b](./bilder/y%20z.png)\n\n![c](https://example.org/c.png) ![d](data:image/png;base64,AAA) ![e](//example.org/e.png)\n\n[Link](bilder/link.png)'
   assert.deepEqual(pageImages(md).sort(), ['bilder/x.png', 'bilder/y z.png'])

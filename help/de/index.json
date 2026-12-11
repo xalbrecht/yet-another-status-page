@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "pages": [
+    { "id": "lesen", "file": "lesen.md", "title": "Statusseite lesen", "audience": "public" },
+    { "id": "faq", "file": "faq.md", "title": "Häufige Fragen", "audience": "public", "kind": "faq" },
+    { "id": "grundlagen", "file": "grundlagen.md", "title": "Grundlagen der Administration", "audience": "admin" },
+    { "id": "konten", "file": "konten.md", "title": "Benutzerkonten und Rechte", "audience": "admin", "right": "users.manage" }
+  ]
+}

@@ -1,3 +1,4 @@
+import { posix } from 'node:path'
 import MarkdownIt from 'markdown-it'
 import type { HelpPageMeta } from './manifest'
 import type { SearchEntry } from './search'
@@ -15,6 +16,17 @@ const decode = (value: string): string => {
   } catch {
     return value
   }
+}
+
+/**
+ * Pfad eines relativen Bildes im Ordner der Seite: dekodiert, `.` und `..` aufgelöst (der Browser tut das mit der Bildadresse ebenso),
+ * ohne `./` am Anfang. `null`, wenn der Pfad aus dem Ordner herausführt, absolut ist oder einen Rückwärtsschrägstrich oder Steuerzeichen enthält.
+ */
+function imagePath(src: string): string | null {
+  const path = decode(src)
+  if (path.startsWith('/') || path.includes('\\') || path.includes('\0')) return null
+  const normal = posix.normalize(path)
+  return normal === '.' || normal === '..' || normal.startsWith('../') ? null : normal
 }
 
 /** Verweise zwischen Kapiteln: Datei der aktuellen Seite und Adresse je Seitendatei (`null`, wenn der Leser die Seite nicht sehen darf). */
@@ -56,7 +68,8 @@ export function renderMarkdown(md: string, options: { assetUrl: (file: string) =
     const token = tokens[index]
     const src = String(token.attrGet('src') ?? '')
     if (!isRelative(src)) return ''
-    const file = decode(src).replace(/^\.\//, '')
+    const file = imagePath(src)
+    if (file === null) return ''
     return `<img src="${parser.utils.escapeHtml(options.assetUrl(file))}" alt="${parser.utils.escapeHtml(token.content)}" loading="lazy">`
   }
   const defaultLinkOpen = parser.renderer.rules.link_open ?? ((tokens, index, opts, _env, self) => self.renderToken(tokens, index, opts))
@@ -117,7 +130,8 @@ export function pageImages(md: string): string[] {
     for (const token of tokens) {
       if (token.type === 'image') {
         const src = String(token.attrGet('src') ?? '')
-        if (isRelative(src)) found.add(decode(src).replace(/^\.\//, ''))
+        const file = isRelative(src) ? imagePath(src) : null
+        if (file !== null) found.add(file)
       }
       if (token.children) walk(token.children)
     }

@@ -3,6 +3,8 @@ import { NavGroup } from '@payloadcms/ui'
 import type { Payload } from 'payload'
 import { adminMenuVisibility } from '@/lib/admin-menu'
 import { ta } from '@/lib/i18n/admin'
+import { getTranslators } from '@/lib/i18n/server'
+import { loadHelpIndex, visiblePages } from '@/lib/help/store'
 import { matrixFor } from '@/lib/rights-store'
 import type { RoleUser } from '@/lib/roles'
 import { NavItem } from './NavItem'
@@ -52,6 +54,23 @@ export const HelpersNavGroup: React.FC<NavProps> = async ({ user, payload }) => 
       <NavGroup label={label} isOpen={groups[label]?.open ?? false}>
         {visible.statusLog && <NavItem id="nav-service-status-events" href="/admin/collections/service-status-events">{ta('Status log')}</NavItem>}
         {visible.recompute && <NavItem id="nav-recompute" href="/admin/protokoll-pflege">{ta('Recalculate old incidents')}</NavItem>}
+      </NavGroup>
+    </div>
+  )
+}
+
+/** Gruppe „Hilfe“ (Issue #367). Fehlt, wenn das Konto keine Admin-Hilfeseite sehen darf (keine Rolle, kein Recht oder kein Hilfeordner). */
+export const HelpNavGroup: React.FC<NavProps> = async ({ user, payload }) => {
+  if (!user) return null
+  const viewer = { kind: 'user' as const, user, matrix: await matrixFor({ payload }) }
+  const pages = visiblePages(await loadHelpIndex(getTranslators().lang), 'admin', viewer)
+  if (pages.length === 0) return null
+  const label = ta('Help')
+  const groups = await openState(payload, user)
+  return (
+    <div className="nav-custom nav-custom--help">
+      <NavGroup label={label} isOpen={groups[label]?.open ?? false}>
+        <NavItem id="nav-help" href="/admin/help">{ta('Manual and FAQ')}</NavItem>
       </NavGroup>
     </div>
   )

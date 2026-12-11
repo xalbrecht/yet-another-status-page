@@ -67,6 +67,7 @@
     "src/components/admin/status-log/**": ["@statusprotokoll"],
     "src/components/admin/update-template/**": ["@vorlagen", "@stoerungen", "@wartungen"],
     "src/components/admin/group-icon-field/**": ["@dienste"],
+    "src/components/admin/help/**": ["@system"],
     "src/components/admin/ServiceChoices*": ["@admin", "@stoerungen", "@dienste"],
     "src/components/admin/Service*": ["@dienste"],
     "src/components/admin/nav/**": ["@system"],

@@ -25,12 +25,14 @@ import { RecalculateLink as RecalculateLink_1fd4d690d50fd1620b62d4c8059c2208 } f
 import { SSOLoginButton as SSOLoginButton_ac0dd14361e95cb25c4148a8231b8df7 } from '@/components/admin/SSOLoginButton'
 import { AvailabilityNavGroup as AvailabilityNavGroup_41ce3692e6fe5cf4fbab0367638791a7 } from '@/components/admin/nav/NavGroups'
 import { HelpersNavGroup as HelpersNavGroup_41ce3692e6fe5cf4fbab0367638791a7 } from '@/components/admin/nav/NavGroups'
+import { HelpNavGroup as HelpNavGroup_41ce3692e6fe5cf4fbab0367638791a7 } from '@/components/admin/nav/NavGroups'
 import { SystemNavLine as SystemNavLine_46c0d64f8848b895e6aede541fc021c5 } from '@/components/admin/SystemInfo'
 import { DashboardWidgets as DashboardWidgets_55e8c9f1aba7d352d950aef48719be05 } from '@/components/admin/DashboardWidgets'
 import { SystemCard as SystemCard_46c0d64f8848b895e6aede541fc021c5 } from '@/components/admin/SystemInfo'
 import { SSOLoginError as SSOLoginError_ac0dd14361e95cb25c4148a8231b8df7 } from '@/components/admin/SSOLoginButton'
 import { AvailabilityReportView as AvailabilityReportView_5550af07d623cc41d27945af83527692 } from '@/components/admin/availability-report'
 import { StatusLogAdminView as StatusLogAdminView_99d04bdba5865d3d3bff5f4a304dc81d } from '@/components/admin/status-log'
+import { HelpAdminView as HelpAdminView_db236153f8435cad23f52aea5f0c0e6c } from '@/components/admin/help'
 import { IncidentFromTemplateView as IncidentFromTemplateView_a925f0e00babbf0f132057dbed4787e5 } from '@/components/admin/incident-wizard'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { VercelBlobClientUploadHandler as VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e } from '@payloadcms/storage-vercel-blob/client'
@@ -64,12 +66,14 @@ export const importMap = {
   "@/components/admin/SSOLoginButton#SSOLoginButton": SSOLoginButton_ac0dd14361e95cb25c4148a8231b8df7,
   "@/components/admin/nav/NavGroups#AvailabilityNavGroup": AvailabilityNavGroup_41ce3692e6fe5cf4fbab0367638791a7,
   "@/components/admin/nav/NavGroups#HelpersNavGroup": HelpersNavGroup_41ce3692e6fe5cf4fbab0367638791a7,
+  "@/components/admin/nav/NavGroups#HelpNavGroup": HelpNavGroup_41ce3692e6fe5cf4fbab0367638791a7,
   "@/components/admin/SystemInfo#SystemNavLine": SystemNavLine_46c0d64f8848b895e6aede541fc021c5,
   "@/components/admin/DashboardWidgets#DashboardWidgets": DashboardWidgets_55e8c9f1aba7d352d950aef48719be05,
   "@/components/admin/SystemInfo#SystemCard": SystemCard_46c0d64f8848b895e6aede541fc021c5,
   "@/components/admin/SSOLoginButton#SSOLoginError": SSOLoginError_ac0dd14361e95cb25c4148a8231b8df7,
   "@/components/admin/availability-report#AvailabilityReportView": AvailabilityReportView_5550af07d623cc41d27945af83527692,
   "@/components/admin/status-log#StatusLogAdminView": StatusLogAdminView_99d04bdba5865d3d3bff5f4a304dc81d,
+  "@/components/admin/help#HelpAdminView": HelpAdminView_db236153f8435cad23f52aea5f0c0e6c,
   "@/components/admin/incident-wizard#IncidentFromTemplateView": IncidentFromTemplateView_a925f0e00babbf0f132057dbed4787e5,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-vercel-blob/client#VercelBlobClientUploadHandler": VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e

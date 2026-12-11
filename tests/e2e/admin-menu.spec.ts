@@ -64,14 +64,17 @@ test.describe('Admin: Menü', { tag: ['@admin', '@system'] }, () => {
   // Payload merkt sich je Benutzer, welche Gruppen zu sind: vor jedem Test auf den Ausgangszustand
   test.beforeEach(async ({ request }) => { await resetAdminPreferences(request) })
 
-  test('Administrator: sechs Gruppen in fester Reihenfolge, Hilfsfunktionen zugeklappt', async ({ page }) => {
+  test('Administrator: sieben Gruppen in fester Reihenfolge, Hilfsfunktionen und Hilfe zugeklappt', async ({ page }) => {
     const menu = await readMenu(page)
-    expect(menu.map((g) => g.items.length > 0)).toEqual([true, true, true, true, true, true])
+    expect(menu.map((g) => g.items.length > 0)).toEqual([true, true, true, true, true, true, true])
     // Status zuerst, Verfügbarkeit gleich danach, Hilfsfunktionen zuletzt
     expect(menu[0].items).toEqual(['nav-service-groups', 'nav-services', 'nav-incidents', 'nav-maintenances', 'nav-message-templates', 'nav-global-status-message'])
     expect(menu[1].items).toEqual(['nav-availability-report', 'nav-availability-settings'])
     expect(menu[5].items).toEqual(['nav-service-status-events', 'nav-recompute'])
     expect(menu[5].open).toBe(false)
+    // Hilfe (Issue #367) steht als letzte Gruppe und ist zugeklappt
+    expect(menu[6].items).toEqual(['nav-help'])
+    expect(menu[6].open).toBe(false)
     expect(menu.slice(0, 5).every((g) => g.open)).toBe(true)
     // Das Statusprotokoll steht nicht mehr in der Gruppe „Status“
     expect(menu[0].items).not.toContain('nav-service-status-events')
@@ -111,6 +114,8 @@ test.describe('Admin: Menü', { tag: ['@admin', '@system'] }, () => {
       for (const id of SETTINGS_ITEMS) expect(ids).not.toContain(id)
       expect(menu.every((g) => g.items.length > 0)).toBe(true)
       expect(menu[0].items).toContain('nav-incidents')
+      // Jedes Konto mit Rolle sieht die Gruppe „Hilfe“ (die Seite „Grundlagen“ braucht kein Recht)
+      expect(ids).toContain('nav-help')
     } finally {
       await cleanup()
     }
@@ -122,7 +127,8 @@ test.describe('Admin: Menü', { tag: ['@admin', '@system'] }, () => {
       const menu = await readMenu(await context.newPage())
       expect(menu[1].items).toEqual(['nav-availability-report'])
       expect(menu.flatMap((g) => g.items)).not.toContain('nav-availability-settings')
-      expect(menu[menu.length - 1].items).toEqual(['nav-service-status-events'])
+      expect(menu.find((g) => g.items.includes('nav-service-status-events'))?.items).toEqual(['nav-service-status-events'])
+      expect(menu[menu.length - 1].items).toEqual(['nav-help'])
       expect(menu.flatMap((g) => g.items)).not.toContain('nav-recompute')
       expect(menu.flatMap((g) => g.items)).not.toContain('nav-global-status-message')
       for (const id of SETTINGS_ITEMS) expect(menu.flatMap((g) => g.items)).not.toContain(id)

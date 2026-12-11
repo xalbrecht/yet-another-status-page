@@ -30,8 +30,8 @@ export function HelpLayout({ pages, currentId, title, html, faq, note, searchUrl
         <div className="help-prose" dangerouslySetInnerHTML={{ __html: html }} />
         {faq && faq.length > 0 ? (
           <div className="help-faq">
-            {faq.map((item) => (
-              <details key={item.question} className="help-faq-item">
+            {faq.map((item, index) => (
+              <details key={`${index}-${item.question}`} className="help-faq-item">
                 <summary>{item.question}</summary>
                 <div className="help-prose" dangerouslySetInnerHTML={{ __html: item.html }} />
               </details>

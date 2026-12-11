@@ -72,7 +72,7 @@ Pages are Markdown (headings, lists, tables, links, images, code, emphasis).
 
 ## The FAQ
 
-A page with `"kind": "faq"` is a list of questions. Every heading of level 2 (`## Question`) is one question, the text below it is the answer. Text before the first question is shown as an introduction. A FAQ page without a heading of level 2 shows only its text.
+A page with `"kind": "faq"` is a list of questions. Every heading of level 2 (`## Question`) is one question, the text below it is the answer. Text before the first question is shown as an introduction. A FAQ page without a heading of level 2 shows only its text. A heading counts as a question when it stands at the top level of the file: `##` with up to three spaces of indentation, or a line of text underlined with `---` (Markdown treats that as a level 2 heading, too). A `##` inside a code block, list or quote is part of the answer. Markdown in the question (bold, code, links) is shown as plain text. Two questions with the same wording are both kept.
 
 ```markdown
 Answers to frequent questions.

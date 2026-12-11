@@ -89,3 +89,38 @@ test('pageImages nennt die relativen Bilder des Textes, ohne ./ und dekodiert, n
   assert.deepEqual(pageImages(md).sort(), ['bilder/x.png', 'bilder/y z.png'])
   assert.deepEqual(pageImages('Kein Bild'), [])
 })
+
+/** Issue #375: Randfälle der Zerlegung einer FAQ-Datei. */
+test('splitFaq: eine ## mit bis zu drei Leerzeichen Einrückung ist eine Frage, mit vier ein Codeblock', () => {
+  const faq = splitFaq('  ## Eingerückt\nAntwort\n\n    ## Code\nEnde')
+  assert.deepEqual(faq.map((f) => f.question), ['Eingerückt'])
+  assert.ok(faq[0].answerMd.includes('## Code'))
+})
+
+test('splitFaq: eine ## in einer Liste oder einem Zitat ist keine Frage', () => {
+  const faq = splitFaq('## Frage\n- ## Punkt\n\n> ## Zitat\n\nEnde')
+  assert.deepEqual(faq.map((f) => f.question), ['Frage'])
+})
+
+test('splitFaq: eine Setext-Überschrift der Ebene 2 ist eine Frage', () => {
+  const faq = splitFaq('Einleitung\n\nWie geht das?\n-----------\nSo.\n\n## Und das?\nAuch so.')
+  assert.deepEqual(faq.map((f) => f.question), ['Wie geht das?', 'Und das?'])
+  assert.equal(faq[0].answerMd, 'So.')
+  assert.equal(faqIntro('Einleitung\n\nWie geht das?\n-----------\nSo.'), 'Einleitung')
+})
+
+test('splitFaq: Markdown in der Frage erscheint als Klartext', () => {
+  const faq = splitFaq('## Wie **ändere** ich `x` per [Link](https://example.org)?\nAntwort')
+  assert.equal(faq[0].question, 'Wie ändere ich x per Link?')
+})
+
+test('splitFaq: doppelte Fragen bleiben beide erhalten', () => {
+  const faq = splitFaq('## Gleich\nA\n\n## Gleich\nB')
+  assert.deepEqual(faq.map((f) => f.answerMd), ['A', 'B'])
+})
+
+test('splitFaq: Zeilenenden CRLF, Schlussmarkierung und Unterüberschriften bleiben wie bisher', () => {
+  const faq = splitFaq('## Frage ##\r\nAntwort\r\n\r\n### Unter\r\nDetail\r\n')
+  assert.equal(faq[0].question, 'Frage')
+  assert.ok(faq[0].answerMd.includes('### Unter'))
+})

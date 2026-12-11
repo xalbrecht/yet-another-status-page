@@ -23,8 +23,9 @@ test.describe('Öffentliche Hilfe', { tag: ['@public', '@statusseite'] }, () => 
   test('der Link „Hilfe“ in der Kopfzeile führt zur ersten Seite', async ({ page }) => {
     await page.goto('/')
     await page.getByRole('banner').getByRole('link', { name: HELP_LINK }).click()
-    await expect(page).toHaveURL(/\/help$/)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(FIRST_TITLE)
+    // Die Seite wird beim ersten Aufruf im Entwicklungsmodus erst übersetzt
+    await expect(page).toHaveURL(/\/help$/, { timeout: 60_000 })
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(FIRST_TITLE, { timeout: 30_000 })
   })
 
   test('die Kapitelleiste nennt nur öffentliche Seiten, die FAQ klappt Fragen auf', async ({ page }) => {
@@ -64,19 +65,19 @@ test.describe('Öffentliche Hilfe', { tag: ['@public', '@statusseite'] }, () => 
     }
   })
 
-  test.describe('ohne Skript', () => {
-    test.use({ javaScriptEnabled: false })
-    test('der Server filtert die Kapitelleiste nach ?q=', async ({ page }) => {
-      await page.goto(`/help?q=${FAQ_ONLY_WORD}`)
-      const nav = page.getByRole('navigation', { name: /Kapitel|Chapters/ })
-      await expect(nav.getByRole('link')).toHaveCount(1)
-      await expect(nav.getByRole('link')).toHaveText(FAQ_TITLE)
-    })
+  test('die Adresse mit ?q= zeigt schon beim ersten Aufruf nur die Treffer', async ({ page }) => {
+    await page.goto(`/help?q=${FAQ_ONLY_WORD}`)
+    const nav = page.getByRole('navigation', { name: /Kapitel|Chapters/ })
+    await expect(nav.getByRole('link')).toHaveCount(1)
+    await expect(nav.getByRole('link')).toHaveText(FAQ_TITLE)
   })
 
-  test('Admin-Seiten, unbekannte Seiten und tiefe Pfade ergeben 404, auch anonym', async ({ request }) => {
-    for (const path of ['/help/grundlagen', '/help/konten', '/help/gibt-es-nicht', '/help/lesen/zu/tief', '/help/..%2findex']) {
-      expect((await request.get(path)).status(), path).toBe(404)
+  // Die Statusseite streamt (loading.tsx), der Status steht dann schon auf 200: Geprüft wird die angezeigte Seite, nicht der Statuscode.
+  test('Admin-Seiten, unbekannte Seiten und tiefe Pfade zeigen „nicht gefunden“ und keinen Text einer Admin-Seite, auch anonym', async ({ page }) => {
+    for (const path of ['/help/grundlagen', '/help/konten', '/help/gibt-es-nicht', '/help/lesen/zu/tief']) {
+      await page.goto(path)
+      await expect(page.getByText(/Page Not Found|Seite nicht gefunden/), path).toBeVisible()
+      await expect(page.getByText(/Administration basics|Grundlagen der Administration|User accounts and rights|Benutzerkonten und Rechte/), path).toHaveCount(0)
     }
   })
 

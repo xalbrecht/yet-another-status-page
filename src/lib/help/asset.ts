@@ -13,3 +13,14 @@ export function assetContentType(file: string): string | null {
   const match = /^[^.].*\.([A-Za-z]+)$/.exec(name)
   return match ? (TYPES[match[1].toLowerCase()] ?? null) : null
 }
+
+/** Antwortkopf der Bildroute. Die Sandbox verhindert, dass ein SVG der Hilfe Skripte der eigenen Herkunft ausführt. */
+export function assetHeaders(type: string, audience: 'public' | 'admin'): Record<string, string> {
+  return {
+    'Content-Type': type,
+    'Content-Disposition': 'inline',
+    'X-Content-Type-Options': 'nosniff',
+    'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+    'Cache-Control': audience === 'admin' ? 'private, no-store' : 'public, max-age=300',
+  }
+}

@@ -4,7 +4,7 @@ import { getPayload } from 'payload'
 import { headers } from 'next/headers'
 import config from '@payload-config'
 import { getTranslators } from '@/lib/i18n/server'
-import { assetContentType } from '@/lib/help/asset'
+import { assetContentType, assetHeaders } from '@/lib/help/asset'
 import { loadHelpIndex, resolvePageAsset } from '@/lib/help/store'
 import { viewerFromHeaders } from '@/lib/help/viewer'
 
@@ -30,14 +30,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   try {
     const body = await readFile(asset.path)
     return new NextResponse(new Uint8Array(body), {
-      headers: {
-        'Content-Type': type,
-        'Content-Disposition': 'inline',
-        'X-Content-Type-Options': 'nosniff',
-        // SVG darf keine Skripte der eigenen Herkunft ausführen
-        'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox",
-        'Cache-Control': asset.audience === 'admin' ? 'private, no-store' : 'public, max-age=300',
-      },
+      headers: assetHeaders(type, asset.audience),
     })
   } catch {
     return notFound()

@@ -59,6 +59,9 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 # Copy migrations (bundled in standalone, but ensure they're available)
 COPY --from=builder --chown=nextjs:nodejs /app/src/migrations ./src/migrations
 
+# Default help (HELP_DIR overrides the folder, see docs/src/admin/help.md)
+COPY --from=builder --chown=nextjs:nodejs /app/help ./help
+
 # Copy entrypoint script
 COPY --chown=nextjs:nodejs scripts/docker-entrypoint.sh ./docker-entrypoint.sh
 RUN chmod +x ./docker-entrypoint.sh

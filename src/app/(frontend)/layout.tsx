@@ -8,6 +8,8 @@ import type { Metadata } from 'next'
 import './globals.css'
 import { getTranslators } from '@/lib/i18n/server'
 import { I18nProvider } from '@/lib/i18n/client'
+import { HelpAvailableProvider } from '@/components/help/HelpAvailable'
+import { loadHelpIndex, visiblePages } from '@/lib/help/store'
 
 export const dynamic = 'force-dynamic'
 
@@ -57,12 +59,15 @@ export default async function FrontendLayout({
   children: React.ReactNode
 }) {
   const { lang, dictionary } = getTranslators()
+  const helpAvailable = visiblePages(await loadHelpIndex(lang), 'public', { kind: 'anon' }).length > 0
   return (
     <html lang={lang} className={inter.variable} suppressHydrationWarning>
       <body>
         <I18nProvider dictionary={dictionary}>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-            <ViewTransition>{children}</ViewTransition>
+            <HelpAvailableProvider available={helpAvailable}>
+              <ViewTransition>{children}</ViewTransition>
+            </HelpAvailableProvider>
           </ThemeProvider>
         </I18nProvider>
       </body>

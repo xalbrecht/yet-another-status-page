@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "pages": [
+    { "id": "lesen", "file": "read.md", "title": "Reading the status page", "audience": "public" },
+    { "id": "faq", "file": "faq.md", "title": "Frequently asked questions", "audience": "public", "kind": "faq" },
+    { "id": "grundlagen", "file": "basics.md", "title": "Administration basics", "audience": "admin" },
+    { "id": "konten", "file": "accounts.md", "title": "User accounts and rights", "audience": "admin", "right": "users.manage" }
+  ]
+}

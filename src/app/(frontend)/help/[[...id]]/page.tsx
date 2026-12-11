@@ -1,0 +1,84 @@
+import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
+import { Header } from '@/components/status/Header'
+import { Footer } from '@/components/status/Footer'
+import { HelpLayout } from '@/components/help/HelpLayout'
+import { getTranslators } from '@/lib/i18n/server'
+import { resolveDateTimeConfig } from '@/lib/datetime'
+import { autoRefreshProps } from '@/lib/auto-refresh'
+import { getSettings } from '@/lib/payload'
+import { getMediaUrl } from '@/lib/utils'
+import { loadHelpIndex, readPage, visiblePages, type Viewer } from '@/lib/help/store'
+import { matches } from '@/lib/help/search'
+import { faqIntro, plainText, renderMarkdown, splitFaq } from '@/lib/help/render'
+
+export const dynamic = 'force-dynamic'
+export const revalidate = 0
+
+type PageProps = { params: Promise<{ id?: string[] }>; searchParams: Promise<{ q?: string | string[] }> }
+
+const anon: Viewer = { kind: 'anon' }
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { t, lang } = getTranslators()
+  const id = (await params).id?.[0]
+  const index = await loadHelpIndex(lang)
+  const title = visiblePages(index, 'public', anon).find((page) => page.id === id)?.title
+  return { title: title ?? t('help.metaTitle') }
+}
+
+/** Öffentliche Hilfe (Issue #366): Kapitel und FAQ aus dem Hilfeordner, ohne Anmeldung. Admin-Seiten erscheinen hier nie. */
+export default async function HelpPage({ params, searchParams }: PageProps) {
+  const { t, lang } = getTranslators()
+  const { id: segments } = await params
+  if (segments && segments.length > 1) notFound()
+  const rawQuery = (await searchParams).q
+  const query = (Array.isArray(rawQuery) ? rawQuery[0] : rawQuery)?.slice(0, 200) ?? ''
+
+  const index = await loadHelpIndex(lang)
+  const pages = visiblePages(index, 'public', anon)
+  if (pages.length === 0) notFound()
+  const page = await readPage(index, segments?.[0] ?? pages[0].id, 'public', anon)
+  if (!page) notFound()
+
+  // Ohne Skript filtert der Server die Kapitelleiste (`?q=`), mit Skript übernimmt der Browser
+  const hits: string[] = []
+  if (query.trim() !== '') {
+    for (const meta of pages) {
+      const body = await readPage(index, meta.id, 'public', anon)
+      if (body && matches({ title: meta.title, text: plainText(body.markdown) }, query)) hits.push(meta.id)
+    }
+  }
+
+  const assetUrl = (file: string) => `/api/help/asset/${encodeURIComponent(page.meta.id)}/${file.split('/').map(encodeURIComponent).join('/')}`
+  const faq = page.meta.kind === 'faq' ? splitFaq(page.markdown) : []
+  const intro = page.meta.kind === 'faq' ? faqIntro(page.markdown) : page.markdown
+  const settings = await getSettings()
+
+  return (
+    <div className="flex min-h-screen flex-col bg-background">
+      <Header
+        siteName={settings.siteName}
+        refresh={autoRefreshProps(settings, resolveDateTimeConfig(settings))}
+        logoLightUrl={getMediaUrl(settings.logoLight)}
+        logoDarkUrl={getMediaUrl(settings.logoDark)}
+        subtitle={t('help.metaTitle')}
+      />
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6">
+        <HelpLayout
+          pages={pages.map((meta) => ({ id: meta.id, title: meta.title, href: `/help/${meta.id}` }))}
+          currentId={page.meta.id}
+          title={page.meta.title}
+          html={renderMarkdown(intro, { assetUrl })}
+          faq={faq.map((item) => ({ question: item.question, html: renderMarkdown(item.answerMd, { assetUrl }) }))}
+          searchUrl="/api/help/search-index?audience=public"
+          query={query}
+          hits={hits}
+          action={`/help/${page.meta.id}`}
+          labels={{ chapters: t('help.chapters'), search: t('help.search'), searchButton: t('help.searchButton'), noHits: t('help.noHits') }}
+        />
+      </main>
+      <Footer footerText={settings.footerText} timezone={settings.timezone} />
+    </div>
+  )
+}

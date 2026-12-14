@@ -16,7 +16,8 @@ export function markerLines(lines: string[], marker: RegExp): number[] {
       if (close && close[1][0] === fence[0] && close[1].length >= fence.length) fence = null
       return
     }
-    const open = FENCE_OPEN.exec(line)
+    // `.` passt nicht auf `\r`: Bei Windows-Zeilenenden würde der Zaun sonst nicht erkannt
+    const open = FENCE_OPEN.exec(line.replace(/\r$/, ''))
     if (open && !(open[1][0] === '`' && open[2].includes('`'))) fence = open[1]
     else if (marker.test(line)) found.push(index)
   })

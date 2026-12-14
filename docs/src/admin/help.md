@@ -126,7 +126,7 @@ A page of the help folder can show the legend of the levels (operational, mainte
 
 The line stands alone, with up to three spaces in front. The server replaces it with the same card that the status page shows: the five levels with their symbols, three of them with a short explanation. The texts come from the translations of the application (`status.*` and `legend.*`) and follow the language of the help. The default help carries the line in the section “Levels” of the page “Reading the status page”. Notes:
 
-- The line has no effect inside a code block and inside a text line. On a page with `"kind": "faq"` it is removed. A page may hold the line several times, the card appears at every place.
+- The line has no effect inside a code block, inside a text line, inside a quotation and when written in capitals. It is shown as text there. On a page with `"kind": "faq"` it is removed. A page may hold the line several times, the card appears at every place.
 - The card does not depend on the settings of the status page (`Show the legend on …`, “Place of the legend”). The line alone decides, and there is no setting for it.
 - The card is not part of the search list. The legend of the status page stays as it is.
 

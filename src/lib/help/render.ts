@@ -1,6 +1,6 @@
 import { posix } from 'node:path'
 import MarkdownIt from 'markdown-it'
-import { LEGEND_TOKEN, placeLegendToken, removeLegend } from './legend'
+import { newLegendToken, placeLegendToken, removeLegend } from './legend'
 import type { HelpPageMeta } from './manifest'
 import type { SearchEntry } from './search'
 
@@ -131,8 +131,10 @@ type RenderOptions = Parameters<typeof renderMarkdown>[1]
  * Der Text wird einmal gerendert, damit Überschriften-Kennungen und Kapitelverweise für die ganze Seite gelten. Ohne Markierung ein Teil.
  */
 export function renderMarkdownParts(md: string, options: RenderOptions): string[] {
-  const html = renderMarkdown(placeLegendToken(md), options)
-  return html.split(new RegExp(`<p>${LEGEND_TOKEN}</p>\\n?`)).map((part) => part.replaceAll(LEGEND_TOKEN, ''))
+  const token = newLegendToken(md)
+  const html = renderMarkdown(placeLegendToken(md, token), options)
+  // Nur am Absatz mit dem Platzhalter trennen, der Rest des HTML bleibt, wie renderMarkdown ihn geprüft hat
+  return html.split(`<p>${token}</p>\n`)
 }
 
 /** Relative Bilder, die der Text einbindet (ohne `./`, dekodiert). Nur diese Dateien darf die Bildroute für die Seite ausliefern. */

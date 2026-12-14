@@ -15,10 +15,10 @@ Rechtesystem sowie eine vollständig deutsche Oberfläche.
 | Merkmal | Original | Fork |
 |---|---|---|
 | Basis | Version 0.7.0 (08.12.2026) | abgezweigt von Version 0.6.0, die Änderungen aus 0.7.0 sind einzeln übernommen (siehe unten) |
-| Umfang der Änderungen | – | rund 640 Dateien, etwa 48.100 Zeilen hinzugefügt |
+| Umfang der Änderungen | – | rund 650 Dateien, etwa 48.600 Zeilen hinzugefügt |
 | Datenbankmigrationen | 7 | 54 |
-| Browser-Tests (E2E), Dateien | 10 | 63 |
-| Einheitstests, Dateien | – | 161 |
+| Browser-Tests (E2E), Dateien | 10 | 64 |
+| Einheitstests, Dateien | – | 164 |
 | Rollen | feste Rolle „Admin“ und ein Redakteur | frei definierbare Rollen mit 19 einzeln vergebbaren Rechten |
 | Sprache | Englisch | Englisch als Vorgabe, Deutsch mitgeliefert, eigene Sprachen per Datei |
 | Hilfe | – | Kapitel und FAQ auf der Statusseite und im Admin, Texte aus einem Hilfeordner |
@@ -97,11 +97,11 @@ Der größte Umbau am Zugriffsmodell.
 - **Knopf „Abbrechen“** neben „Speichern“ in jeder Sammlung und jeder Einstellungsseite.
 - **Testdatensätze gekennzeichnet**, **Image-Tag und Build-Datum** sichtbar.
 - **API:** Laufende Wartungen je Dienst erscheinen in der öffentlichen API.
-- **Hilfe:** Kapitel und FAQ auf der Statusseite (`/help`, Link in der Kopfzeile) und im Admin (`/admin/help`, Menügruppe „Hilfe“). Die Texte liegen in einem Hilfeordner (`HELP_DIR`), das Image bringt eine kurze Standardhilfe mit. Im Admin sieht jedes Konto nur die Kapitel, für die es das Recht hat. Eine Kontaktliste, die der Administrator in den Einstellungen pflegt, erscheint in der Hilfe, Besucher sehen nur öffentliche Einträge. Siehe [Help](admin/help.md).
+- **Hilfe:** Kapitel und FAQ auf der Statusseite (`/help`, Link in der Kopfzeile) und im Admin (`/admin/help`, Menügruppe „Hilfe“). Die Texte liegen in einem Hilfeordner (`HELP_DIR`), das Image bringt eine kurze Standardhilfe mit. Im Admin sieht jedes Konto nur die Kapitel, für die es das Recht hat. Eine Kontaktliste, die der Administrator in den Einstellungen pflegt, erscheint in der Hilfe, Besucher sehen nur öffentliche Einträge. Eine Markierung in einer Hilfeseite blendet die Legende der Störungsstufen ein. Siehe [Help](admin/help.md).
 
 ## 9. Qualität und Betrieb
 
-- **Tests:** Browser-Tests von 10 auf 63 Dateien, dazu 161 Dateien mit Einheitstests. Die CI wählt die Browser-Tests nach geänderten Pfaden und teilt sie auf zwei Läufe auf.
+- **Tests:** Browser-Tests von 10 auf 64 Dateien, dazu 164 Dateien mit Einheitstests. Die CI wählt die Browser-Tests nach geänderten Pfaden und teilt sie auf zwei Läufe auf.
 - **Prüfungen in der CI:** Typprüfung, Lint, Einheitstests, Prüfung jeder Migration gegen das Schema, Zugriffsschutz der Admin-Routen.
 - **Schrift Inter lokal** eingebunden, ohne Abruf bei einem Dritten.
 - **Abhängigkeiten angehoben:** Next.js 16.5, React 19.3, Payload 3.94, Tailwind 4.3.

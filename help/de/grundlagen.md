@@ -11,3 +11,5 @@ Das Menü zeigt nur, was Ihr Konto darf. Fehlt ein Punkt, fehlt das zugehörige 
 ## Speichern und Abbrechen
 
 „Speichern“ übernimmt Ihre Änderungen. „Abbrechen“ links daneben verwirft sie.
+
+<!-- kontakte -->

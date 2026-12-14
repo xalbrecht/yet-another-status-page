@@ -6,7 +6,7 @@ import { test } from '../utils/test'
  * „Stufen“). Die Karte zeigt die fünf Stufen, drei davon mit Erklärung, und gilt unabhängig von den Einstellungen der Statusseite.
  * Sprache der Texte: Englisch oder Deutsch (DEFAULT_LANGUAGE).
  */
-test.describe('Hilfe: Legende der Störungsstufen', { tag: ['@public', '@statusseite'] }, () => {
+test.describe('Hilfe: Legende der Störungsstufen', { tag: ['@public', '@statusseite', '@hilfe'] }, () => {
   const LEVELS = /Betriebsbereit|Operational/
   const HINTS = [/spürbar langsamer|noticeably slower/, /einzelne Funktionen|individual functions/, /nicht nutzbar|not usable/]
 

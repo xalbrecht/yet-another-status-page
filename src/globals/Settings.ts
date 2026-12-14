@@ -387,6 +387,7 @@ export const Settings: GlobalConfig = {
                   'These contacts appear in the help. Visitors of the status page only see entries with the visibility "Public". Accounts with a role also see entries with the visibility "Internal". The order of the list is the order in the help.',
                 ),
                 initCollapsed: true,
+                components: { RowLabel: '@/components/admin/HelpContactRowLabel#HelpContactRowLabel' },
               },
               // Interne Einträge verlassen den Server nur zu Konten mit Rolle. Die Hilfe liest über die lokale Schnittstelle ohne Zugriffsprüfung.
               access: {

@@ -1,15 +1,19 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { headers } from 'next/headers'
 import { Header } from '@/components/status/Header'
 import { Footer } from '@/components/status/Footer'
 import { HelpLayout } from '@/components/help/HelpLayout'
 import { getTranslators } from '@/lib/i18n/server'
 import { resolveDateTimeConfig } from '@/lib/datetime'
 import { autoRefreshProps } from '@/lib/auto-refresh'
-import { getSettings } from '@/lib/payload'
+import { getCachedPayload, getSettings } from '@/lib/payload'
 import { getMediaUrl } from '@/lib/utils'
 import { loadHelpIndex, readPage, visiblePages, type Viewer } from '@/lib/help/store'
 import { matches } from '@/lib/help/search'
+import { hasInternalContacts } from '@/lib/help/contacts'
+import { contactContext } from '@/lib/help/contacts-load'
+import { viewerFromHeaders } from '@/lib/help/viewer'
 import { chapterLinks, faqIntro, plainText, renderMarkdown, splitFaq } from '@/lib/help/render'
 
 export const dynamic = 'force-dynamic'
@@ -35,10 +39,15 @@ export default async function HelpPage({ params, searchParams }: PageProps) {
   const rawQuery = (await searchParams).q
   const query = (Array.isArray(rawQuery) ? rawQuery[0] : rawQuery)?.slice(0, 200) ?? ''
 
+  const settings = await getSettings()
+  const contacts = contactContext(settings, t)
+  // Ein Konto wird nur gesucht, wenn es interne Kontakte gibt: Sonst braucht die öffentliche Hilfe keine Anmeldeprüfung.
+  const viewer: Viewer = hasInternalContacts(contacts) ? await viewerFromHeaders(await getCachedPayload(), await headers()) : anon
+
   const index = await loadHelpIndex(lang)
   const pages = visiblePages(index, 'public', anon)
   if (pages.length === 0) notFound()
-  const page = await readPage(index, segments?.[0] ?? pages[0].id, 'public', anon)
+  const page = await readPage(index, segments?.[0] ?? pages[0].id, 'public', viewer, contacts)
   if (!page) notFound()
 
   // Der Server filtert die Kapitelleiste nur für einen Deep-Link `?q=`. Beim Tippen filtert der Browser. Ohne Skript gibt es keinen Rückfall,
@@ -46,7 +55,7 @@ export default async function HelpPage({ params, searchParams }: PageProps) {
   const hits: string[] = []
   if (query.trim() !== '') {
     for (const meta of pages) {
-      const body = await readPage(index, meta.id, 'public', anon)
+      const body = await readPage(index, meta.id, 'public', viewer, contacts)
       if (body && matches({ title: meta.title, text: plainText(body.markdown) }, query)) hits.push(meta.id)
     }
   }
@@ -55,7 +64,6 @@ export default async function HelpPage({ params, searchParams }: PageProps) {
   const links = chapterLinks(pages, page.meta.file, '/help')
   const faq = page.meta.kind === 'faq' ? splitFaq(page.markdown) : []
   const intro = page.meta.kind === 'faq' ? faqIntro(page.markdown) : page.markdown
-  const settings = await getSettings()
 
   return (
     <div className="flex min-h-screen flex-col bg-background">

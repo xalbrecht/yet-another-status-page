@@ -21,6 +21,7 @@ import { NewMaintenanceWithTemplateButton as NewMaintenanceWithTemplateButton_06
 import { SendNotificationCollectionButton as SendNotificationCollectionButton_d01a4935353b96154d106bbf01b3d3d7 } from '@/components/admin/SendNotificationCollectionButton'
 import { RecipientCountField as RecipientCountField_a92dd7a84f1ac5bf2f0c7a2ae42e7fcd } from '@/components/admin/RecipientCountField'
 import { RolesAdminView as RolesAdminView_a4e06e0c83717e7c94b0596b41016589 } from '@/components/admin/roles'
+import { HelpContactRowLabel as HelpContactRowLabel_d4a2d09b3295ad45b889235f2b5ed515 } from '@/components/admin/HelpContactRowLabel'
 import { RecalculateLink as RecalculateLink_1fd4d690d50fd1620b62d4c8059c2208 } from '@/components/admin/availability-settings/RecalculateLink'
 import { SSOLoginButton as SSOLoginButton_ac0dd14361e95cb25c4148a8231b8df7 } from '@/components/admin/SSOLoginButton'
 import { AvailabilityNavGroup as AvailabilityNavGroup_41ce3692e6fe5cf4fbab0367638791a7 } from '@/components/admin/nav/NavGroups'
@@ -62,6 +63,7 @@ export const importMap = {
   "@/components/admin/SendNotificationCollectionButton#SendNotificationCollectionButton": SendNotificationCollectionButton_d01a4935353b96154d106bbf01b3d3d7,
   "@/components/admin/RecipientCountField#RecipientCountField": RecipientCountField_a92dd7a84f1ac5bf2f0c7a2ae42e7fcd,
   "@/components/admin/roles#RolesAdminView": RolesAdminView_a4e06e0c83717e7c94b0596b41016589,
+  "@/components/admin/HelpContactRowLabel#HelpContactRowLabel": HelpContactRowLabel_d4a2d09b3295ad45b889235f2b5ed515,
   "@/components/admin/availability-settings/RecalculateLink#RecalculateLink": RecalculateLink_1fd4d690d50fd1620b62d4c8059c2208,
   "@/components/admin/SSOLoginButton#SSOLoginButton": SSOLoginButton_ac0dd14361e95cb25c4148a8231b8df7,
   "@/components/admin/nav/NavGroups#AvailabilityNavGroup": AvailabilityNavGroup_41ce3692e6fe5cf4fbab0367638791a7,

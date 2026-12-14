@@ -9,6 +9,7 @@ import { getTranslators } from '@/lib/i18n/server'
 import { matrixFor } from '@/lib/rights-store'
 import type { RoleUser } from '@/lib/roles'
 import { matches } from '@/lib/help/search'
+import { contactContext } from '@/lib/help/contacts-load'
 import { chapterLinks, faqIntro, plainText, renderMarkdown, splitFaq } from '@/lib/help/render'
 import { loadHelpIndex, readPage, visiblePages, type Viewer } from '@/lib/help/store'
 import './help-admin.scss'
@@ -33,17 +34,18 @@ export async function HelpAdminView({ initPageResult, params, searchParams }: Ad
   const rawQuery = searchParams?.q
   const query = (Array.isArray(rawQuery) ? rawQuery[0] : rawQuery)?.toString().slice(0, 200) ?? ''
 
-  const { lang } = getTranslators()
+  const { lang, t } = getTranslators()
+  const contacts = contactContext(await req.payload.findGlobal({ slug: 'settings', depth: 0 }), t)
   const index = await loadHelpIndex(lang)
   const pages = visiblePages(index, 'admin', viewer)
   if (pages.length === 0) notFound()
-  const page = await readPage(index, segments[0] ?? pages[0].id, 'admin', viewer)
+  const page = await readPage(index, segments[0] ?? pages[0].id, 'admin', viewer, contacts)
   if (!page) notFound()
 
   const hits: string[] = []
   if (query.trim() !== '') {
     for (const meta of pages) {
-      const body = await readPage(index, meta.id, 'admin', viewer)
+      const body = await readPage(index, meta.id, 'admin', viewer, contacts)
       if (body && matches({ title: meta.title, text: plainText(body.markdown) }, query)) hits.push(meta.id)
     }
   }

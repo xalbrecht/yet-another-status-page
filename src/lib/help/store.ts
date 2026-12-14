@@ -2,6 +2,7 @@ import { readFile, realpath, stat } from 'node:fs/promises'
 import { dirname, join, sep } from 'node:path'
 import { can, type RightMatrix } from '@/lib/rights'
 import { rolesOf, type RoleUser } from '@/lib/roles'
+import { contactsMarkdown, expandContacts, hasContactMarker, type ContactContext } from './contacts'
 import { parseManifest, type HelpPageMeta } from './manifest'
 import { pageImages, plainText } from './render'
 import type { SearchEntry } from './search'
@@ -114,19 +115,25 @@ export function visiblePages(index: HelpIndex, audience: HelpAudience, viewer: V
   })
 }
 
-/** Text einer Seite, nur wenn sie für den Betrachter sichtbar ist. Unbekannt, unsichtbar und unlesbar ergeben dasselbe `null`. */
+/**
+ * Text einer Seite, nur wenn sie für den Betrachter sichtbar ist. Unbekannt, unsichtbar und unlesbar ergeben dasselbe `null`.
+ * Die Markierung `<!-- kontakte -->` wird durch die Kontakte ersetzt, die der Betrachter sehen darf (Issue #384). Ohne `contacts` und
+ * in FAQ-Seiten entfällt sie.
+ */
 export async function readPage(
   index: HelpIndex,
   id: string,
   audience: HelpAudience,
   viewer: Viewer,
+  contacts?: ContactContext,
 ): Promise<{ meta: HelpPageMeta; markdown: string } | null> {
   const meta = visiblePages(index, audience, viewer).find((page) => page.id === id)
   if (!meta) return null
   const path = await realInside(index.dir, meta.file)
   if (!path) return null
   try {
-    return { meta, markdown: await readFile(path, 'utf8') }
+    const markdown = expandContacts(await readFile(path, 'utf8'), meta.kind === 'faq' ? undefined : contacts, viewer)
+    return { meta, markdown }
   } catch {
     return null
   }
@@ -139,18 +146,20 @@ export async function resolveAsset(index: HelpIndex, meta: HelpPageMeta, file: s
 }
 
 /** Klartext je Seitendatei für die Suchliste. Er wird neu gebaut, sobald sich Zeitstempel oder Größe der Datei ändern. */
-const textCache = new Map<string, { mtimeMs: number; size: number; text: string }>()
+const textCache = new Map<string, { mtimeMs: number; size: number; text: string; marker: boolean }>()
 
-async function searchText(index: HelpIndex, meta: HelpPageMeta): Promise<string | null> {
+/** Klartext der Seite ohne die Markierung der Kontakte, dazu ob die Seite sie enthält. Die Kontakte hängen je Betrachter an, nie im Zwischenspeicher. */
+async function searchText(index: HelpIndex, meta: HelpPageMeta): Promise<{ text: string; marker: boolean } | null> {
   const path = await realInside(index.dir, meta.file)
   if (!path) return null
   try {
     const { mtimeMs, size } = await stat(path)
     const cached = textCache.get(path)
-    if (cached && cached.mtimeMs === mtimeMs && cached.size === size) return cached.text
-    const text = plainText(await readFile(path, 'utf8'))
-    textCache.set(path, { mtimeMs, size, text })
-    return text
+    if (cached && cached.mtimeMs === mtimeMs && cached.size === size) return cached
+    const markdown = await readFile(path, 'utf8')
+    const entry = { mtimeMs, size, text: plainText(expandContacts(markdown, undefined, { kind: 'anon' })), marker: hasContactMarker(markdown) }
+    textCache.set(path, entry)
+    return entry
   } catch {
     return null
   }
@@ -161,12 +170,19 @@ async function searchText(index: HelpIndex, meta: HelpPageMeta): Promise<string 
  * mit Rolle ergibt sie `null` (die Route antwortet dann 401), damit niemand erfährt, ob es Admin-Seiten gibt. Die Rechteprüfung läuft
  * bei jedem Aufruf, nur der Klartext der Dateien kommt aus dem Zwischenspeicher.
  */
-export async function buildSearchIndex(index: HelpIndex, audience: HelpAudience, viewer: Viewer): Promise<SearchEntry[] | null> {
+export async function buildSearchIndex(
+  index: HelpIndex,
+  audience: HelpAudience,
+  viewer: Viewer,
+  contacts?: ContactContext,
+): Promise<SearchEntry[] | null> {
   if (audience === 'admin' && (viewer.kind !== 'user' || rolesOf(viewer.user).length === 0)) return null
   const entries = await Promise.all(
     visiblePages(index, audience, viewer).map(async (meta) => {
-      const text = await searchText(index, meta)
-      return text === null ? null : { id: meta.id, title: meta.title, text }
+      const found = await searchText(index, meta)
+      if (found === null) return null
+      const extra = found.marker && contacts && meta.kind !== 'faq' ? plainText(contactsMarkdown(contacts, viewer)) : ''
+      return { id: meta.id, title: meta.title, text: extra ? `${found.text} ${extra}` : found.text }
     }),
   )
   return entries.filter((entry): entry is SearchEntry => entry !== null)

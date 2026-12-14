@@ -11,3 +11,5 @@ Incidents and maintenances appear as a message with a timeline. Every entry in t
 ## Subscribing to messages
 
 If you want to be notified about every change, choose “Subscribe” at the top right. After signing up, confirm your address with the link in the email. Every email also contains links to change the selection of service groups or to unsubscribe.
+
+<!-- kontakte -->

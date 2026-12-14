@@ -4,6 +4,7 @@ import { TIMEZONE_OPTIONS } from '@/lib/datetime'
 import { ta } from '@/lib/i18n/admin'
 import { hiddenWithoutRight } from '@/lib/admin-menu'
 import { translatorsFor } from '@/lib/i18n/translators'
+import { rolesOf, type RoleUser } from '@/lib/roles'
 
 export const Settings: GlobalConfig = {
   slug: 'settings',
@@ -369,6 +370,80 @@ export const Settings: GlobalConfig = {
                 description:
                   ta('First day of the week for incident history and admin date pickers.'),
               },
+            },
+          ],
+        },
+        {
+          // Kontakte der Hilfe (Issue #384): Die Hilfe setzt sie an der Markierung `<!-- kontakte -->` einer Seite ein.
+          label: ta('Help'),
+          fields: [
+            {
+              name: 'helpContacts',
+              type: 'array',
+              label: ta('Contacts'),
+              labels: { singular: ta('Contact'), plural: ta('Contacts') },
+              admin: {
+                description: ta(
+                  'These contacts appear in the help. Visitors of the status page only see entries with the visibility "Public". Accounts with a role also see entries with the visibility "Internal". The order of the list is the order in the help.',
+                ),
+                initCollapsed: true,
+                components: { RowLabel: '@/components/admin/HelpContactRowLabel#HelpContactRowLabel' },
+              },
+              // Interne Einträge verlassen den Server nur zu Konten mit Rolle. Die Hilfe liest über die lokale Schnittstelle ohne Zugriffsprüfung.
+              access: {
+                read: ({ req: { user } }) => rolesOf(user as RoleUser).length > 0,
+              },
+              fields: [
+                {
+                  name: 'label',
+                  type: 'text',
+                  required: true,
+                  maxLength: 80,
+                  label: ta('Label'),
+                  admin: { description: ta('What the contact is for, for example "Report a disruption"') },
+                },
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'name',
+                      type: 'text',
+                      maxLength: 80,
+                      label: ta('Name'),
+                      admin: { description: ta('Person or office') },
+                      validate: (value: unknown, { siblingData }: { siblingData?: Record<string, unknown> }) => {
+                        const filled = (v: unknown) => typeof v === 'string' && v.trim() !== ''
+                        return filled(value) || filled(siblingData?.email) || filled(siblingData?.phone)
+                          ? true
+                          : ta('Enter at least a name, an email address or a phone number')
+                      },
+                    },
+                    { name: 'email', type: 'email', label: ta('Email') },
+                    { name: 'phone', type: 'text', maxLength: 40, label: ta('Phone') },
+                  ],
+                },
+                {
+                  name: 'note',
+                  type: 'textarea',
+                  maxLength: 200,
+                  label: ta('Note'),
+                  admin: { description: ta('For example when the contact can be reached') },
+                },
+                {
+                  name: 'visibility',
+                  type: 'select',
+                  required: true,
+                  defaultValue: 'public',
+                  label: ta('Visibility'),
+                  options: [
+                    { label: ta('Public'), value: 'public' },
+                    { label: ta('Internal'), value: 'internal' },
+                  ],
+                  admin: {
+                    description: ta('Public: every visitor sees the entry, for general addresses. Internal: only accounts with a role, for persons.'),
+                  },
+                },
+              ],
             },
           ],
         },

@@ -1,5 +1,6 @@
 import { expect, type APIRequestContext, type Browser } from '@playwright/test'
 import { test } from '../utils/test'
+import { withResetRetry } from '../utils/api-retry'
 import { ADMIN_STORAGE_STATE, warmUpAdmin } from '../utils/admin-auth'
 
 /**
@@ -54,13 +55,13 @@ test.describe('Hilfe: Kontakte', { tag: ['@admin', '@statusseite', '@system'] },
     const page = await browser.newPage({ storageState: ADMIN_STORAGE_STATE })
     await warmUpAdmin(page)
     await page.close()
-    const request = await playwright.request.newContext({ baseURL: ORIGIN, storageState: ADMIN_STORAGE_STATE, extraHTTPHeaders: { Origin: ORIGIN } })
+    const request = withResetRetry(await playwright.request.newContext({ baseURL: ORIGIN, storageState: ADMIN_STORAGE_STATE, extraHTTPHeaders: { Origin: ORIGIN } }))
     await saveContacts(request, CONTACTS)
     await request.dispose()
   })
 
   test.afterAll(async ({ playwright }) => {
-    const request = await playwright.request.newContext({ baseURL: ORIGIN, storageState: ADMIN_STORAGE_STATE, extraHTTPHeaders: { Origin: ORIGIN } })
+    const request = withResetRetry(await playwright.request.newContext({ baseURL: ORIGIN, storageState: ADMIN_STORAGE_STATE, extraHTTPHeaders: { Origin: ORIGIN } }))
     await saveContacts(request, [])
     await request.dispose()
   })

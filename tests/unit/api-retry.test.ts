@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync, readdirSync } from 'node:fs'
 import { deleteWithReset, getWithReset, withResetRetry } from '../utils/api-retry'
 
 /**
@@ -142,4 +143,19 @@ test('delete: andere Statuscodes nach dem Abbruch bleiben unverändert', async (
 
 test('deleteWithReset ohne Umhüllung: liefert die Antwort', async () => {
   assert.equal(((await deleteWithReset(async () => response(200) as never)) as never as ReturnType<typeof response>).status(), 200)
+})
+
+/** Issue #391: Auch ein eigener Anfragekontext (`playwright.request.newContext`) braucht den Wiederholungsschutz, nicht nur der Fixture `request`. */
+test('jeder Anfragekontext der E2E-Tests ist mit withResetRetry umhüllt', () => {
+  const files = ['tests/e2e', 'tests/utils'].flatMap((dir) => readdirSync(dir).filter((name) => name.endsWith('.ts')).map((name) => `${dir}/${name}`))
+  const bare: string[] = []
+  for (const file of files) {
+    if (file.endsWith('api-retry.ts')) continue
+    readFileSync(file, 'utf8')
+      .split('\n')
+      .forEach((line, index) => {
+        if (/request\.newContext\(/.test(line) && !/withResetRetry\(\s*await\s+\w+\.request\.newContext\(/.test(line)) bare.push(`${file}:${index + 1}`)
+      })
+  }
+  assert.deepEqual(bare, [], 'Kontext ohne withResetRetry(await …request.newContext(…)): ein Verbindungsabbruch bei get/delete bricht den Test')
 })

@@ -1,5 +1,6 @@
 import { expect, type APIRequestContext, type Browser, type PlaywrightWorkerArgs } from '@playwright/test'
 import { test } from '../utils/test'
+import { withResetRetry } from '../utils/api-retry'
 import { ADMIN_STORAGE_STATE } from '../utils/admin-auth'
 import { createArea } from '../utils/areas'
 import { createService, createServiceGroup } from '../utils/payload-helpers'
@@ -28,7 +29,7 @@ async function createUser(request: APIRequestContext, data: Record<string, unkno
 }
 
 async function loginAs(playwright: PlaywrightWorkerArgs['playwright'], email: string) {
-  const client = await playwright.request.newContext({ baseURL: ORIGIN, extraHTTPHeaders: { Origin: ORIGIN } })
+  const client = withResetRetry(await playwright.request.newContext({ baseURL: ORIGIN, extraHTTPHeaders: { Origin: ORIGIN } }))
   const response = await client.post('/api/users/login', { data: { email, password: PASSWORD } })
   expect(response.status()).toBe(200)
   return client
@@ -52,7 +53,7 @@ test.describe('Bereiche', () => {
   const data = {} as { groupA: number; groupB: number; groupC: number; svcA: number; svcB: number; svcC: number; incA: number; incB: number; incC: number }
 
   test.beforeAll(async ({ playwright }) => {
-    admin = await playwright.request.newContext({ baseURL: ORIGIN, extraHTTPHeaders: { Origin: ORIGIN }, storageState: ADMIN_STORAGE_STATE })
+    admin = withResetRetry(await playwright.request.newContext({ baseURL: ORIGIN, extraHTTPHeaders: { Origin: ORIGIN }, storageState: ADMIN_STORAGE_STATE }))
     clients.push(admin)
     const id = unique()
     const startsAt = new Date(Date.now() - 5 * 86400000).toISOString()

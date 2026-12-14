@@ -1,5 +1,6 @@
 import { expect, type APIRequestContext, type PlaywrightWorkerArgs } from '@playwright/test'
 import { test } from '../utils/test'
+import { withResetRetry } from '../utils/api-retry'
 import { ADMIN_STORAGE_STATE } from '../utils/admin-auth'
 
 /**
@@ -25,7 +26,7 @@ async function createUser(request: APIRequestContext, data: Record<string, unkno
 }
 
 async function loginAs(playwright: PlaywrightWorkerArgs['playwright'], email: string) {
-  const client = await playwright.request.newContext({ baseURL: ORIGIN, extraHTTPHeaders: { Origin: ORIGIN } })
+  const client = withResetRetry(await playwright.request.newContext({ baseURL: ORIGIN, extraHTTPHeaders: { Origin: ORIGIN } }))
   const response = await client.post('/api/users/login', { data: { email, password: PASSWORD } })
   expect(response.status()).toBe(200)
   return client

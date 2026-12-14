@@ -1,5 +1,6 @@
 import { expect, type APIRequestContext, type PlaywrightWorkerArgs } from '@playwright/test'
 import { test } from '../utils/test'
+import { withResetRetry } from '../utils/api-retry'
 import { ADMIN_STORAGE_STATE } from '../utils/admin-auth'
 import { createService, createServiceGroup } from '../utils/payload-helpers'
 import { createArea } from '../utils/areas'
@@ -72,7 +73,7 @@ test('der letzte Admin lässt sich nicht löschen und verliert die Rolle nicht',
 
 /** Meldet einen Benutzer mit Kennwort an und liefert einen Client mit seiner Sitzung (ohne die Admin-Sitzung). */
 async function loginAs(playwright: PlaywrightWorkerArgs['playwright'], email: string) {
-  const client = await playwright.request.newContext({ baseURL: ORIGIN, extraHTTPHeaders: { Origin: ORIGIN } })
+  const client = withResetRetry(await playwright.request.newContext({ baseURL: ORIGIN, extraHTTPHeaders: { Origin: ORIGIN } }))
   const response = await client.post('/api/users/login', { data: { email, password: PASSWORD } })
   expect(response.status()).toBe(200)
   return client
@@ -177,7 +178,7 @@ test.describe.serial('Sammlungen nach Rolle und Dienstgruppe', () => {
   const createIncident = async (client: Client, title: string, services: number[]) => client.post('/api/incidents', { data: incidentBody(title, services) })
 
   test.beforeAll(async ({ playwright }) => {
-    const admin = await playwright.request.newContext({ baseURL: ORIGIN, extraHTTPHeaders: { Origin: ORIGIN }, storageState: ADMIN_STORAGE_STATE })
+    const admin = withResetRetry(await playwright.request.newContext({ baseURL: ORIGIN, extraHTTPHeaders: { Origin: ORIGIN }, storageState: ADMIN_STORAGE_STATE }))
     clients.push(admin)
     data.admin = admin
     const id = unique()

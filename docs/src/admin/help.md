@@ -116,6 +116,20 @@ The line stands alone, with up to three spaces in front. The server replaces it 
 - The settings interface returns the list only to accounts with a role. Anonymous requests receive the settings without the field.
 - Text in the fields is shown as text. Markdown characters (`*`, `[`, `<`) in a name or note have no effect.
 
+## Legend
+
+A page of the help folder can show the legend of the levels (operational, maintenance, impairment, partial outage, severe outage) where it holds the line
+
+```text
+<!-- legende -->
+```
+
+The line stands alone, with up to three spaces in front. The server replaces it with the same card that the status page shows: the five levels with their symbols, three of them with a short explanation. The texts come from the translations of the application (`status.*` and `legend.*`) and follow the language of the help. The default help carries the line in the section “Levels” of the page “Reading the status page”. Notes:
+
+- The line has no effect inside a code block, inside a text line, inside a quotation and when written in capitals. It is shown as text there. On a page with `"kind": "faq"` it is removed. A page may hold the line several times, the card appears at every place.
+- The card does not depend on the settings of the status page (`Show the legend on …`, “Place of the legend”). The line alone decides, and there is no setting for it.
+- The card is not part of the search list. The legend of the status page stays as it is.
+
 ## Search
 
 The chapter list has a search field. Typing filters the chapters at once, by title and text. The browser loads the search list when the field gets the focus. The server builds this list only from the pages the visitor may see, so a search never reveals a chapter the account has no right for. A request to a page, an image or a search list that the visitor may not see gets the same answer as one for something that does not exist.

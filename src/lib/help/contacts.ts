@@ -1,4 +1,5 @@
 import { rolesOf } from '@/lib/roles'
+import { expandMarker, markerLines, markerPattern } from './markers'
 import type { Viewer } from './store'
 
 /** Ein Kontakt der Hilfe (Issue #384). Die Liste pflegt der Administrator in den Einstellungen. */
@@ -49,57 +50,14 @@ export function contactsMarkdown(ctx: ContactContext, viewer: Viewer): string {
   return `## ${escapeMd(ctx.labels.heading)}\n\n${blocks.join('\n\n')}`
 }
 
-const MARKER = /^ {0,3}<!--\s*kontakte\s*-->\s*$/
-/** Öffnender Zaun mit dem Rest der Zeile (Info-Text). Bei Backticks darf der Info-Text keinen Backtick enthalten, sonst ist es Inline-Code. */
-const FENCE_OPEN = /^ {0,3}(`{3,}|~{3,})(.*)$/
-/** Schließender Zaun: nur Zaunzeichen, kein Info-Text. */
-const FENCE_CLOSE = /^ {0,3}(`{3,}|~{3,})\s*$/
-
-/** Zeilennummern der Markierung außerhalb von Codeblöcken. */
-function markerLines(lines: string[]): number[] {
-  const found: number[] = []
-  let fence: string | null = null
-  lines.forEach((line, index) => {
-    if (fence) {
-      const close = FENCE_CLOSE.exec(line)
-      if (close && close[1][0] === fence[0] && close[1].length >= fence.length) fence = null
-      return
-    }
-    const open = FENCE_OPEN.exec(line)
-    if (open && !(open[1][0] === '`' && open[2].includes('`'))) fence = open[1]
-    else if (MARKER.test(line)) found.push(index)
-  })
-  return found
-}
+const MARKER = markerPattern('kontakte')
 
 /** Steht eine Markierungszeile `<!-- kontakte -->` im Text (nicht in einem Codeblock)? */
-export const hasContactMarker = (md: string): boolean => markerLines(md.split('\n')).length > 0
+export const hasContactMarker = (md: string): boolean => markerLines(md.split('\n'), MARKER).length > 0
 
 /**
  * Ersetzt jede Markierungszeile durch den Abschnitt der Kontakte. Ohne Kontext oder ohne sichtbaren Eintrag entfällt die Zeile,
  * damit der Kommentar nie als Text auf der Seite steht.
  */
-export function expandContacts(md: string, ctx: ContactContext | undefined, viewer: Viewer): string {
-  const lines = md.split('\n')
-  const marks = new Set(markerLines(lines))
-  if (marks.size === 0) return md
-  const section = ctx ? contactsMarkdown(ctx, viewer) : ''
-  const blank = (line: string | undefined): boolean => line === undefined || line.trim() === ''
-  const out: string[] = []
-  lines.forEach((line, index) => {
-    if (!marks.has(index)) {
-      out.push(line)
-      return
-    }
-    if (section === '') {
-      // Die Zeile entfällt. Stehen Leerzeilen davor und danach, bleibt nur eine, der übrige Text der Seite bleibt unberührt.
-      if (blank(lines[index - 1]) && blank(lines[index + 1]) && index + 1 < lines.length) marks.add(index + 1)
-      return
-    }
-    // Der Abschnitt steht von Leerzeilen umgeben, sonst hinge der folgende Text am letzten Kontakt
-    if (index > 0 && !blank(out[out.length - 1])) out.push('')
-    out.push(section)
-    if (!blank(lines[index + 1])) out.push('')
-  })
-  return out.join('\n')
-}
+export const expandContacts = (md: string, ctx: ContactContext | undefined, viewer: Viewer): string =>
+  expandMarker(md, MARKER, ctx ? contactsMarkdown(ctx, viewer) : '')

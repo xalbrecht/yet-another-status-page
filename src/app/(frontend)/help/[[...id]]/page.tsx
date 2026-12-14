@@ -14,7 +14,8 @@ import { matches } from '@/lib/help/search'
 import { hasInternalContacts } from '@/lib/help/contacts'
 import { contactContext } from '@/lib/help/contacts-load'
 import { viewerFromHeaders } from '@/lib/help/viewer'
-import { chapterLinks, faqIntro, plainText, renderMarkdown, splitFaq } from '@/lib/help/render'
+import { chapterLinks, faqIntro, plainText, renderMarkdown, renderMarkdownParts, splitFaq } from '@/lib/help/render'
+import { HelpLegend } from '@/components/help/HelpLegend'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -79,7 +80,8 @@ export default async function HelpPage({ params, searchParams }: PageProps) {
           pages={pages.map((meta) => ({ id: meta.id, title: meta.title, href: `/help/${meta.id}` }))}
           currentId={page.meta.id}
           title={page.meta.title}
-          html={renderMarkdown(intro, { assetUrl, links })}
+          html={renderMarkdownParts(intro, { assetUrl, links })}
+          legend={<HelpLegend t={t} />}
           faq={faq.map((item) => ({ question: item.question, html: renderMarkdown(item.answerMd, { assetUrl, links, anchors: false }) }))}
           searchUrl="/api/help/search-index?audience=public"
           query={query}

@@ -2,6 +2,7 @@ import { readFile, realpath, stat } from 'node:fs/promises'
 import { dirname, join, sep } from 'node:path'
 import { can, type RightMatrix } from '@/lib/rights'
 import { rolesOf, type RoleUser } from '@/lib/roles'
+import { removeLegend } from './legend'
 import { contactsMarkdown, expandContacts, hasContactMarker, type ContactContext } from './contacts'
 import { parseManifest, type HelpPageMeta } from './manifest'
 import { pageImages, plainText } from './render'
@@ -132,7 +133,9 @@ export async function readPage(
   const path = await realInside(index.dir, meta.file)
   if (!path) return null
   try {
-    const markdown = expandContacts(await readFile(path, 'utf8'), meta.kind === 'faq' ? undefined : contacts, viewer)
+    const raw = await readFile(path, 'utf8')
+    // In FAQ-Seiten entfallen beide Markierungen (Kontakte, Legende): Der Kommentar steht nie als Text auf der Seite
+    const markdown = meta.kind === 'faq' ? removeLegend(expandContacts(raw, undefined, viewer)) : expandContacts(raw, contacts, viewer)
     return { meta, markdown }
   } catch {
     return null

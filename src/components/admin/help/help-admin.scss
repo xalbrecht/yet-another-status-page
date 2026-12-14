@@ -7,3 +7,19 @@
   --help-accent: var(--theme-elevation-100);
   --help-link: var(--theme-text);
 }
+
+// Legende (Issue #389): feste Farben der Stufen, im dunklen Design der Payload-Oberfläche etwas heller
+.help-admin .help-root {
+  --help-status-operational: hsl(152 69% 40%);
+  --help-status-maintenance: hsl(217 91% 60%);
+  --help-status-degraded: hsl(38 92% 50%);
+  --help-status-partial: hsl(25 95% 53%);
+  --help-status-major: hsl(0 72% 51%);
+}
+[data-theme='dark'] .help-admin .help-root {
+  --help-status-operational: hsl(152 69% 45%);
+  --help-status-maintenance: hsl(217 91% 65%);
+  --help-status-degraded: hsl(38 92% 55%);
+  --help-status-partial: hsl(25 95% 58%);
+  --help-status-major: hsl(0 72% 55%);
+}

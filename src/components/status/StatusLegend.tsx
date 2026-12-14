@@ -1,23 +1,9 @@
 "use client";
 
 import { useId, useState } from "react";
-import { CheckCircle2, AlertTriangle, AlertCircle, XCircle, Wrench } from "lucide-react";
+import { legendItems, type LegendItem } from "./legend-items";
 import { useTranslation } from '@/lib/i18n/client'
 import type { LegendVariant } from '@/lib/legend'
-
-/** Die drei Störungsstufen tragen eine Erklärung, Betriebsbereit und Wartung nur den Namen. */
-const legendItems: {
-  icon: typeof CheckCircle2;
-  labelKey: "status.operational" | "status.maintenance" | "status.degraded" | "status.partial" | "status.major";
-  hintKey?: "status.degradedHint" | "status.partialHint" | "status.majorHint";
-  colorClass: string;
-}[] = [
-  { icon: CheckCircle2, labelKey: "status.operational", colorClass: "text-status-operational" },
-  { icon: Wrench, labelKey: "status.maintenance", colorClass: "text-status-maintenance" },
-  { icon: AlertTriangle, labelKey: "status.degraded", hintKey: "status.degradedHint", colorClass: "text-status-degraded" },
-  { icon: AlertCircle, labelKey: "status.partial", hintKey: "status.partialHint", colorClass: "text-status-partial" },
-  { icon: XCircle, labelKey: "status.major", hintKey: "status.majorHint", colorClass: "text-status-major" },
-];
 
 /**
  * Legende der Störungsstufen (Issue #349). Darstellungen:
@@ -30,7 +16,7 @@ export function StatusLegend({ variant = 'card' }: { variant?: LegendVariant }) 
   const [open, setOpen] = useState(false);
   const panelId = useId();
 
-  const item = (it: (typeof legendItems)[number]) => {
+  const item = (it: LegendItem) => {
     const Icon = it.icon;
     return (
       <li key={it.labelKey} className="flex items-start gap-2 min-w-0">

@@ -87,6 +87,35 @@ The “Last updated” bar shows when the data was last fetched.
 Look in the spam folder first.
 ```
 
+## Contacts
+
+The help can show a list of contacts, for example a general address for questions and the people who maintain the status page. The administrator keeps the list in the site settings, on the tab **Help** (right `settings.manage`). The list is not part of the help folder, so it changes without a new delivery.
+
+| Field | Meaning |
+|-------|---------|
+| Label | What the contact is for, for example “Report a disruption”. Required. |
+| Name | Person or office. |
+| Email | Shown as a link. An address with spaces or brackets is shown as plain text. |
+| Phone | Shown as text. |
+| Note | For example when the contact can be reached. |
+| Visibility | **Public**: every visitor sees the entry, for general addresses. **Internal**: only accounts with at least one role, for persons. |
+
+Every entry needs a label and at least a name, an email address or a phone number. The order of the list is the order in the help. In the help, an internal entry shows the word “internal” behind its label.
+
+**Where the list appears.** A page of the help folder shows the list where it holds the line
+
+```text
+<!-- kontakte -->
+```
+
+The line stands alone, with up to three spaces in front. The server replaces it with the section “Contacts” (“Ansprechstellen” in German) when the page is read. The default help carries the line at the end of the pages “Reading the status page” and “Administration basics”. Notes:
+
+- The line has no effect inside a code block, inside a text line, and on a page with `"kind": "faq"`. It is removed there.
+- Without a contact the visitor may see, the line disappears together with the heading. The page stays usable.
+- Visitors of the status page see only public entries. The search list and the page `/help` follow the same rule, the server decides, not the browser. On `/help` the server looks up the signed-in account only if the list contains an internal entry.
+- The settings interface returns the list only to accounts with a role. Anonymous requests receive an empty list.
+- Text in the fields is shown as text. Markdown characters (`*`, `[`, `<`) in a name or note have no effect.
+
 ## Search
 
 The chapter list has a search field. Typing filters the chapters at once, by title and text. The browser loads the search list when the field gets the focus. The server builds this list only from the pages the visitor may see, so a search never reveals a chapter the account has no right for. A request to a page, an image or a search list that the visitor may not see gets the same answer as one for something that does not exist.

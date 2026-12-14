@@ -95,7 +95,7 @@ The help can show a list of contacts, for example a general address for question
 |-------|---------|
 | Label | What the contact is for, for example “Report a disruption”. Required. |
 | Name | Person or office. |
-| Email | Shown as a link. An address with spaces or brackets is shown as plain text. |
+| Email | Shown as a link. An address with spaces, brackets, `?`, `&` or `#` is shown as plain text. |
 | Phone | Shown as text. |
 | Note | For example when the contact can be reached. |
 | Visibility | **Public**: every visitor sees the entry, for general addresses. **Internal**: only accounts with at least one role, for persons. |
@@ -113,7 +113,7 @@ The line stands alone, with up to three spaces in front. The server replaces it 
 - The line has no effect inside a code block, inside a text line, and on a page with `"kind": "faq"`. It is removed there.
 - Without a contact the visitor may see, the line disappears together with the heading. The page stays usable.
 - Visitors of the status page see only public entries. The search list and the page `/help` follow the same rule, the server decides, not the browser. On `/help` the server looks up the signed-in account only if the list contains an internal entry.
-- The settings interface returns the list only to accounts with a role. Anonymous requests receive an empty list.
+- The settings interface returns the list only to accounts with a role. Anonymous requests receive the settings without the field.
 - Text in the fields is shown as text. Markdown characters (`*`, `[`, `<`) in a name or note have no effect.
 
 ## Search

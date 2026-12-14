@@ -108,3 +108,44 @@ test('Markierung im Codeblock oder mitten in der Zeile bleibt unverändert', () 
   assert.equal(hasContactMarker(inline), false)
   assert.equal(hasContactMarker(`A\n${MARKER}\nB`), true)
 })
+
+/** Befunde des Reviews (Issue #384). */
+test('E-Mail mit ?, & oder # wird kein Link (kein vorbelegter Betreff)', () => {
+  for (const email of ['a?subject=hi&body=x@example.org', 'a#b@example.org']) {
+    const html = renderMarkdown(contactsMarkdown({ labels, contacts: [{ label: 'A', email, visibility: 'public' }] }, anon), { assetUrl: String })
+    assert.ok(!html.includes('<a '), html)
+  }
+})
+
+test('Zaun: eine Zeile mit Info-Text schließt keinen Codeblock', () => {
+  const md = ['```', '```text', MARKER, '```'].join('\n')
+  assert.equal(expandContacts(md, ctx, anon), md)
+  assert.equal(hasContactMarker(md), false)
+})
+
+test('Zaun: Inline-Code am Zeilenanfang öffnet keinen Codeblock', () => {
+  const md = ['```x``` ist Inline-Code', '', MARKER].join('\n')
+  assert.ok(expandContacts(md, ctx, anon).includes('## Ansprechstellen'))
+  assert.equal(hasContactMarker(md), true)
+})
+
+test('Ohne sichtbaren Eintrag bleiben Leerzeilen in Codeblöcken der Seite unverändert', () => {
+  const md = ['```', 'a', '', '', '', 'b', '```', '', MARKER, '', 'Schluss'].join('\n')
+  const out = expandContacts(md, undefined, anon)
+  assert.ok(out.includes('a\n\n\n\nb'))
+  assert.ok(!out.includes('<!--'))
+  assert.ok(!/\n{3,}Schluss/.test(out), JSON.stringify(out))
+})
+
+test('Der Abschnitt steht von Leerzeilen umgeben, auch wenn die Markierung keine hat', () => {
+  // Ohne Leerzeile danach würde „Weiter“ am letzten Kontakt hängen, und `---` machte die Kontaktzeile zur Überschrift
+  const html = renderMarkdown(expandContacts(`Davor\n${MARKER}\nWeiter\n---\n`, ctx, anon), { assetUrl: String })
+  assert.ok(html.includes('<p>Davor</p>'), html)
+  assert.ok(html.includes('>Weiter</h2>'), html)
+  assert.ok(!/<h2[^>]*>[^<]*Servicedesk/.test(html), html)
+})
+
+test('Windows-Zeilenenden: die Markierung wird erkannt', () => {
+  const out = expandContacts(`A\r\n\r\n${MARKER}\r\n\r\nB`, ctx, anon)
+  assert.ok(out.includes('## Ansprechstellen') && !out.includes('<!--'))
+})

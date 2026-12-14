@@ -10,7 +10,8 @@ import { matrixFor } from '@/lib/rights-store'
 import type { RoleUser } from '@/lib/roles'
 import { matches } from '@/lib/help/search'
 import { contactContext } from '@/lib/help/contacts-load'
-import { chapterLinks, faqIntro, plainText, renderMarkdown, splitFaq } from '@/lib/help/render'
+import { chapterLinks, faqIntro, plainText, renderMarkdown, renderMarkdownParts, splitFaq } from '@/lib/help/render'
+import { HelpLegend } from '@/components/help/HelpLegend'
 import { loadHelpIndex, readPage, visiblePages, type Viewer } from '@/lib/help/store'
 import './help-admin.scss'
 
@@ -72,7 +73,8 @@ export async function HelpAdminView({ initPageResult, params, searchParams }: Ad
             pages={pages.map((meta) => ({ id: meta.id, title: meta.title, href: `${BASE}/${meta.id}` }))}
             currentId={page.meta.id}
             title={page.meta.title}
-            html={renderMarkdown(intro, { assetUrl, links })}
+            html={renderMarkdownParts(intro, { assetUrl, links })}
+            legend={<HelpLegend t={t} />}
             faq={faq.map((item) => ({ question: item.question, html: renderMarkdown(item.answerMd, { assetUrl, links, anchors: false }) }))}
             searchUrl="/api/help/search-index?audience=admin"
             query={query}

@@ -2,7 +2,9 @@ Die Statusseite zeigt, ob die Dienste laufen. Oben steht der Gesamtstand, darunt
 
 ## Stufen
 
-Jeder Dienst hat eine Stufe: betriebsbereit, Beeinträchtigung, Teilausfall, Schwerer Ausfall oder Wartung. Die Legende auf der Startseite erklärt jede Stufe in einem Satz.
+Jeder Dienst hat eine Stufe: betriebsbereit, Beeinträchtigung, Teilausfall, Schwerer Ausfall oder Wartung. Die Legende erklärt jede Stufe in einem Satz.
+
+<!-- legende -->
 
 ## Meldungen
 

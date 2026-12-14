@@ -1,5 +1,6 @@
 import { posix } from 'node:path'
 import MarkdownIt from 'markdown-it'
+import { LEGEND_TOKEN, placeLegendToken, removeLegend } from './legend'
 import type { HelpPageMeta } from './manifest'
 import type { SearchEntry } from './search'
 
@@ -123,6 +124,17 @@ export function renderMarkdown(md: string, options: { assetUrl: (file: string) =
   return parser.render(md)
 }
 
+type RenderOptions = Parameters<typeof renderMarkdown>[1]
+
+/**
+ * Wie `renderMarkdown`, geteilt an jeder Markierung `<!-- legende -->` (Issue #389): Zwischen zwei Teilen zeichnet die Seite die Legende.
+ * Der Text wird einmal gerendert, damit Überschriften-Kennungen und Kapitelverweise für die ganze Seite gelten. Ohne Markierung ein Teil.
+ */
+export function renderMarkdownParts(md: string, options: RenderOptions): string[] {
+  const html = renderMarkdown(placeLegendToken(md), options)
+  return html.split(new RegExp(`<p>${LEGEND_TOKEN}</p>\\n?`)).map((part) => part.replaceAll(LEGEND_TOKEN, ''))
+}
+
 /** Relative Bilder, die der Text einbindet (ohne `./`, dekodiert). Nur diese Dateien darf die Bildroute für die Seite ausliefern. */
 export function pageImages(md: string): string[] {
   const found = new Set<string>()
@@ -182,7 +194,7 @@ export const faqIntro = (md: string): string => parseFaq(md).intro
 export function plainText(md: string): string {
   const parser = new MarkdownIt({ html: false })
   const parts: string[] = []
-  for (const token of parser.parse(md, {})) {
+  for (const token of parser.parse(removeLegend(md), {})) {
     if (token.type === 'fence' || token.type === 'code_block') parts.push(token.content)
     if (token.children) parts.push(inlineText(token.children))
     if (token.type.endsWith('_close')) parts.push(' ')

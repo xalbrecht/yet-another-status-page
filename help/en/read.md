@@ -2,7 +2,9 @@ The status page shows whether the services are running. The overall state is at 
 
 ## Levels
 
-Every service has a level: operational, impairment, partial outage, severe outage or maintenance. The legend on the start page explains each level in one sentence.
+Every service has a level: operational, impairment, partial outage, severe outage or maintenance. The legend explains each level in one sentence.
+
+<!-- legende -->
 
 ## Messages
 

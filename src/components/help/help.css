@@ -48,3 +48,23 @@
 .help-faq-item summary::after { content: '+'; color: var(--help-muted); }
 .help-faq-item[open] summary::after { content: '–'; }
 .help-faq-item .help-prose { padding-bottom: 0.5rem; }
+
+/* Legende der Störungsstufen (Issue #389). Farben der Stufen wie auf der Statusseite, im Admin-Bereich mit festem Rückfall. */
+.help-root {
+  --help-status-operational: hsl(var(--status-operational, 152 69% 40%));
+  --help-status-maintenance: hsl(var(--status-maintenance, 217 91% 60%));
+  --help-status-degraded: hsl(var(--status-degraded, 38 92% 50%));
+  --help-status-partial: hsl(var(--status-partial, 25 95% 53%));
+  --help-status-major: hsl(var(--status-major, 0 72% 51%));
+}
+.help-legend { margin: 0 0 0.875rem; padding: 0.875rem 1rem; border: 1px solid var(--help-border); border-radius: 0.5rem; background: var(--help-card); }
+.help-legend-title { margin: 0 0 0.625rem; font-size: 0.875rem; font-weight: 600; }
+.help-legend-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0.5rem 2rem; }
+.help-legend-item { display: flex; align-items: flex-start; gap: 0.5rem; min-width: 0; font-size: 0.8125rem; color: var(--help-muted); }
+.help-legend-icon { flex: none; margin-top: 0.15rem; }
+.help-legend-name { font-weight: 500; color: var(--help-fg); }
+.help-legend-item[data-status='operational'] .help-legend-icon { color: var(--help-status-operational); }
+.help-legend-item[data-status='maintenance'] .help-legend-icon { color: var(--help-status-maintenance); }
+.help-legend-item[data-status='degraded'] .help-legend-icon { color: var(--help-status-degraded); }
+.help-legend-item[data-status='partial'] .help-legend-icon { color: var(--help-status-partial); }
+.help-legend-item[data-status='major'] .help-legend-icon { color: var(--help-status-major); }

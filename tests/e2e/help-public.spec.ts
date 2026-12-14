@@ -5,7 +5,7 @@ import { test } from '../utils/test'
  * Öffentliche Hilfe (Issue #366): Kapitel und FAQ aus dem Hilfeordner (Standardhilfe), ohne Anmeldung. Die Tests laufen ohne
  * eigenen `HELP_DIR`, also gegen die Standardhilfe in `help/`. Sprache der Texte: Englisch oder Deutsch (DEFAULT_LANGUAGE).
  */
-test.describe('Öffentliche Hilfe', { tag: ['@public', '@statusseite'] }, () => {
+test.describe('Öffentliche Hilfe', { tag: ['@public', '@statusseite', '@hilfe'] }, () => {
   const HELP_LINK = /^(Hilfe|Help)$/
   const FIRST_TITLE = /Statusseite lesen|Reading the status page/
   const FAQ_TITLE = /Häufige Fragen|Frequently asked questions/

@@ -45,7 +45,7 @@ async function hydrated(page: Page) {
   })
 }
 
-test.describe('Admin: Hilfe', { tag: ['@admin', '@system'] }, () => {
+test.describe('Admin: Hilfe', { tag: ['@admin', '@system', '@hilfe'] }, () => {
   test.describe.configure({ timeout: 180_000 })
   test.beforeAll(async ({ browser }) => {
     test.setTimeout(240000)

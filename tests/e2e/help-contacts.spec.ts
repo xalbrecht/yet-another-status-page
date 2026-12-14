@@ -47,7 +47,7 @@ async function accountContext(browser: Browser, request: APIRequestContext) {
   return { context, cleanup: async () => { await context.close(); await request.delete(`/api/users/${id}`) } }
 }
 
-test.describe('Hilfe: Kontakte', { tag: ['@admin', '@statusseite', '@system'] }, () => {
+test.describe('Hilfe: Kontakte', { tag: ['@admin', '@statusseite', '@system', '@hilfe'] }, () => {
   test.describe.configure({ mode: 'serial', timeout: 180_000 })
 
   test.beforeAll(async ({ browser, playwright }) => {

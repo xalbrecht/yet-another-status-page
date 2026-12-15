@@ -12,6 +12,21 @@ import type { RoleUser } from '@/lib/roles'
 
 const none = Promise.resolve({ totalDocs: 0 })
 
+/**
+ * Ein Konto mit Rolle, aber ohne Bereich hat auf Störungen, Wartungen und Benachrichtigungen kein Leserecht: Payload wirft
+ * dann „Forbidden“ (403). Für die Übersicht heißt das „nichts zu zählen“, nicht „Fehler“ (Issue #395). Andere Fehler bleiben Fehler.
+ */
+async function orEmpty<T>(query: Promise<T>, empty: T): Promise<T> {
+  try {
+    return await query
+  } catch (error) {
+    if ((error as { status?: number }).status === 403) return empty
+    throw error
+  }
+}
+const noCount = { totalDocs: 0 }
+const noDocs = { totalDocs: 0, docs: [] as never[] }
+
 export async function GET() {
   try {
     const payload = await getPayload({ config })
@@ -39,17 +54,17 @@ export async function GET() {
       upcomingMaintenances,
     ] = await Promise.all([
       // Draft notifications
-      canNotify ? payload.count({
+      canNotify ? orEmpty(payload.count({
         collection: 'notifications',
         where: { status: { equals: 'draft' } },
         ...asUser,
-      }) : none,
+      }), noCount) : none,
       // Scheduled notifications
-      canNotify ? payload.count({
+      canNotify ? orEmpty(payload.count({
         collection: 'notifications',
         where: { status: { equals: 'scheduled' } },
         ...asUser,
-      }) : none,
+      }), noCount) : none,
       // Email subscribers (active only)
       canSubscribers ? payload.count({
         collection: 'subscribers',
@@ -77,13 +92,13 @@ export async function GET() {
       }) : none,
       // Fetch all incidents to compute active count
       // (Incidents don't have a top-level status field - it's derived from updates)
-      payload.find({
+      orEmpty(payload.find({
         collection: 'incidents',
         limit: 0, // We only need docs for filtering, not pagination
         ...asUser,
-      }),
+      }), noDocs as never),
       // Upcoming maintenances
-      payload.count({
+      orEmpty(payload.count({
         collection: 'maintenances',
         where: {
           or: [
@@ -92,7 +107,7 @@ export async function GET() {
           ],
         },
         ...asUser,
-      }),
+      }), noCount),
     ])
 
     // Count active incidents (status derived from last update, not 'resolved')

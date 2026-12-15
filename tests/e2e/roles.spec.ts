@@ -148,6 +148,8 @@ test.describe.serial('Sammlungen nach Rolle und Dienstgruppe', () => {
     admin: Client
     desk: Client
     deskAll: Client
+    deskNone: Client
+    pmNone: Client
     pm: Client
     none: Client
     groupA: number
@@ -201,6 +203,9 @@ test.describe.serial('Sammlungen nach Rolle und Dienstgruppe', () => {
     data.deskId = desk.user.id
     data.deskAll = (await make({ roles: ['servicedesk'], assignments: [{ role: 'servicedesk', areas: ['all'] }] })).client
     data.pm = (await make({ roles: ['produktmanager'], assignments: [{ role: 'produktmanager', areas: [areaA] }] })).client
+    // Konten mit Rolle, aber ohne Bereich (Issue #395)
+    data.deskNone = (await make({ roles: ['servicedesk'] })).client
+    data.pmNone = (await make({ roles: ['produktmanager'] })).client
     data.none = (await make({})).client
     const inc = async (title: string, services: number[]) => {
       const response = await createIncident(admin, `${title} ${id}`, services)
@@ -334,6 +339,17 @@ test.describe.serial('Sammlungen nach Rolle und Dienstgruppe', () => {
     const desk = await stats(data.desk)
     expect(desk.emailSubscribers).toBe(0)
     expect(desk.pendingSubscribers).toBe(0)
+  })
+
+  test('Dashboard-Zahlen: Konten mit Rolle, aber ohne Bereich bekommen Nullen statt eines Fehlers (#395)', { tag: ['@api', '@system'] }, async () => {
+    for (const [label, client] of [['ServiceDesk', data.deskNone], ['Produktmanager', data.pmNone]] as const) {
+      const response = await client.get('/api/dashboard-stats')
+      expect(response.status(), `${label} ohne Bereich`).toBe(200)
+      const stats = (await response.json()) as Record<string, number | boolean>
+      for (const key of ['activeIncidents', 'upcomingMaintenances', 'pendingNotifications', 'scheduledNotifications', 'emailSubscribers', 'smsSubscribers', 'pendingSubscribers']) {
+        expect(stats[key], `${label} ${key}`).toBe(0)
+      }
+    }
   })
 
   test('Dashboard-Zahlen: Konten mit Gruppenliste zählen nur Meldungen ihrer Gruppen (Störungen, Wartungen, Entwürfe)', { tag: ['@api', '@system'] }, async () => {

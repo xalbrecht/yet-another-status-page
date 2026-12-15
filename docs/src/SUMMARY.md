@@ -25,6 +25,7 @@
 - [Notifications](./admin/notifications.md)
 - [Subscribers](./admin/subscribers.md)
 - [Help](./admin/help.md)
+- [Ticker and Environment Label](./admin/ticker.md)
 
 # Development
 

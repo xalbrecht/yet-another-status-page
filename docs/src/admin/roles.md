@@ -72,6 +72,7 @@ Admins have no scope: the rules above never restrict them.
 | Media | `media.manage` | yes | yes | no |
 | Settings, email settings, SMS settings | `settings.manage` | yes | no | no |
 | Availability report settings, status message | `report-settings.manage` | yes | no | no |
+| Ticker and environment label | `ticker.manage` | yes | no | no |
 | System information | `system.info` | yes | no | no |
 | Status log rebuild | `statuslog.rebuild` | yes | no | no |
 | Assign service groups to users (scope: own areas; needs `users.manage`) | `groups.assign` | yes | no | no |

@@ -87,7 +87,7 @@ function oneLine(text: string): string {
 export function safeTickerLink(link: string | null | undefined): string | null {
   const value = (link ?? '').trim()
   if (/^https?:\/\/[^\s]+$/i.test(value)) return value
-  if (/^\/(?![\/\\])[^\s\\]*$/.test(value)) return value
+  if (/^\/(?![/\\])[^\s\\]*$/.test(value)) return value
   return null
 }
 

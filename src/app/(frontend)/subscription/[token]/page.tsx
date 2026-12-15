@@ -2,10 +2,22 @@ import { getPayload } from 'payload'
 import { translatorsFor } from '@/lib/i18n/server'
 import config from '@payload-config'
 import type { Metadata } from 'next'
+import type { ReactNode } from 'react'
+import { TickerBar } from '@/components/ticker/TickerBar'
 import { SubscriptionClient } from './SubscriptionClient'
 import type { Setting } from '@/payload-types'
 
 export const dynamic = 'force-dynamic'
+
+/** Laufband über der Seite; die Seite füllt den Rest (Issue #402). */
+function Framed({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex min-h-screen flex-col">
+      <TickerBar page="home" />
+      {children}
+    </div>
+  )
+}
 
 async function getSettings() {
   const payload = await getPayload({ config })
@@ -48,10 +60,10 @@ export default async function SubscriptionPage({ params }: SubscriptionPageProps
 
   // Unbekannter Token: nichts preisgeben, keine Gruppenliste laden
   if (!subscriber) {
-    return <SubscriptionClient siteName={siteName} status="not-found" token={token} />
+    return <Framed><SubscriptionClient siteName={siteName} status="not-found" token={token} /></Framed>
   }
   if (!subscriber.active) {
-    return <SubscriptionClient siteName={siteName} status="inactive" token={token} />
+    return <Framed><SubscriptionClient siteName={siteName} status="inactive" token={token} /></Framed>
   }
 
   const groups = await payload.find({
@@ -61,8 +73,7 @@ export default async function SubscriptionPage({ params }: SubscriptionPageProps
     sort: 'name',
   })
 
-  return (
-    <SubscriptionClient
+  return <Framed><SubscriptionClient
       siteName={siteName}
       status="active"
       token={token}
@@ -72,6 +83,5 @@ export default async function SubscriptionPage({ params }: SubscriptionPageProps
         allGroups: subscriber.allGroups !== false,
         groups: (subscriber.groups ?? []).map((group) => Number(typeof group === 'object' ? group.id : group)),
       }}
-    />
-  )
+    /></Framed>
 }

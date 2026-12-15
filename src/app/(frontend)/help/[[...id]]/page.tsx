@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { headers } from 'next/headers'
+import { TickerBar } from '@/components/ticker/TickerBar'
 import { Header } from '@/components/status/Header'
 import { Footer } from '@/components/status/Footer'
 import { HelpLayout } from '@/components/help/HelpLayout'
@@ -68,6 +69,7 @@ export default async function HelpPage({ params, searchParams }: PageProps) {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
+      <TickerBar page="home" />
       <Header
         siteName={settings.siteName}
         refresh={autoRefreshProps(settings, resolveDateTimeConfig(settings))}

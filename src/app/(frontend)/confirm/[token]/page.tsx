@@ -2,10 +2,22 @@ import { getPayload } from 'payload'
 import { translatorsFor } from '@/lib/i18n/server'
 import config from '@payload-config'
 import type { Metadata } from 'next'
+import type { ReactNode } from 'react'
+import { TickerBar } from '@/components/ticker/TickerBar'
 import { ConfirmClient } from './ConfirmClient'
 import type { Setting } from '@/payload-types'
 
 export const dynamic = 'force-dynamic'
+
+/** Laufband über der Seite; die Seite füllt den Rest (Issue #402). */
+function Framed({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex min-h-screen flex-col">
+      <TickerBar page="home" />
+      {children}
+    </div>
+  )
+}
 
 async function getSettings() {
   const payload = await getPayload({ config })
@@ -51,12 +63,10 @@ export default async function ConfirmPage({ params }: ConfirmPageProps) {
 
   const subscriber = token.length >= 10 ? result.docs[0] : undefined
 
-  return (
-    <ConfirmClient
+  return <Framed><ConfirmClient
       siteName={siteName}
       status={subscriber ? 'pending' : 'invalid'}
       token={token}
       email={subscriber?.email}
-    />
-  )
+    /></Framed>
 }

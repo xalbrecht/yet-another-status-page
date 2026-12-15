@@ -1271,6 +1271,7 @@
     "Normal": "Normal",
     "Fast": "Schnell",
     "Show on the start page": "Auf der Startseite anzeigen",
+    "Also applies to the help and to the pages to confirm, change and cancel notifications.": "Gilt auch für die Hilfe und für die Seiten, auf denen Benachrichtigungen bestätigt, geändert und abbestellt werden.",
     "Show on pages of incidents and maintenances": "Auf den Seiten zu Störungen und Wartungen anzeigen",
     "Show on the history": "Im Verlauf anzeigen",
     "Show in the admin area": "Im Admin-Bereich anzeigen",

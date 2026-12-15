@@ -40,7 +40,7 @@ export function SubscriptionClient({ siteName, status, token, subscriberContact,
   }
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
+    <div className="flex-1 bg-background flex items-center justify-center p-4">
       <div className="max-w-md w-full bg-card rounded-xl border border-border p-8">
         {status === 'not-found' && (
           <div className="text-center">

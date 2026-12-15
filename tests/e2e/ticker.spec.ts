@@ -97,6 +97,36 @@ test.describe('Laufband auf der Statusseite', { tag: ['@public', '@laufband'] },
     await expect(ticker(page)).toHaveCount(1)
   })
 
+  const TOKEN_PAGES = ['/confirm/abcdefghijklmnop', '/unsubscribe/abcdefghijklmnop', '/subscription/abcdefghijklmnop']
+
+  test('die Hilfe und die Seiten zur Anmeldung zeigen das Laufband mit dem Häkchen „Startseite“ (#402)', async ({ page }) => {
+    await updateTicker(on())
+    for (const url of ['/help', '/help/lesen', ...TOKEN_PAGES]) {
+      await page.goto(url)
+      await expect(ticker(page), url).toHaveCount(1)
+    }
+  })
+
+  test('Häkchen „Startseite“ aus blendet das Laufband auch in der Hilfe und auf den Seiten zur Anmeldung aus (#402)', async ({ page }) => {
+    await updateTicker(on({ showOnHome: false }))
+    for (const url of ['/help', ...TOKEN_PAGES]) {
+      await page.goto(url)
+      await expect(ticker(page), url).toHaveCount(0)
+    }
+  })
+
+  test('Schließen in der Hilfe gilt auch auf der Startseite und auf der Bestätigungsseite (#402)', async ({ page }) => {
+    await updateTicker(on({ text: `${LONG} Hilfe.` }))
+    await page.goto('/help')
+    await page.waitForFunction(() => Object.keys(document.querySelector('[data-testid="ticker-dismiss"]') ?? {}).some((k) => k.startsWith('__reactProps')))
+    await page.getByTestId('ticker-dismiss').click()
+    await expect(ticker(page)).toHaveCount(0)
+    await page.goto('/')
+    await expect(ticker(page)).toHaveCount(0)
+    await page.goto(TOKEN_PAGES[0])
+    await expect(ticker(page)).toHaveCount(0)
+  })
+
   test('das Zeitfenster entscheidet: vorbei oder noch nicht begonnen blendet aus, gültig zeigt', async ({ page }) => {
     await updateTicker(on({ showUntil: isoIn(-60_000) }))
     await page.goto('/')

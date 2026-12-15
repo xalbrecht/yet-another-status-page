@@ -101,6 +101,7 @@ export const Ticker: GlobalConfig = {
           type: 'date',
           label: ta('Show until'),
           admin: localizedDateAdmin({
+            startField: 'showFrom',
             description: ta('Leave empty to show the ticker without an end. Outside the period nothing appears, the ticker stays saved.'),
           }),
         },

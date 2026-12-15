@@ -13,6 +13,7 @@ function labels(admin: boolean) {
     return {
       notice: ta('Notice'),
       dismiss: ta('Hide ticker'),
+      pause: ta('Notice, moving. Focus stops the movement.'),
       env: { test: ta('Test system'), dev: ta('Development system') } as Record<Exclude<TickerEnvironment, 'none'>, string>,
     }
   }
@@ -20,6 +21,7 @@ function labels(admin: boolean) {
   return {
     notice: t('ticker.notice'),
     dismiss: t('ticker.dismiss'),
+    pause: t('ticker.pause'),
     env: { test: t('ticker.envTest'), dev: t('ticker.envDev') } as Record<Exclude<TickerEnvironment, 'none'>, string>,
   }
 }
@@ -61,7 +63,7 @@ export async function TickerBar({ page }: { page: TickerPage }) {
   return (
     <TickerFrame tickerKey={view.key} style={view.style} dismissible={view.dismissible} dismissLabel={l.dismiss} label={l.notice} duration={view.duration}>
       <Megaphone className="ticker-icon" size={18} aria-hidden="true" />
-      <div className="ticker-viewport" data-running={view.running ? '' : undefined}>
+      <div className="ticker-viewport" data-running={view.running ? '' : undefined} tabIndex={view.running ? 0 : undefined} role={view.running ? 'group' : undefined} aria-label={view.running ? l.pause : undefined}>
         {view.running ? (
           <div className="ticker-track">
             {Array.from({ length: view.copies * 2 }, (_, i) => (

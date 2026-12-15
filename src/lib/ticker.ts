@@ -83,11 +83,11 @@ function oneLine(text: string): string {
   return text.replace(/\s+/g, ' ').trim().slice(0, TICKER_MAX_LENGTH)
 }
 
-/** Nur http, https und Pfade der eigenen Seite. `javascript:` und `//host` (gleiches Schema) fallen weg. */
+/** Nur http, https und Pfade der eigenen Seite. `javascript:` und `//host` und `/\host` (Browser lesen den Rückwärtsschrägstrich wie `/`) fallen weg. */
 export function safeTickerLink(link: string | null | undefined): string | null {
   const value = (link ?? '').trim()
   if (/^https?:\/\/[^\s]+$/i.test(value)) return value
-  if (/^\/(?!\/)[^\s]*$/.test(value)) return value
+  if (/^\/(?![\/\\])[^\s\\]*$/.test(value)) return value
   return null
 }
 

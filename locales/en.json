@@ -296,7 +296,8 @@
     "ticker.notice": "Notice",
     "ticker.dismiss": "Hide ticker",
     "ticker.envTest": "Test system",
-    "ticker.envDev": "Development system"
+    "ticker.envDev": "Development system",
+    "ticker.pause": "Notice, moving. Focus stops the movement."
   },
   "admin": {}
 }

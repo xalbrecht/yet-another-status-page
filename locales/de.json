@@ -296,7 +296,8 @@
     "ticker.notice": "Hinweis",
     "ticker.dismiss": "Laufband ausblenden",
     "ticker.envTest": "Testsystem",
-    "ticker.envDev": "Entwicklungssystem"
+    "ticker.envDev": "Entwicklungssystem",
+    "ticker.pause": "Hinweis, läuft. Der Fokus hält das Band an."
   },
   "admin": {
     "(not clearly classified)": "(nicht eindeutig)",
@@ -1290,6 +1291,7 @@
     "Notice": "Hinweis",
     "Hide ticker": "Laufband ausblenden",
     "Ticker and environment label": "Laufband und Kennzeichnung der Umgebung",
-    "Change the ticker with the daily message and the environment label (test system, development system)": "Das Laufband mit der Tagesmeldung und die Kennzeichnung der Umgebung (Testsystem, Entwicklungssystem) ändern"
+    "Change the ticker with the daily message and the environment label (test system, development system)": "Das Laufband mit der Tagesmeldung und die Kennzeichnung der Umgebung (Testsystem, Entwicklungssystem) ändern",
+    "Notice, moving. Focus stops the movement.": "Hinweis, läuft. Der Fokus hält das Band an."
   }
 }

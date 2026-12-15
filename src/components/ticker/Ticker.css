@@ -79,8 +79,9 @@
 .ticker-copy { padding-right: 96px; }
 
 /* Maus oder Tastaturfokus hält das Band an */
-.ticker-bar:hover .ticker-track,
-.ticker-bar:focus-within .ticker-track { animation-play-state: paused; }
+.ticker-bar:hover .ticker-track { animation-play-state: paused; }
+/* Fokus (Tastatur) stoppt das Band und stellt den Text an den Anfang: Ein angehaltener Link stünde sonst außerhalb des Bildes */
+.ticker-bar:focus-within .ticker-track { animation: none; }
 
 .ticker-bar a { color: inherit; text-decoration: underline; }
 

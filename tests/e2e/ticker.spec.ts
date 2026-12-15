@@ -146,6 +146,19 @@ test.describe('Laufband auf der Statusseite', { tag: ['@public', '@laufband'] },
     expect(await updateTicker(on({ link: 'javascript:alert(1)' }))).toBeGreaterThanOrEqual(400)
   })
 
+  test('Tastaturfokus stoppt das Band und stellt den ersten Text, auch den Link, ins Bild', async ({ page }) => {
+    await updateTicker(on({ link: 'https://example.org/meldung', dismissible: false }))
+    await page.goto('/')
+    await page.waitForTimeout(2500)
+    const viewport = ticker(page).locator('.ticker-viewport')
+    await viewport.focus()
+    expect(await ticker(page).locator('.ticker-track').evaluate((el) => getComputedStyle(el).animationName)).toBe('none')
+    await ticker(page).locator('a:not([tabindex="-1"])').focus()
+    const link = await ticker(page).locator('a:not([tabindex="-1"])').boundingBox()
+    const area = await viewport.boundingBox()
+    expect(link && area && link.x >= area.x - 1 && link.x + 1 < area.x + area.width).toBe(true)
+  })
+
   test('der Text bleibt eine Zeile, Zeilenumbrüche werden zu Leerzeichen', async ({ page }) => {
     await updateTicker(on({ text: 'Erste Zeile\nZweite Zeile' }))
     await page.goto('/')

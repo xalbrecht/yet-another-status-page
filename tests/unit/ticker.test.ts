@@ -79,7 +79,7 @@ test('nur http, https und Pfade der eigenen Seite sind erlaubte Links', () => {
   assert.equal(safeTickerLink('https://example.org/a'), 'https://example.org/a')
   assert.equal(safeTickerLink('http://example.org'), 'http://example.org')
   assert.equal(safeTickerLink(' /help/lesen '), '/help/lesen')
-  for (const bad of ['javascript:alert(1)', 'data:text/html,x', '//evil.example', 'ftp://example.org', 'example.org', '', '   ', null, undefined]) {
+  for (const bad of ['javascript:alert(1)', 'data:text/html,x', '//evil.example', '/\\evil.example/x', '/\\/evil.example', 'ftp://example.org', 'example.org', '', '   ', null, undefined]) {
     assert.equal(safeTickerLink(bad), null, String(bad))
   }
   assert.equal(tickerFor(on({ link: 'javascript:alert(1)' }), 'home', NOW)?.link, null)

@@ -23,6 +23,7 @@ export const RIGHT_INFO: Record<Right, { label: string; description: string }> =
   'media.manage': { label: 'Media', description: 'Upload, change and delete media files' },
   'settings.manage': { label: 'Settings, email settings, SMS settings', description: 'Change the website settings, the email settings and the SMS settings, including the credentials stored there' },
   'report-settings.manage': { label: 'Availability report settings and status message', description: 'Change the availability report settings and the status message' },
+  'ticker.manage': { label: 'Ticker and environment label', description: 'Change the ticker with the daily message and the environment label (test system, development system)' },
   'system.info': { label: 'System information', description: 'View the system information' },
   'statuslog.rebuild': { label: 'Status log: rebuild', description: 'Rebuild the status log and convert past incidents into maintenances' },
   'groups.assign': { label: 'Assign service groups to users', description: 'Assign service groups to users (only groups of the own scope)' },

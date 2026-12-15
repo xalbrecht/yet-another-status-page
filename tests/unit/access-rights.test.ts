@@ -150,8 +150,8 @@ test('rightOnlyField: nur mit dem Recht, auch im Testmodus nie anonym', async ()
   await withTestMode('true', async () => assert.equal(await run(access, asUser(null)), false))
 })
 
-test('Einstellungen: nur Admin hat die Rechte settings.manage und report-settings.manage', async () => {
-  for (const right of ['settings.manage', 'report-settings.manage'] as const) {
+test('Einstellungen: nur Admin hat die Rechte settings.manage, report-settings.manage und ticker.manage', async () => {
+  for (const right of ['settings.manage', 'report-settings.manage', 'ticker.manage'] as const) {
     assert.equal(await run(rightAccess(right), asUser(admin)), true)
     assert.equal(await run(rightAccess(right), asUser(desk)), false)
     assert.equal(await run(rightAccess(right), asUser(pm)), false)

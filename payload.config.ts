@@ -32,7 +32,7 @@ import {
 } from '@/collections'
 
 // Globals
-import { AvailabilityReportSettings, EmailSettings, Settings, SmsSettings, StatusMessage } from '@/globals'
+import { AvailabilityReportSettings, EmailSettings, Settings, SmsSettings, StatusMessage, Ticker } from '@/globals'
 
 // Tasks
 import { sendNotificationFromCollectionHandler } from '@/tasks/sendNotificationFromCollection'
@@ -165,7 +165,7 @@ export default buildConfig({
     Areas,
     Media,
   ].map(withCancelButton),
-  globals: [Settings, StatusMessage, AvailabilityReportSettings, EmailSettings, SmsSettings].map(withCancelButtonGlobal),
+  globals: [Settings, StatusMessage, AvailabilityReportSettings, EmailSettings, SmsSettings, Ticker].map(withCancelButtonGlobal),
   plugins,
   editor: lexicalEditor({
     features: () => [

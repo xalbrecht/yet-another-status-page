@@ -9,7 +9,7 @@ export const RIGHT_GROUPS: ReadonlyArray<{ key: 'incidents' | 'reports' | 'servi
   { key: 'incidents', rights: ['incidents.read', 'incidents.write', 'maintenances.read', 'maintenances.write', 'templates.manage', 'notifications.manage'] },
   { key: 'reports', rights: ['report.view', 'report.send', 'statuslog.read'] },
   { key: 'services', rights: ['services.read', 'services.write', 'subscribers.manage', 'groups.assign'] },
-  { key: 'system', rights: ['users.manage', 'media.manage', 'settings.manage', 'report-settings.manage', 'system.info', 'statuslog.rebuild'] },
+  { key: 'system', rights: ['users.manage', 'media.manage', 'settings.manage', 'report-settings.manage', 'ticker.manage', 'system.info', 'statuslog.rebuild'] },
 ]
 
 const MAX_ID = 40

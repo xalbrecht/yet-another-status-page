@@ -115,6 +115,7 @@ export interface Config {
     'availability-settings': AvailabilitySetting;
     'email-settings': EmailSetting;
     'sms-settings': SmsSetting;
+    ticker: Ticker;
   };
   globalsSelect: {
     settings: SettingsSelect<false> | SettingsSelect<true>;
@@ -122,6 +123,7 @@ export interface Config {
     'availability-settings': AvailabilitySettingsSelect<false> | AvailabilitySettingsSelect<true>;
     'email-settings': EmailSettingsSelect<false> | EmailSettingsSelect<true>;
     'sms-settings': SmsSettingsSelect<false> | SmsSettingsSelect<true>;
+    ticker: TickerSelect<false> | TickerSelect<true>;
   };
   locale: null;
   widgets: {
@@ -637,6 +639,10 @@ export interface User {
    * Only a marker for takeover and evaluation. Changes no behavior: test subscribers still receive notifications, test users can still sign in
    */
   isTest?: boolean | null;
+  /**
+   * Subject identifier from the SSO provider
+   */
+  sub?: string | null;
   updatedAt: string;
   createdAt: string;
   enableAPIKey?: boolean | null;
@@ -1094,6 +1100,7 @@ export interface UsersSelect<T extends boolean = true> {
       };
   matrix?: T;
   isTest?: T;
+  sub?: T;
   updatedAt?: T;
   createdAt?: T;
   enableAPIKey?: T;
@@ -1388,6 +1395,32 @@ export interface Setting {
    * First day of the week for incident history and admin date pickers.
    */
   weekStartsOn?: ('monday' | 'sunday') | null;
+  /**
+   * These contacts appear in the help. Visitors of the status page only see entries with the visibility "Public". Accounts with a role also see entries with the visibility "Internal". The order of the list is the order in the help.
+   */
+  helpContacts?:
+    | {
+        /**
+         * What the contact is for, for example "Report a disruption"
+         */
+        label: string;
+        /**
+         * Person or office
+         */
+        name?: string | null;
+        email?: string | null;
+        phone?: string | null;
+        /**
+         * For example when the contact can be reached
+         */
+        note?: string | null;
+        /**
+         * Public: every visitor sees the entry, for general addresses. Internal: only accounts with a role, for persons.
+         */
+        visibility: 'public' | 'internal';
+        id?: string | null;
+      }[]
+    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1556,6 +1589,52 @@ export interface SmsSetting {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ticker".
+ */
+export interface Ticker {
+  id: number;
+  /**
+   * Shows the text as a moving line at the top of the page. Turn it off to hide it without losing the text.
+   */
+  enabled?: boolean | null;
+  /**
+   * One sentence in one line, up to 280 characters. Texts up to 70 characters stay still in the middle, longer texts move.
+   */
+  text?: string | null;
+  /**
+   * The colours are fixed and readable in the light and the dark design.
+   */
+  style?: ('info' | 'hint' | 'warn' | 'ok' | 'neutral') | null;
+  speed?: ('slow' | 'normal' | 'fast') | null;
+  showOnHome?: boolean | null;
+  showOnIncident?: boolean | null;
+  showOnHistory?: boolean | null;
+  showOnAdmin?: boolean | null;
+  /**
+   * Visitors can hide the ticker until the end of the session. A new text appears again.
+   */
+  dismissible?: boolean | null;
+  /**
+   * Leave empty to show the ticker right away.
+   */
+  showFrom?: string | null;
+  /**
+   * Leave empty to show the ticker without an end. Outside the period nothing appears, the ticker stays saved.
+   */
+  showUntil?: string | null;
+  /**
+   * If set, the whole text is a link.
+   */
+  link?: string | null;
+  /**
+   * A violet line above the ticker on every page of the status page and the admin area. It cannot be dismissed and does not depend on the ticker or its period. The setting is stored in the database: after copying the database to another environment set it again.
+   */
+  environment?: ('none' | 'test' | 'dev') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "settings_select".
  */
 export interface SettingsSelect<T extends boolean = true> {
@@ -1587,6 +1666,17 @@ export interface SettingsSelect<T extends boolean = true> {
   dateLocale?: T;
   locale?: T;
   weekStartsOn?: T;
+  helpContacts?:
+    | T
+    | {
+        label?: T;
+        name?: T;
+        email?: T;
+        phone?: T;
+        note?: T;
+        visibility?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -1660,6 +1750,28 @@ export interface SmsSettingsSelect<T extends boolean = true> {
   templateIncidentUpdate?: T;
   templateMaintenanceNew?: T;
   templateMaintenanceUpdate?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ticker_select".
+ */
+export interface TickerSelect<T extends boolean = true> {
+  enabled?: T;
+  text?: T;
+  style?: T;
+  speed?: T;
+  showOnHome?: T;
+  showOnIncident?: T;
+  showOnHistory?: T;
+  showOnAdmin?: T;
+  dismissible?: T;
+  showFrom?: T;
+  showUntil?: T;
+  link?: T;
+  environment?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

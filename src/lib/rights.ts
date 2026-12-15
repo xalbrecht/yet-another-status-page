@@ -26,6 +26,7 @@ export const RIGHTS = [
   'media.manage',
   'settings.manage',
   'report-settings.manage',
+  'ticker.manage',
   'system.info',
   'statuslog.rebuild',
   'groups.assign',

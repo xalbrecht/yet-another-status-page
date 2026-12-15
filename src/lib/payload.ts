@@ -1,7 +1,7 @@
 import { cache } from 'react'
 import { getPayload } from 'payload'
 import config from '@payload-config'
-import type { Setting, StatusMessage } from '@/payload-types'
+import type { Setting, StatusMessage, Ticker } from '@/payload-types'
 
 /**
  * Cached Payload instance getter
@@ -30,4 +30,13 @@ export const getSettings = cache(async (): Promise<Setting> => {
 export const getStatusMessage = cache(async (): Promise<StatusMessage> => {
   const payload = await getCachedPayload()
   return payload.findGlobal({ slug: 'status-message', depth: 0 }) as Promise<StatusMessage>
+})
+
+/**
+ * Laufband und Kennzeichnung der Umgebung (Issue #398). Die lokale Schnittstelle umgeht die Zugriffsregel des Globals,
+ * die nur Konten mit dem Recht `ticker.manage` das Lesen erlaubt.
+ */
+export const getTicker = cache(async (): Promise<Ticker> => {
+  const payload = await getCachedPayload()
+  return payload.findGlobal({ slug: 'ticker', depth: 0 }) as Promise<Ticker>
 })

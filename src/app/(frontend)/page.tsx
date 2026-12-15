@@ -1,4 +1,5 @@
 import { activeServiceWhereNow } from '@/lib/service-lifecycle'
+import { TickerBar } from '@/components/ticker/TickerBar'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { getIncidentStatus } from '@/collections/Incidents'
@@ -331,6 +332,7 @@ export default async function StatusPage({
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
+      <TickerBar page="home" />
       <Header
         siteName={settings.siteName}
         logoLightUrl={getMediaUrl(settings.logoLight)}

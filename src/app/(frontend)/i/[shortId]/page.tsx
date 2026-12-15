@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { TickerBar } from '@/components/ticker/TickerBar'
 import { getTranslators } from '@/lib/i18n/server'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
@@ -108,6 +109,7 @@ export default async function IncidentPage({ params }: PageProps) {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
+      <TickerBar page="incident" />
       <Header
         siteName={settings.siteName}
         refresh={autoRefreshProps(settings, resolveDateTimeConfig(settings))}

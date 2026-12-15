@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { TickerBar } from '@/components/ticker/TickerBar'
 import { getTranslators } from '@/lib/i18n/server'
 import { notFound, redirect } from 'next/navigation'
 import Link from 'next/link'
@@ -177,6 +178,7 @@ export default async function WeekPage({ params }: PageProps) {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
+      <TickerBar page="history" />
       <Header
         siteName={settings.siteName}
         refresh={autoRefreshProps(settings, resolveDateTimeConfig(settings))}

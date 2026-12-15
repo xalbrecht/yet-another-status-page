@@ -357,6 +357,36 @@ export async function updateAvailabilityReportSettings(data: Record<string, unkn
   }
 }
 
+/** Werte des Globals `ticker`, mit denen ein Test beginnt und endet: Laufband aus, keine Kennzeichnung (Issue #398). */
+export const TICKER_DEFAULTS = {
+  enabled: false,
+  text: '',
+  style: 'info',
+  speed: 'normal',
+  showOnHome: true,
+  showOnIncident: true,
+  showOnHistory: true,
+  showOnAdmin: true,
+  dismissible: true,
+  showFrom: null,
+  showUntil: null,
+  link: '',
+  environment: 'none',
+}
+
+/**
+ * Laufband und Kennzeichnung der Umgebung setzen (Global `ticker`, Issue #398). Liefert den Status, damit ein Test
+ * auch eine abgelehnte Eingabe prüfen kann.
+ */
+export async function updateTicker(data: Record<string, unknown>): Promise<number> {
+  const response = await fetch(`${API_BASE}/api/globals/ticker`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  })
+  return response.status
+}
+
 /**
  * Create a subscriber (for testing unsubscribe flow)
  */

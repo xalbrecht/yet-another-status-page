@@ -12,7 +12,7 @@ Both are set under **Configuration → Ticker** in the admin panel. The page and
 | Text | One sentence in one line, up to 280 characters. Line breaks become spaces. | empty |
 | Style | Information (blue), Note (yellow), Warning (red), Success (green), Neutral (grey). The colours are fixed and have a contrast of at least 4.5:1 in the light and the dark design. | Information |
 | Speed | Slow (40 px/s), Normal (70 px/s), Fast (110 px/s) | Normal |
-| Show on … | The start page, the pages of incidents and maintenances, the history, the admin area | all four |
+| Show on … | The start page (also the help and the pages to confirm, change and cancel notifications), the pages of incidents and maintenances, the history, the admin area | all four |
 | Dismissible | Visitors can hide the ticker until the end of the session. A new text or style appears again. | on |
 | Show from / until | Period in which the ticker appears. Empty means no limit. Outside the period nothing appears, the ticker stays saved. | empty |
 | Link | Optional. The whole text is a link. Only `https://`, `http://` and paths of this site starting with `/` are accepted. | empty |

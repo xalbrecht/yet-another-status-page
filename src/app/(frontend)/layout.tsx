@@ -10,6 +10,7 @@ import { getTranslators } from '@/lib/i18n/server'
 import { I18nProvider } from '@/lib/i18n/client'
 import { HelpAvailableProvider } from '@/components/help/HelpAvailable'
 import { loadHelpIndex, visiblePages } from '@/lib/help/store'
+import { EnvironmentBar } from '@/components/ticker/TickerBar'
 
 export const dynamic = 'force-dynamic'
 
@@ -66,6 +67,7 @@ export default async function FrontendLayout({
         <I18nProvider dictionary={dictionary}>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
             <HelpAvailableProvider available={helpAvailable}>
+              <EnvironmentBar />
               <ViewTransition>{children}</ViewTransition>
             </HelpAvailableProvider>
           </ThemeProvider>

@@ -1,0 +1,109 @@
+/* Laufband und Kennzeichnung der Umgebung (Issue #398). Reines CSS ohne Tailwind, weil der Admin-Bereich es nicht lädt.
+   Dunkel: Die Statusseite setzt die Klasse `dark` am html-Element, der Admin-Bereich `data-theme="dark"`. */
+
+.ticker-env {
+  background: #6d28d9;
+  color: #ffffff;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.5;
+  padding: 6px 12px;
+  text-transform: uppercase;
+}
+.dark .ticker-env,
+[data-theme='dark'] .ticker-env {
+  background: #5b21b6;
+}
+
+.ticker-bar {
+  --ticker-bg: #1d4ed8;
+  --ticker-fg: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 4px 0 16px;
+  background: var(--ticker-bg);
+  color: var(--ticker-fg);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.ticker-bar[data-style='hint'] { --ticker-bg: #fbbf24; --ticker-fg: #1f1300; }
+.ticker-bar[data-style='warn'] { --ticker-bg: #b91c1c; --ticker-fg: #ffffff; }
+.ticker-bar[data-style='ok'] { --ticker-bg: #166534; --ticker-fg: #ffffff; }
+.ticker-bar[data-style='neutral'] { --ticker-bg: #374151; --ticker-fg: #ffffff; }
+.dark .ticker-bar,
+[data-theme='dark'] .ticker-bar { --ticker-bg: #1e3a8a; --ticker-fg: #dbeafe; }
+.dark .ticker-bar[data-style='hint'],
+[data-theme='dark'] .ticker-bar[data-style='hint'] { --ticker-bg: #78350f; --ticker-fg: #fef3c7; }
+.dark .ticker-bar[data-style='warn'],
+[data-theme='dark'] .ticker-bar[data-style='warn'] { --ticker-bg: #7f1d1d; --ticker-fg: #fee2e2; }
+.dark .ticker-bar[data-style='ok'],
+[data-theme='dark'] .ticker-bar[data-style='ok'] { --ticker-bg: #14532d; --ticker-fg: #dcfce7; }
+.dark .ticker-bar[data-style='neutral'],
+[data-theme='dark'] .ticker-bar[data-style='neutral'] { --ticker-bg: #374151; --ticker-fg: #f3f4f6; }
+
+.ticker-icon { flex: none; }
+
+.ticker-viewport {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+.ticker-viewport[data-running] {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+}
+
+.ticker-still {
+  text-align: center;
+  padding: 10px 0;
+}
+
+@keyframes ticker-run {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.ticker-track {
+  display: inline-flex;
+  white-space: nowrap;
+  animation-name: ticker-run;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-duration: var(--ticker-duration, 30s);
+}
+.ticker-copy { padding-right: 96px; }
+
+/* Maus oder Tastaturfokus hält das Band an */
+.ticker-bar:hover .ticker-track,
+.ticker-bar:focus-within .ticker-track { animation-play-state: paused; }
+
+.ticker-bar a { color: inherit; text-decoration: underline; }
+
+.ticker-close {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.ticker-close:focus-visible,
+.ticker-bar a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* Reduzierte Bewegung: Der Text steht still, umbricht und steht nur einmal da */
+@media (prefers-reduced-motion: reduce) {
+  .ticker-viewport[data-running] { -webkit-mask-image: none; mask-image: none; }
+  .ticker-track { animation: none; display: block; white-space: normal; text-align: center; padding: 10px 0; }
+  .ticker-copy { padding-right: 0; }
+  .ticker-copy[aria-hidden='true'] { display: none; }
+}

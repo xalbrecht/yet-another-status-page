@@ -10,6 +10,7 @@ import { getAdminDictionary } from '@/lib/i18n/admin'
 import { AdminTextProvider } from '@/lib/i18n/admin-client'
 import { DemoBanner } from '@/components/admin/DemoBanner'
 import { DemoLoginNotice } from '@/components/admin/DemoLoginNotice'
+import { EnvironmentBar, TickerBar } from '@/components/ticker/TickerBar'
 
 import { importMap } from './admin/importMap.js'
 import './custom.scss'
@@ -32,6 +33,8 @@ const Layout = ({ children }: Args) => (
     <DemoBanner />
     <DemoLoginNotice />
     <RootLayout config={config} importMap={importMap} serverFunction={serverFunction}>
+      <EnvironmentBar admin />
+      <TickerBar page="admin" />
       {children}
     </RootLayout>
   </AdminTextProvider>

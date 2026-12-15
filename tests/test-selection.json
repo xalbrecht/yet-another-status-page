@@ -4,7 +4,7 @@
   "tags": {
     "ebene": ["@admin", "@public", "@api"],
     "bereich": [
-      "@statusseite", "@hilfe", "@lagebild", "@stoerungen", "@wartungen", "@vorlagen", "@dienste",
+      "@statusseite", "@hilfe", "@laufband", "@lagebild", "@stoerungen", "@wartungen", "@vorlagen", "@dienste",
       "@bericht", "@statusprotokoll", "@abonnenten", "@schnittstelle", "@system"
     ]
   },
@@ -27,6 +27,7 @@
     "src/collections/Areas.ts": ["*"],
     "src/collections/Media.ts": ["@system"],
     "src/collections/index.ts": ["*"],
+    "src/globals/Ticker.ts": ["@laufband", "@admin"],
     "src/globals/**": ["*"],
 
     "src/assets/fonts/**": ["@statusseite"],
@@ -38,8 +39,10 @@
     "src/app/(frontend)/unsubscribe/**": ["@abonnenten"],
     "src/app/(frontend)/subscription/**": ["@abonnenten"],
     "src/app/(frontend)/help/**": ["@hilfe"],
+    "src/app/(frontend)/layout.tsx": ["@public", "@laufband"],
     "src/app/(frontend)/page.tsx": ["@statusseite", "@lagebild"],
     "src/app/(frontend)/*": ["@public"],
+    "src/app/(payload)/layout.tsx": ["@admin", "@laufband"],
     "src/app/(payload)/**": ["@admin"],
     "src/app/feed.atom/**": ["@schnittstelle"],
     "src/app/maintenances.ics/**": ["@schnittstelle"],
@@ -84,6 +87,7 @@
     "src/components/admin/CancelButton*": ["@admin", "@system"],
     "src/lib/admin-cancel.ts": ["*"],
     "src/components/help/**": ["@hilfe"],
+    "src/components/ticker/**": ["@laufband"],
     "src/components/status/lagebild/**": ["@lagebild"],
     "src/components/status/StatusBoxes.tsx": ["@statusseite"],
     "src/components/status/**": ["@public"],
@@ -113,6 +117,7 @@
     "src/lib/email.ts": ["@abonnenten"],
     "src/lib/subscriber-filter.ts": ["@abonnenten"],
     "src/lib/system-info.ts": ["@system"],
+    "src/lib/ticker.ts": ["@laufband"],
     "src/lib/group-icon*.ts": ["@dienste"],
     "src/lib/icon-picker.ts": ["@dienste"],
     "src/lib/*.ts": ["*"],

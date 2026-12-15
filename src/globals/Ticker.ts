@@ -72,7 +72,7 @@ export const Ticker: GlobalConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'showOnHome', type: 'checkbox', defaultValue: true, label: ta('Show on the start page') },
+        { name: 'showOnHome', type: 'checkbox', defaultValue: true, label: ta('Show on the start page'), admin: { description: ta('Also applies to the help and to the pages to confirm, change and cancel notifications.') } },
         { name: 'showOnIncident', type: 'checkbox', defaultValue: true, label: ta('Show on pages of incidents and maintenances') },
         { name: 'showOnHistory', type: 'checkbox', defaultValue: true, label: ta('Show on the history') },
         { name: 'showOnAdmin', type: 'checkbox', defaultValue: true, label: ta('Show in the admin area') },

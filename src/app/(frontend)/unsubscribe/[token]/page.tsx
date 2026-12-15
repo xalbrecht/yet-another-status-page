@@ -2,10 +2,22 @@ import { getPayload } from 'payload'
 import { translatorsFor } from '@/lib/i18n/server'
 import config from '@payload-config'
 import type { Metadata } from 'next'
+import type { ReactNode } from 'react'
+import { TickerBar } from '@/components/ticker/TickerBar'
 import { UnsubscribeClient } from './UnsubscribeClient'
 import type { Setting } from '@/payload-types'
 
 export const dynamic = 'force-dynamic'
+
+/** Laufband über der Seite; die Seite füllt den Rest (Issue #402). */
+function Framed({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex min-h-screen flex-col">
+      <TickerBar page="home" />
+      {children}
+    </div>
+  )
+}
 
 async function getSettings() {
   const payload = await getPayload({ config })
@@ -50,32 +62,26 @@ export default async function UnsubscribePage({ params }: UnsubscribePageProps) 
   const subscriber = result.docs[0]
 
   if (!subscriber) {
-    return (
-      <UnsubscribeClient
+    return <Framed><UnsubscribeClient
         siteName={siteName}
         status="not-found"
         token={token}
-      />
-    )
+      /></Framed>
   }
 
   if (!subscriber.active) {
-    return (
-      <UnsubscribeClient
+    return <Framed><UnsubscribeClient
         siteName={siteName}
         status="already-unsubscribed"
         token={token}
-      />
-    )
+      /></Framed>
   }
 
-  return (
-    <UnsubscribeClient
+  return <Framed><UnsubscribeClient
       siteName={siteName}
       status="active"
       token={token}
       subscriberType={subscriber.type}
       subscriberContact={subscriber.type === 'email' ? subscriber.email : subscriber.phone}
-    />
-  )
+    /></Framed>
 }

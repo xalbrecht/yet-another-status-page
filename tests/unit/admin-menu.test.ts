@@ -57,3 +57,16 @@ test('hiddenWithoutRight: eine eigene Rolle mit dem Recht sieht die Seite', () =
   assert.equal(hidden({ user: { roles: ['betrieb'], matrix: { betrieb: ['settings.manage'] } } }), false)
   assert.equal(hidden({ user: { roles: ['betrieb'], matrix: { betrieb: ['report.view'] } } }), true)
 })
+
+/** Issue #405: Payload reicht `admin.hidden` den Benutzer mit aufgelösten Rollen, aber ohne das virtuelle Feld `matrix`. */
+test('hiddenWithoutRight: ohne Feld matrix zählen die Rechte der aufgelösten Rollen', () => {
+  const hidden = hiddenWithoutRight('media.manage')
+  const doc = (id: string, rights: string[]) => ({ id, name: id, rights })
+  assert.equal(hidden({ user: { roles: [doc('servicedesk', ['incidents.read', 'media.manage'])] } }), false)
+  assert.equal(hidden({ user: { roles: [doc('produktmanager', ['incidents.read'])] } }), true)
+  assert.equal(hidden({ user: { roles: [doc('servicedesk', ['incidents.read']), doc('betrieb', ['media.manage'])] } }), false)
+})
+
+test('hiddenWithoutRight: Rollen nur als Kennung ohne Feld matrix geben kein Recht', () => {
+  assert.equal(hiddenWithoutRight('media.manage')({ user: { roles: ['servicedesk'] } }), true)
+})

@@ -90,12 +90,23 @@ export function rightsOfRole(matrix: RightMatrix, role: string): readonly string
 
 /**
  * Matrix, die der Server einem angemeldeten Benutzer für die Oberfläche mitgibt (virtuelles Feld `matrix` am Benutzer, nur die
- * eigenen Rollen). Client-Komponenten zeigen danach Knöpfe und Kacheln. Fehlt sie, hat der Benutzer außer Admin kein Recht.
- * Die Zugriffsprüfung des Servers nutzt sie nie.
+ * eigenen Rollen). Client-Komponenten zeigen danach Knöpfe und Kacheln. Die Zugriffsprüfung des Servers nutzt sie nie.
+ * Fehlt das Feld, weil der Benutzer aus Payloads Anmeldung kommt (z. B. bei `admin.hidden`, Issue #405), stehen die Rechte in den
+ * aufgelösten Rollen (`roles[].rights`). Rollen nur als Kennung geben kein Recht.
  */
 export function matrixOfUser(user: unknown): RightMatrix {
-  const matrix = (user as { matrix?: unknown } | null | undefined)?.matrix
-  return matrix && typeof matrix === 'object' && !Array.isArray(matrix) ? (matrix as RightMatrix) : {}
+  const own = user as { matrix?: unknown; roles?: unknown } | null | undefined
+  const matrix = own?.matrix
+  if (matrix && typeof matrix === 'object' && !Array.isArray(matrix)) return matrix as RightMatrix
+  const derived: Record<string, readonly string[]> = {}
+  if (Array.isArray(own?.roles)) {
+    for (const role of own.roles) {
+      if (!role || typeof role !== 'object') continue
+      const { id, rights } = role as { id?: unknown; rights?: unknown }
+      if (typeof id === 'string' && id !== '' && Array.isArray(rights)) derived[id] = rights.filter((right): right is string => typeof right === 'string')
+    }
+  }
+  return derived
 }
 
 /** Alle Rechte des Benutzers: Admin alle, sonst die Vereinigung der Rechte seiner Rollen (nur Kennungen des Katalogs). */

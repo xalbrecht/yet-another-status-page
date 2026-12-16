@@ -19,7 +19,7 @@ type Role = 'servicedesk' | 'produktmanager'
 const SETTINGS_ITEMS = ['nav-global-settings', 'nav-global-email-settings', 'nav-global-sms-settings']
 const SETTINGS_PATHS = ['/admin/globals/settings', '/admin/globals/email-settings', '/admin/globals/sms-settings']
 
-async function userContext(browser: Browser, request: APIRequestContext, role: Role) {
+async function userContext(browser: Browser, request: APIRequestContext, role: Role | string) {
   const email = `menue-${role}-${unique()}@example.com`
   const created = await request.post('/api/users', {
     data: { email, password: PASSWORD, roles: [role], assignments: [{ role, areas: ['all'] }] },
@@ -173,6 +173,27 @@ test.describe('Admin: Menü', { tag: ['@admin', '@system'] }, () => {
       await anonymous.dispose()
     } finally {
       await cleanup()
+    }
+  })
+
+  test('Eigene Rolle mit settings.manage ohne media.manage: Einstellungen sichtbar, „Medien“ nicht, Bildauswahl öffnet', async ({ browser, request }) => {
+    const roleId = `menue-${unique()}`
+    expect((await request.post('/api/roles', { data: { id: roleId, name: roleId, rights: ['settings.manage'] } })).status()).toBe(201)
+    const { context, cleanup } = await userContext(browser, request, roleId)
+    try {
+      const page = await context.newPage()
+      const ids = (await readMenu(page)).flatMap((g) => g.items)
+      // Fehler aus Issue #405: Der Benutzer kam ohne Feld matrix an und jede Seite blieb verborgen
+      for (const id of SETTINGS_ITEMS) expect(ids).toContain(id)
+      expect(ids).not.toContain('nav-media')
+      // Die Auswahl eines Bildes in den Einstellungen öffnet trotz ausgeblendeter Sammlung die Liste „Medien“
+      await page.goto('/admin/globals/settings', { waitUntil: 'load', timeout: 120000 })
+      await page.getByText(/^(Appearance|Darstellung)$/).first().click()
+      await page.getByRole('button', { name: /Choose from existing|Aus vorhandenen/i }).first().click()
+      await expect(page.locator('[class*=drawer]').getByText(/^(Media|Medien)$/).first()).toBeVisible({ timeout: 60000 })
+    } finally {
+      await cleanup()
+      await request.delete(`/api/roles/${roleId}`)
     }
   })
 

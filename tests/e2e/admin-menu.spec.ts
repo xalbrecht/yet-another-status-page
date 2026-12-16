@@ -1,6 +1,7 @@
 import { expect, type Browser, type APIRequestContext } from '@playwright/test'
 import { test } from '../utils/test'
 import { ADMIN_STORAGE_STATE, resetAdminPreferences, warmUpAdmin } from '../utils/admin-auth'
+import { withResetRetry } from '../utils/api-retry'
 
 /**
  * Menü der Pflegeoberfläche (Issue #309): Gruppen je Rolle, Reihenfolge, zugeklappte Hilfsfunktionen, Kontrast der Überschriften.
@@ -116,6 +117,8 @@ test.describe('Admin: Menü', { tag: ['@admin', '@system'] }, () => {
       expect(menu[0].items).toContain('nav-incidents')
       // Jedes Konto mit Rolle sieht die Gruppe „Hilfe“ (die Seite „Grundlagen“ braucht kein Recht)
       expect(ids).toContain('nav-help')
+      // ServiceDesk trägt media.manage und sieht „Medien“ (Issue #405)
+      expect(ids).toContain('nav-media')
     } finally {
       await cleanup()
     }
@@ -132,6 +135,8 @@ test.describe('Admin: Menü', { tag: ['@admin', '@system'] }, () => {
       expect(menu.flatMap((g) => g.items)).not.toContain('nav-recompute')
       expect(menu.flatMap((g) => g.items)).not.toContain('nav-global-status-message')
       for (const id of SETTINGS_ITEMS) expect(menu.flatMap((g) => g.items)).not.toContain(id)
+      // Ohne media.manage entfällt „Medien“ (Issue #405)
+      expect(menu.flatMap((g) => g.items)).not.toContain('nav-media')
       expect(menu.every((g) => g.items.length > 0)).toBe(true)
     } finally {
       await cleanup()
@@ -155,6 +160,27 @@ test.describe('Admin: Menü', { tag: ['@admin', '@system'] }, () => {
       }
     })
   }
+
+  test('Produktmanager: „Medien“ ist ohne das Recht media.manage nicht erreichbar, die Schnittstelle bleibt öffentlich lesbar', async ({ browser, request, playwright }) => {
+    const { context, cleanup } = await userContext(browser, request, 'produktmanager')
+    try {
+      const page = await context.newPage()
+      await page.goto('/admin/collections/media', { waitUntil: 'load', timeout: 120000 })
+      await expect(page.getByRole('heading', { level: 1 }).first()).toHaveText(/Nothing found|Nichts gefunden|Not found/i, { timeout: 60000 })
+      // Ohne Anmeldung: die Statusseite liest Bilder über die Schnittstelle
+      const anonymous = withResetRetry(await playwright.request.newContext({ baseURL: ORIGIN }))
+      expect((await anonymous.get('/api/media')).status()).toBe(200)
+      await anonymous.dispose()
+    } finally {
+      await cleanup()
+    }
+  })
+
+  test('Administrator: „Medien“ steht im Menü und die Seite öffnet', async ({ page }) => {
+    expect((await readMenu(page)).flatMap((g) => g.items)).toContain('nav-media')
+    await page.goto('/admin/collections/media', { waitUntil: 'load', timeout: 120000 })
+    await expect(page.getByRole('heading', { level: 1 }).first()).not.toHaveText(/Nothing found|Nichts gefunden|Not found/i, { timeout: 60000 })
+  })
 
   for (const scheme of ['light', 'dark'] as const) {
     test(`Gruppenüberschriften erreichen im ${scheme === 'light' ? 'hellen' : 'dunklen'} Design 4,5 : 1`, async ({ browser }) => {

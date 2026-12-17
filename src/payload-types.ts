@@ -496,7 +496,7 @@ export interface MessageTemplate {
    */
   body: string;
   /**
-   * Optional. A short text for SMS (up to 320 characters, longer texts are cut). The same placeholders as above.
+   * Optional. A short text for SMS (up to 320 characters, longer texts are rejected). The same placeholders as above.
    */
   smsBody?: string | null;
   /**

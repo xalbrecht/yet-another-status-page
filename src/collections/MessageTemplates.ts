@@ -142,7 +142,7 @@ export const MessageTemplates: CollectionConfig = {
       validate: textValidator(false, SMS_TEXT_MAX_LENGTH),
       admin: {
         rows: 3,
-        description: ta('Optional. A short text for SMS (up to 320 characters, longer texts are cut). The same placeholders as above.'),
+        description: ta('Optional. A short text for SMS (up to 320 characters, longer texts are rejected). The same placeholders as above.'),
       },
     },
     {

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { getServerUrl } from '@/lib/utils'
 import {
+  groupSchema,
   incidentListQuerySchema,
   incidentSchema,
   incidentStatusSchema,
@@ -27,6 +28,7 @@ const componentSchemas = [
   serviceRefSchema,
   serviceSchema,
   serviceGroupSchema,
+  groupSchema,
   incidentUpdateSchema,
   incidentSchema,
   maintenanceUpdateSchema,
@@ -155,6 +157,7 @@ export function buildOpenApiDocument(siteName: string) {
       { name: 'Incidents', description: 'Unplanned events and their update timelines' },
       { name: 'Maintenances', description: 'Planned maintenance windows' },
       { name: 'Services', description: 'Monitored services and their groups' },
+      { name: 'Groups', description: 'Service groups as shown on the status page' },
     ],
     paths: {
       '/status': {
@@ -225,6 +228,16 @@ export function buildOpenApiDocument(siteName: string) {
           description: 'All services with their current status and group, in display order.',
           parameters: [prettyParam],
           responses: { '200': list('Service', 'Services', false) },
+        },
+      },
+      '/groups': {
+        get: {
+          tags: ['Groups'],
+          operationId: 'listGroups',
+          summary: 'List service groups',
+          description: 'The service groups the status page shows, in display order, with icon, worst status and number of services. Groups without a displayed service are left out, as on the page.',
+          parameters: [prettyParam],
+          responses: { '200': list('Group', 'Service groups', false) },
         },
       },
     },

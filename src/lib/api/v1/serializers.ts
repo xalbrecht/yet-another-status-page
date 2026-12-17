@@ -2,7 +2,8 @@ import type { Incident, Maintenance, Service, ServiceGroup } from '@/payload-typ
 import { lexicalToHtml, lexicalToText } from '@/lib/lexical'
 import { getServerUrl } from '@/lib/utils'
 import { computeOverallStatus } from '@/lib/status-data'
-import type { PublicIncident, PublicMaintenance, PublicService, PublicServiceGroup } from './schemas'
+import { DEFAULT_GROUP_ICON } from '@/lib/group-icons'
+import type { PublicGroup, PublicIncident, PublicMaintenance, PublicService, PublicServiceGroup } from './schemas'
 
 type Populated<T> = Exclude<T, number>
 
@@ -80,6 +81,30 @@ export function serializeService(doc: Service, inMaintenance: boolean): PublicSe
   }
 }
 
+function membersOf(group: ServiceGroup, services: Service[]): Service[] {
+  return services.filter((s) => {
+    const sg = s.group
+    return typeof sg === 'object' && sg !== null ? sg.id === group.id : sg === group.id
+  })
+}
+
+/** Gruppen für `GET /groups`: wie auf der Seite nur Gruppen mit mindestens einem angezeigten Dienst. */
+export function serializeGroupList(groups: ServiceGroup[], services: Service[]): PublicGroup[] {
+  return groups
+    .map((group) => {
+      const members = membersOf(group, services)
+      return {
+        slug: group.slug,
+        name: group.name,
+        description: group.description ?? null,
+        icon: group.icon ?? DEFAULT_GROUP_ICON,
+        status: computeOverallStatus(members, {}),
+        serviceCount: members.length,
+      }
+    })
+    .filter((group) => group.serviceCount > 0)
+}
+
 export function serializeServiceGroups(
   groups: ServiceGroup[],
   services: Service[],
@@ -87,14 +112,12 @@ export function serializeServiceGroups(
 ): PublicServiceGroup[] {
   return groups
     .map((group) => {
-      const members = services.filter((s) => {
-        const sg = s.group
-        return typeof sg === 'object' && sg !== null ? sg.id === group.id : sg === group.id
-      })
+      const members = membersOf(group, services)
       return {
         slug: group.slug,
         name: group.name,
         description: group.description ?? null,
+        icon: group.icon ?? DEFAULT_GROUP_ICON,
         status: computeOverallStatus(members, {}),
         services: members.map((member) => serviceBase(member, maintenanceServiceIds.has(String(member.id)))),
       }

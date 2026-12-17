@@ -1,6 +1,8 @@
 import { z } from 'zod'
 import { getServerUrl } from '@/lib/utils'
 import {
+  availabilityQuerySchema,
+  availabilitySchema,
   incidentListQuerySchema,
   incidentSchema,
   incidentStatusSchema,
@@ -32,6 +34,7 @@ const componentSchemas = [
   maintenanceUpdateSchema,
   maintenanceSchema,
   statusSchema,
+  availabilitySchema,
   paginationMetaSchema,
   problemSchema,
 ]
@@ -155,6 +158,7 @@ export function buildOpenApiDocument(siteName: string) {
       { name: 'Incidents', description: 'Unplanned events and their update timelines' },
       { name: 'Maintenances', description: 'Planned maintenance windows' },
       { name: 'Services', description: 'Monitored services and their groups' },
+      { name: 'Availability', description: 'Availability in percent as shown on the status page' },
     ],
     paths: {
       '/status': {
@@ -225,6 +229,21 @@ export function buildOpenApiDocument(siteName: string) {
           description: 'All services with their current status and group, in display order.',
           parameters: [prettyParam],
           responses: { '200': list('Service', 'Services', false) },
+        },
+      },
+      '/availability': {
+        get: {
+          tags: ['Availability'],
+          operationId: 'getAvailability',
+          summary: 'Availability per group and service',
+          description:
+            'The percentages the situation overview of the status page shows, calculated the same way and kept in the same cache. A service counts as unavailable during a partial or major outage; degraded and maintenance count as available. Answers 404 while the operator shows the plain list instead of the situation overview, because the page shows no percentages then.',
+          parameters: [...queryParameters(availabilityQuerySchema), prettyParam],
+          responses: {
+            '200': single('Availability', 'Availability per group and service'),
+            '400': problemResponse('Invalid period'),
+            '404': problemResponse('The status page shows no availability'),
+          },
         },
       },
     },

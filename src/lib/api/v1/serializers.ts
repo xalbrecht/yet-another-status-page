@@ -2,7 +2,8 @@ import type { Incident, Maintenance, Service, ServiceGroup } from '@/payload-typ
 import { lexicalToHtml, lexicalToText } from '@/lib/lexical'
 import { getServerUrl } from '@/lib/utils'
 import { computeOverallStatus } from '@/lib/status-data'
-import type { PublicIncident, PublicMaintenance, PublicService, PublicServiceGroup } from './schemas'
+import type { LagebildData } from '@/lib/lagebild'
+import type { PublicAvailability, PublicIncident, PublicMaintenance, PublicService, PublicServiceGroup } from './schemas'
 
 type Populated<T> = Exclude<T, number>
 
@@ -100,4 +101,44 @@ export function serializeServiceGroups(
       }
     })
     .filter((group) => group.services.length > 0)
+}
+
+/** Prozentwert wie auf der Seite (`formatAvailability`): auf zwei Stellen abgerundet, 99,996 wird nicht 100. */
+export function floorAvailability(value: number | null): number | null {
+  return value === null ? null : Math.floor(value * 100) / 100
+}
+
+/**
+ * Verfügbarkeit für `GET /availability` aus dem Lagebild der Startseite (kein zweiter Rechenweg).
+ * Das Lagebild kennt Gruppen und Dienste nur mit Kennung, die Schnittstelle nennt den slug.
+ */
+export function serializeAvailability(
+  lagebild: Pick<LagebildData, 'groups' | 'periodDays'>,
+  computedAt: number,
+  groups: ServiceGroup[],
+  services: Service[],
+): PublicAvailability {
+  const groupSlugs = new Map(groups.map((group) => [String(group.id), group.slug]))
+  const serviceSlugs = new Map(services.map((service) => [String(service.id), service.slug]))
+  return {
+    periodDays: lagebild.periodDays,
+    computedAt: new Date(computedAt).toISOString(),
+    groups: lagebild.groups.flatMap((group) => {
+      const slug = groupSlugs.get(group.id)
+      if (slug === undefined) return []
+      return [
+        {
+          slug,
+          name: group.name,
+          availability: floorAvailability(group.availability),
+          services: group.services.flatMap((service) => {
+            const serviceSlug = serviceSlugs.get(service.id)
+            return serviceSlug === undefined
+              ? []
+              : [{ slug: serviceSlug, name: service.name, availability: floorAvailability(service.availability) }]
+          }),
+        },
+      ]
+    }),
+  }
 }

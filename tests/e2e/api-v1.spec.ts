@@ -5,6 +5,8 @@ import {
   createService,
   createIncident,
   createMaintenance,
+  updateService,
+  updateSettings,
 } from '../utils/payload-helpers'
 
 /**
@@ -168,6 +170,84 @@ test.describe('GET /api/v1/services', { tag: ['@api', '@schnittstelle'] }, () =>
     const found = data.find((s: { slug: string }) => s.slug === service.slug)
     // seed() legt eine offene Störung an. Sie setzt den Dienst auf ihre Auswirkung (Standard: „degraded“).
     expect(found).toMatchObject({ name: service.name, status: 'degraded', group: { slug: group.slug, name: group.name } })
+  })
+})
+
+test.describe('GET /api/v1/availability', { tag: ['@api', '@schnittstelle', '@lagebild'] }, () => {
+  test.describe.configure({ mode: 'serial' })
+
+  test.afterAll(async () => {
+    await updateSettings({ lagebildVariant: 'off', lagebildPeriodDays: '14', lagebildBarHours: '12' })
+  })
+
+  const percent = (value: number) => `${new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value)} %`
+
+  test('antwortet 404, solange die Seite keine Verfügbarkeit zeigt (Lagebild aus)', async ({ request }) => {
+    await updateSettings({ lagebildVariant: 'off' })
+    const response = await request.get('/api/v1/availability')
+    expect(response.status()).toBe(404)
+    expect(response.headers()['content-type']).toContain('application/problem+json')
+    expect((await response.json()).detail).toMatch(/switched off/)
+  })
+
+  test('liefert dieselben Werte wie die Startseite, Zeitraum und Rechenstand', async ({ page, request }) => {
+    const id = Date.now()
+    const group = await createServiceGroup({ name: `Verfuegbarkeit Gruppe ${id}`, icon: 'Server' })
+    const gestoert = await createService({ name: `Verfuegbarkeit Gestoert ${id}`, group: group.id })
+    const heil = await createService({ name: `Verfuegbarkeit Heil ${id}`, group: group.id })
+    await updateService(gestoert.id, { status: 'partial' })
+    await updateSettings({ lagebildVariant: 'a', lagebildPeriodDays: '14', lagebildBarHours: '12' })
+
+    const response = await request.get('/api/v1/availability')
+    expect(response.status()).toBe(200)
+    expect(response.headers()['access-control-allow-origin']).toBe('*')
+    expect(response.headers()['cache-control']).toContain('max-age=30')
+    const { data } = await response.json()
+    expect(data.periodDays).toBe(14)
+    expect(new Date(data.computedAt).toISOString()).toBe(data.computedAt)
+    expect(Math.abs(Date.now() - new Date(data.computedAt).getTime())).toBeLessThan(5 * 60_000)
+
+    const found = data.groups.find((g: { slug: string }) => g.slug === group.slug)
+    const apiService = (slug: string) => found.services.find((s: { slug: string }) => s.slug === slug)
+    // Der Dienst ohne Störung war die ganze bekannte Zeit verfügbar, der gestörte nicht, die Gruppe zählt den schlechtesten
+    expect(apiService(heil.slug).availability).toBe(100)
+    expect(apiService(gestoert.slug).availability).toBeLessThan(100)
+    expect(found.availability).toBe(apiService(gestoert.slug).availability)
+    expect(found.services.map((s: { slug: string }) => s.slug).sort()).toEqual([gestoert.slug, heil.slug].sort())
+
+    // Dieselben Prozentwerte stehen auf der Startseite
+    await page.goto('/')
+    const view = page.getByTestId('lagebild-a')
+    const allTile = page.getByTestId('lagebild-tile-all').locator('button[aria-expanded]')
+    if ((await allTile.getAttribute('aria-expanded')) !== 'true') await allTile.click()
+    await expect(page.getByTestId('lagebild-panel-all').getByTestId('all-groups-row').filter({ hasText: group.name })).toContainText(percent(found.availability))
+    await view.locator('button[aria-expanded]', { hasText: `Verfuegbarkeit Gruppe ${id}` }).first().click()
+    const panel = page.getByTestId(`lagebild-panel-${group.id}`)
+    await expect(panel.locator('li', { hasText: gestoert.name })).toContainText(percent(apiService(gestoert.slug).availability))
+    await expect(panel.locator('li', { hasText: heil.name })).toContainText(percent(100))
+  })
+
+  test('period wählt die Stufen der Seite, alles andere ist 400', async ({ request }) => {
+    await updateSettings({ lagebildVariant: 'a' })
+    for (const days of [14, 30, 90, 180, 365]) {
+      const response = await request.get(`/api/v1/availability?period=${days}`)
+      expect(response.status(), String(days)).toBe(200)
+      expect((await response.json()).data.periodDays).toBe(days)
+    }
+    for (const bad of ['7', 'abc', '', '15']) {
+      const response = await request.get(`/api/v1/availability?period=${bad}`)
+      expect(response.status(), bad).toBe(400)
+      expect(response.headers()['content-type']).toContain('application/problem+json')
+    }
+  })
+
+  test('lehnt Schreibzugriffe ab (405) und steht im OpenAPI-Dokument', async ({ request }) => {
+    for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) {
+      const response = await request.fetch('/api/v1/availability', { method, data: {} })
+      expect(response.status(), method).toBe(405)
+    }
+    const doc = await (await request.get('/api/v1/openapi.json')).json()
+    expect(Object.keys(doc.paths)).toContain('/availability')
   })
 })
 

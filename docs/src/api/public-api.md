@@ -18,6 +18,7 @@ https://your-status-page.com/api/v1
 | GET | `/maintenances` | List maintenances (paginated) |
 | GET | `/maintenances/{shortId}` | Single maintenance |
 | GET | `/services` | All services with status and group |
+| GET | `/availability` | Availability in percent per group and service, as shown in the situation overview |
 
 ### `GET /status`
 
@@ -169,3 +170,44 @@ Generate a typed client from the spec:
 ```bash
 npx openapi-typescript https://your-status-page.com/api/v1/openapi.json -o status-api.d.ts
 ```
+
+### `GET /availability`
+
+The percentages the situation overview of the status page shows for every group and service. The values come from the same calculation and the same cache as the start page, so both show the same numbers for the same period.
+
+| Parameter | Values | Description |
+|-----------|--------|-------------|
+| `period` | `14`, `30`, `90`, `180`, `365` | Length of the period in days (default `14`). Any other value answers `400`. |
+
+```bash
+curl "https://your-status-page.com/api/v1/availability?period=30&pretty"
+```
+
+```json
+{
+  "data": {
+    "periodDays": 30,
+    "computedAt": "2026-10-03T08:12:00.000Z",
+    "groups": [
+      {
+        "slug": "core",
+        "name": "Core",
+        "availability": 99.87,
+        "services": [
+          { "slug": "api", "name": "API", "availability": 99.87 },
+          { "slug": "web", "name": "Web", "availability": 100 }
+        ]
+      }
+    ]
+  }
+}
+```
+
+- `availability` is the share of the known time in which the service had neither a partial nor a major outage. Degraded and maintenance count as available. The value is rounded down to two decimals, like on the page: 99.996 appears as 99.99, never as 100.
+- A group counts as unavailable while at least one of its services has a partial or major outage.
+- `availability` is `null` when no status is known in the period. A service whose log is shorter than the period is calculated over the time known.
+- `computedAt` is the time of the calculation. The status page keeps it for the duration of the setting "Cache of the situation overview" (default one minute), a change to a service or group discards it at once.
+- The bars of the situation overview are display only and not part of the response.
+- The abrupt answer `404` means the operator shows the plain list instead of the situation overview. The page shows no percentages then, so the API names none either.
+
+The first call per period after the cache expired calculates the values and waits for the result. With a long log and many services this takes several seconds (for the period of 365 days longest), later calls answer from the cache. Callers that query once a minute should set a timeout of at least 30 seconds or use a shorter period.

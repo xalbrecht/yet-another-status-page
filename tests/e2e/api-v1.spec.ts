@@ -173,6 +173,54 @@ test.describe('GET /api/v1/services', { tag: ['@api', '@schnittstelle'] }, () =>
   })
 })
 
+test.describe('GET /api/v1/groups', { tag: ['@api', '@schnittstelle'] }, () => {
+  test('liefert Symbol, Status und Anzahl; leere Gruppen und beendete Dienste zählen nicht', async ({ request }) => {
+    const id = Date.now()
+    const mitDiensten = await createServiceGroup({ name: `Gruppen Voll ${id}`, icon: 'Database' })
+    const nurBeendet = await createServiceGroup({ name: `Gruppen Beendet ${id}`, icon: 'Cloud' })
+    const leer = await createServiceGroup({ name: `Gruppen Leer ${id}` })
+    await createService({ name: `Gruppen A ${id}`, group: mitDiensten.id })
+    await createService({ name: `Gruppen B ${id}`, group: mitDiensten.id, status: 'partial' })
+    await createService({
+      name: `Gruppen Alt ${id}`,
+      group: nurBeendet.id,
+      startsAt: new Date(Date.now() - 20 * 86400_000).toISOString(),
+      endsAt: new Date(Date.now() - 10 * 86400_000).toISOString(),
+    })
+
+    const response = await request.get('/api/v1/groups')
+    expect(response.status()).toBe(200)
+    expect(response.headers()['access-control-allow-origin']).toBe('*')
+    expect(response.headers()['cache-control']).toContain('max-age=30')
+    const { data } = await response.json()
+    const find = (slug: string) => data.find((g: { slug: string }) => g.slug === slug)
+
+    expect(find(mitDiensten.slug)).toEqual({
+      slug: mitDiensten.slug,
+      name: mitDiensten.name,
+      description: null,
+      icon: 'Database',
+      status: 'partial',
+      serviceCount: 2,
+    })
+    expect(find(nurBeendet.slug)).toBeUndefined()
+    expect(find(leer.slug)).toBeUndefined()
+
+    // dieselben Gruppen und Zustände wie in /status, dort mit Symbol
+    const status = (await (await request.get('/api/v1/status')).json()).data
+    const inStatus = status.serviceGroups.find((g: { slug: string }) => g.slug === mitDiensten.slug)
+    expect(inStatus).toMatchObject({ icon: 'Database', status: 'partial' })
+    expect(inStatus.services).toHaveLength(2)
+  })
+
+  test('lehnt Schreibzugriffe ab (405)', async ({ request }) => {
+    for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) {
+      const response = await request.fetch('/api/v1/groups', { method, data: {} })
+      expect(response.status(), method).toBe(405)
+    }
+  })
+})
+
 test.describe('GET /api/v1/availability', { tag: ['@api', '@schnittstelle', '@lagebild'] }, () => {
   test.describe.configure({ mode: 'serial' })
 
@@ -291,7 +339,7 @@ test.describe('OpenAPI', { tag: ['@api', '@schnittstelle'] }, () => {
     const doc = await response.json()
     expect(doc.openapi).toBe('3.1.0')
     expect(Object.keys(doc.paths)).toEqual(
-      expect.arrayContaining(['/status', '/incidents', '/incidents/{shortId}', '/maintenances', '/maintenances/{shortId}', '/services']),
+      expect.arrayContaining(['/status', '/incidents', '/incidents/{shortId}', '/maintenances', '/maintenances/{shortId}', '/services', '/groups']),
     )
     expect(doc.components.schemas.Maintenance.properties.scheduledStartAt.format).toBe('date-time')
     expect(JSON.stringify(doc)).not.toContain('"$schema"')

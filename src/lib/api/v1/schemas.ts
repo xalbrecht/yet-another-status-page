@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { incidentStatusOptions } from '@/collections/Incidents'
 import { maintenanceStatusOptions } from '@/collections/Maintenances'
 import { serviceStatusOptions } from '@/collections/Services'
+import { GROUP_ICON_NAMES } from '@/lib/group-icons'
 import { PERIOD_OPTIONS, type PeriodDays } from '@/lib/lagebild'
 
 const enumValues = <T extends readonly { value: string }[]>(options: T) =>
@@ -34,15 +35,31 @@ export const serviceSchema = z
   })
   .meta({ id: 'Service' })
 
+const groupIconSchema = z
+  .enum(GROUP_ICON_NAMES)
+  .describe('Icon of the group in the situation overview on the status page (lucide icon name)')
+
 export const serviceGroupSchema = z
   .object({
     slug: z.string(),
     name: z.string(),
     description: z.string().nullable(),
+    icon: groupIconSchema,
     status: serviceStatusSchema.describe('Worst status among the services in this group'),
     services: z.array(serviceSchema.omit({ group: true })),
   })
   .meta({ id: 'ServiceGroup' })
+
+export const groupSchema = z
+  .object({
+    slug: z.string(),
+    name: z.string(),
+    description: z.string().nullable(),
+    icon: groupIconSchema,
+    status: serviceStatusSchema.describe('Worst status among the services in this group'),
+    serviceCount: z.int().min(1).describe('Number of services the status page shows in this group'),
+  })
+  .meta({ id: 'Group' })
 
 export const incidentUpdateSchema = z
   .object({
@@ -191,5 +208,6 @@ export type PublicIncident = z.infer<typeof incidentSchema>
 export type PublicMaintenance = z.infer<typeof maintenanceSchema>
 export type PublicService = z.infer<typeof serviceSchema>
 export type PublicServiceGroup = z.infer<typeof serviceGroupSchema>
+export type PublicGroup = z.infer<typeof groupSchema>
 export type PublicStatus = z.infer<typeof statusSchema>
 export type PublicAvailability = z.infer<typeof availabilitySchema>

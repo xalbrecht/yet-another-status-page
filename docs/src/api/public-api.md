@@ -18,6 +18,7 @@ https://your-status-page.com/api/v1
 | GET | `/maintenances` | List maintenances (paginated) |
 | GET | `/maintenances/{shortId}` | Single maintenance |
 | GET | `/services` | All services with status and group |
+| GET | `/groups` | Service groups as shown on the status page, with icon, worst status and number of services |
 | GET | `/availability` | Availability in percent per group and service, as shown in the situation overview |
 
 ### `GET /status`
@@ -39,6 +40,7 @@ curl https://your-status-page.com/api/v1/status?pretty
         "slug": "core",
         "name": "Core",
         "description": null,
+        "icon": "Server",
         "status": "degraded",
         "services": [
           { "slug": "api", "name": "API", "description": null, "status": "degraded", "updatedAt": "2026-10-03T08:12:00.000Z" }
@@ -171,6 +173,25 @@ Generate a typed client from the spec:
 npx openapi-typescript https://your-status-page.com/api/v1/openapi.json -o status-api.d.ts
 ```
 
+### `GET /groups`
+
+The service groups the status page shows, in display order. Use it when you only need the groups and not every service (`/status` carries the services as well). A group without a displayed service is left out, as on the page and in `/status`.
+
+```json
+{
+  "data": [
+    { "slug": "core", "name": "Core", "description": null, "icon": "Server", "status": "degraded", "serviceCount": 4 }
+  ]
+}
+```
+
+| Field | Description |
+|-------|-------------|
+| `icon` | Icon of the group in the situation overview on the status page (a [Lucide](https://lucide.dev) icon name) |
+| `status` | Worst status among the services in this group |
+| `serviceCount` | Number of services the status page shows in this group |
+
+`serviceGroups` in `GET /status` carries the same `icon`.
 ### `GET /availability`
 
 The percentages the situation overview of the status page shows for every group and service. The values come from the same calculation and the same cache as the start page, so both show the same numbers for the same period.

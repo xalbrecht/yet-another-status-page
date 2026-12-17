@@ -3,6 +3,7 @@ import { incidentStatusOptions } from '@/collections/Incidents'
 import { maintenanceStatusOptions } from '@/collections/Maintenances'
 import { serviceStatusOptions } from '@/collections/Services'
 import { GROUP_ICON_NAMES } from '@/lib/group-icons'
+import { PERIOD_OPTIONS, type PeriodDays } from '@/lib/lagebild'
 
 const enumValues = <T extends readonly { value: string }[]>(options: T) =>
   options.map((o) => o.value) as [T[number]['value'], ...T[number]['value'][]]
@@ -121,6 +122,28 @@ export const statusSchema = z
   })
   .meta({ id: 'Status' })
 
+const availabilityValue = z
+  .number()
+  .min(0)
+  .max(100)
+  .nullable()
+  .describe('Availability in percent over the period, rounded down to two decimals as on the status page. null: no status known in the period')
+
+export const availabilitySchema = z
+  .object({
+    periodDays: z.union([z.literal(14), z.literal(30), z.literal(90), z.literal(180), z.literal(365)]).describe('Length of the period in days'),
+    computedAt: dateTime.describe('When the values were calculated. The status page shows this state too and keeps it for up to a minute'),
+    groups: z.array(
+      z.object({
+        slug: z.string(),
+        name: z.string(),
+        availability: availabilityValue.describe('Availability of the group: the share of known time in which no service of the group had a partial or major outage'),
+        services: z.array(z.object({ slug: z.string(), name: z.string(), availability: availabilityValue })),
+      }),
+    ),
+  })
+  .meta({ id: 'Availability' })
+
 export const paginationMetaSchema = z
   .object({
     page: z.int().min(1),
@@ -159,6 +182,14 @@ export const incidentListQuerySchema = z.object({
   limit,
 })
 
+export const availabilityQuerySchema = z.object({
+  period: z
+    .enum(PERIOD_OPTIONS.map(String) as ['14', '30', '90', '180', '365'])
+    .default('14')
+    .transform((days) => Number(days) as PeriodDays)
+    .describe('Length of the period in days'),
+})
+
 export const maintenanceListQuerySchema = z.object({
   status: z
     .enum(['active', ...enumValues(maintenanceStatusOptions)])
@@ -179,3 +210,4 @@ export type PublicService = z.infer<typeof serviceSchema>
 export type PublicServiceGroup = z.infer<typeof serviceGroupSchema>
 export type PublicGroup = z.infer<typeof groupSchema>
 export type PublicStatus = z.infer<typeof statusSchema>
+export type PublicAvailability = z.infer<typeof availabilitySchema>

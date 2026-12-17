@@ -2,6 +2,8 @@ import { z } from 'zod'
 import { getServerUrl } from '@/lib/utils'
 import {
   groupSchema,
+  availabilityQuerySchema,
+  availabilitySchema,
   incidentListQuerySchema,
   incidentSchema,
   incidentStatusSchema,
@@ -34,6 +36,7 @@ const componentSchemas = [
   maintenanceUpdateSchema,
   maintenanceSchema,
   statusSchema,
+  availabilitySchema,
   paginationMetaSchema,
   problemSchema,
 ]
@@ -158,6 +161,7 @@ export function buildOpenApiDocument(siteName: string) {
       { name: 'Maintenances', description: 'Planned maintenance windows' },
       { name: 'Services', description: 'Monitored services and their groups' },
       { name: 'Groups', description: 'Service groups as shown on the status page' },
+      { name: 'Availability', description: 'Availability in percent as shown on the status page' },
     ],
     paths: {
       '/status': {
@@ -238,6 +242,21 @@ export function buildOpenApiDocument(siteName: string) {
           description: 'The service groups the status page shows, in display order, with icon, worst status and number of services. Groups without a displayed service are left out, as on the page.',
           parameters: [prettyParam],
           responses: { '200': list('Group', 'Service groups', false) },
+        },
+      },
+      '/availability': {
+        get: {
+          tags: ['Availability'],
+          operationId: 'getAvailability',
+          summary: 'Availability per group and service',
+          description:
+            'The percentages the situation overview of the status page shows, calculated the same way and kept in the same cache. A service counts as unavailable during a partial or major outage; degraded and maintenance count as available. Answers 404 while the operator shows the plain list instead of the situation overview, because the page shows no percentages then.',
+          parameters: [...queryParameters(availabilityQuerySchema), prettyParam],
+          responses: {
+            '200': single('Availability', 'Availability per group and service'),
+            '400': problemResponse('Invalid period'),
+            '404': problemResponse('The status page shows no availability'),
+          },
         },
       },
     },

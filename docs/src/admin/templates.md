@@ -18,7 +18,7 @@ Go to **Status → Templates** (Status → Vorlagen).
 | Preset impact | Vorbelegung der Auswirkung | Optional, incidents only: Impairment, Partial Outage or Severe Outage. Preselects the impact when the template is chosen |
 | Title | Titel | Title of the incident or maintenance |
 | Text | Text | Text for the status page and the email |
-| SMS text | SMS-Text | Optional, up to 320 characters (longer texts are cut when sent) |
+| SMS text | SMS-Text | Optional, up to 320 characters (longer texts are rejected when saving) |
 | ntfy text | ntfy-Text | Optional, up to 500 characters |
 
 There can be any number of templates for one status. For an incident that is being investigated you might keep one for a partial outage and one for a full outage.

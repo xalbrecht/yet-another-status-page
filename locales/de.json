@@ -1097,7 +1097,7 @@
     "Text": "Text",
     "Text for the status page and the email. Word it so that it fits one service and several, for example \"Affected: {{services}}\".": "Text für Statusseite und E-Mail. Formulieren Sie ihn so, dass er für einen und für mehrere Dienste passt, zum Beispiel „Betroffen: {{services}}“.",
     "SMS text": "SMS-Text",
-    "Optional. A short text for SMS (up to 320 characters, longer texts are cut). The same placeholders as above.": "Optional. Ein kurzer Text für SMS (bis 320 Zeichen, längere werden gekürzt). Dieselben Platzhalter wie oben.",
+    "Optional. A short text for SMS (up to 320 characters, longer texts are rejected). The same placeholders as above.": "Optional. Ein kurzer Text für SMS (bis 320 Zeichen, längere werden abgelehnt). Dieselben Platzhalter wie oben.",
     "ntfy text": "ntfy-Text",
     "Optional. A short text for a push message via ntfy (up to 500 characters). The same placeholders as above.": "Optional. Ein kurzer Text für eine Push-Nachricht über ntfy (bis 500 Zeichen). Dieselben Platzhalter wie oben.",
     "ntfy message": "ntfy-Nachricht",

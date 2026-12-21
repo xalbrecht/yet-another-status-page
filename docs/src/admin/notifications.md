@@ -126,6 +126,7 @@ The notification form shows the estimated recipient count based on:
 
 - Selected channel (Email/SMS/Both)
 - Active subscribers matching that channel (email subscribers also need approval and a confirmed address, see [Managing Subscribers](./subscribers.md#approval-and-confirmation))
+- The service group choice of the subscribers: only those with **All service groups** or with a group of the services the related incident or maintenance affects (see [Service group choice](./subscribers.md#service-group-choice))
 
 After sending, it shows the actual number of recipients.
 
@@ -168,26 +169,7 @@ Common failure reasons:
 
 ## Subscribers
 
-### Managing Subscribers
-
-Go to **Notifications → Subscribers** (Benachrichtigungen → Abonnenten) to:
-
-- View all subscribers
-- Add subscribers manually
-- Deactivate subscribers
-- See subscription type (email/SMS)
-
-### Subscription Types
-
-- **Email** - Requires valid email address
-- **SMS** - Requires phone number with country code
-
-### Active vs Inactive
-
-- **Active** - Will receive notifications
-- **Inactive** - Opted out or deactivated
-
-Subscribers can unsubscribe via the link in emails, which sets them to inactive.
+Go to **Notifications → Subscribers** (Benachrichtigungen → Abonnenten). Types, approval, confirmation, the service group choice, deactivating and unsubscribing are described in [Managing Subscribers](./subscribers.md).
 
 ## Automation & Jobs Queue
 

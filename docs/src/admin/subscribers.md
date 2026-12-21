@@ -19,8 +19,8 @@ Each subscriber has one type. Users who want both should create two subscription
 2. Click **Create New**
 3. Fill in:
    - **Type** - Email or SMS
-   - **Email** - Email address (for email type)
-   - **Phone** - Phone number with country code (for SMS type)
+   - **Email Address** (E-Mail-Adresse) - Email address (for email type)
+   - **Phone Number** (Rufnummer) - Phone number with country code (for SMS type)
    - **All service groups** (Alle Dienstgruppen) - On by default. Switch it off to choose groups, see [Service group choice](#service-group-choice)
    - **Service groups** (Dienstgruppen) - Appears only without **All service groups**. At least one group is required
    - **Approved** (Freigegeben) - Operator approval, see [Approval and confirmation](#approval-and-confirmation)
@@ -44,8 +44,8 @@ SMS subscriptions through the status page are disabled, because there is no way 
 | Field | Description |
 |-------|-------------|
 | Type | Email or SMS |
-| Email | Email address (for email subscribers) |
-| Phone | Phone number with country code (for SMS) |
+| Email Address | Email address (for email subscribers) |
+| Phone Number | Phone number with country code (for SMS) |
 | All service groups (`allGroups`) | On: the subscriber receives notifications about every service group. Default. Shown as a column in the list |
 | Service groups (`groups`) | The chosen groups, used only when `allGroups` is off |
 | Approved (`verified`) | Operator approval |
@@ -122,9 +122,9 @@ A new email subscription from the status page needs two steps before notificatio
 
 Notifications and the recipient count include only **email** subscribers that are **active**, **approved** and **address confirmed**.
 
-**SMS subscriptions** are accepted only when SMS is set up and enabled (**Settings → SMS Settings**). Otherwise the status page does not offer SMS and the API answers with 503. An SMS subscriber does not confirm the phone number: the only step is the **approval** by the operator. Until then no SMS is sent to the number, and the subscriber counts as waiting on the dashboard. Check that the number belongs to the person who asked before you approve it. SMS subscribers that existed before this rule were approved by a migration.
+**SMS subscriptions** are accepted only when SMS is set up and enabled (**Configuration → SMS Settings**). Otherwise the status page does not offer SMS and the API answers with 503. An SMS subscriber does not confirm the phone number: the only step is the **approval** by the operator. Until then no SMS is sent to the number, and the subscriber counts as waiting on the dashboard. Check that the number belongs to the person who asked before you approve it. SMS subscribers that existed before this rule were approved by a migration.
 
-To be told about every new request, enter an address under **Settings → Email Settings → Address for new subscription requests**. It receives the mail "New subscription request on <host>" with a link to the subscriber, for email and for SMS subscriptions. Leave the field empty to send none.
+To be told about every new request, enter an address under **Configuration → Email Settings → Address for new subscription requests**. It receives the mail "New subscription request on <host>" with a link to the subscriber, for email and for SMS subscriptions. Leave the field empty to send none.
 
 Subscribers created in the admin area are not confirmed by link: set both **Approved** and **Address confirmed** by hand when you trust the address.
 

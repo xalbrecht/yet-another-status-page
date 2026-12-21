@@ -375,7 +375,9 @@ curl http://localhost:3000/api/demo-status
 {
   "isDemoMode": true,
   "timeUntilReset": "45m 23s",
-  "resetIntervalMinutes": 60
+  "resetIntervalMinutes": 60,
+  "demoEmail": "demo@yasp.io",
+  "demoPassword": "demo2026#"
 }
 ```
 
@@ -591,7 +593,9 @@ docker compose -f docker-compose.demo.yml logs -f app
 {
   "isDemoMode": true,
   "timeUntilReset": "45m 23s",
-  "resetIntervalMinutes": 60
+  "resetIntervalMinutes": 60,
+  "demoEmail": "demo@yasp.io",
+  "demoPassword": "demo2026#"
 }
 ```
 

@@ -6,7 +6,7 @@ Yet Another Status Page is built with modern technologies for reliability and de
 
 | Component | Technology |
 |-----------|------------|
-| Framework | Next.js 15 (App Router) |
+| Framework | Next.js 16 (App Router) |
 | CMS | Payload CMS 3.x |
 | Database | PostgreSQL |
 | Styling | Tailwind CSS |
@@ -93,14 +93,19 @@ Yet Another Status Page is built with modern technologies for reliability and de
 
 Further collections:
 
-- **ServiceStatusEvents** (`service-status-events`) - Log of status changes: `service`, `status`, `changedAt`. Written only by the `afterChange` hook of Services (also on create), removed with the service. Read access requires login. Basis of the situation overview.
+- **ServiceStatusEvents** (`service-status-events`) - Log of status changes: `service`, `status`, `changedAt`. Written only by the `afterChange` hook of Services (also on create), removed with the service. Read access needs the right `statuslog.read`. Basis of the situation overview.
 - Incidents have the field `impact` (degraded, partial, major). Their hooks call `syncServiceStatusesFromIncidents` (`src/lib/service-status-sync.ts`).
 - ServiceGroups have the field `icon` (name of a `lucide-react` icon, list in `src/lib/group-icons.ts`).
+- **Users**, **Roles** and **Areas** - Accounts, roles as sets of rights and areas of service groups (see [Roles and Service Groups](../admin/roles.md)).
+- **Media** (uploads) and **MessageTemplates** (`message-templates`, templates for incident and maintenance notices).
 
 ### Globals
 
-- **Settings** - Site configuration, SMTP, Twilio credentials, `lagebildVariant` (off, a, b)
-- **EmailSettings**, **SmsSettings** - Mail and SMS configuration
+- **Settings** - Site configuration: name, `lagebildVariant` (off, a, b), look-back and bar period, reload and cache of the situation overview, time zone and locale
+- **EmailSettings**, **SmsSettings** - SMTP and Twilio configuration, SMS templates, recipients and size limit of the availability report mail
+- **StatusMessage** - Maintenance mode and custom status message (admin only)
+- **AvailabilityReportSettings** (`availability-settings`) - Target, display of ended services, rules for old incidents (admin only)
+- **Ticker** - Ticker line and environment label (see [Ticker and Environment Label](../admin/ticker.md))
 
 ## Request Flow
 
@@ -153,14 +158,14 @@ Service afterChange Hook → Create entry in service-status-events
 
 ```
 Browser → Next.js → page.tsx → loadLagebild (src/lib/lagebild.ts)
-                                  ↓ reads groups, services, status log (last 14 days),
+                                  ↓ reads groups, services, status log (look-back period),
                                     incidents, maintenances
                        computeBarRuns / computePeriods
                                   ↓
                        <Lagebild> (client component: tiles, bars, filter)
 ```
 
-The status log gives each service a timeline of statuses. A group has the worst known status of its services. The bars take one value per 5 minutes for 12 hours, the list takes the periods without status Operational for 14 days. The page loads the data only if `lagebildVariant` is not `off`.
+The status log gives each service a timeline of statuses. A group has the worst known status of its services. The bars take one value per 5 minutes for 12 hours (or one per 10 minutes for 24 hours), the list takes the periods without status Operational for the look-back period (14 days by default, up to 365). The page loads the data only if `lagebildVariant` is not `off`.
 
 ## Internationalization
 

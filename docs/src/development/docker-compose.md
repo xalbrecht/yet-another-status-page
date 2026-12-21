@@ -4,12 +4,14 @@ Docker Compose is the easiest way to bring up the full stack on a single host wi
 
 > **For production, use the [Helm chart](../getting-started/helm.md).** It handles upgrades, persistence, NetworkPolicy, PDB, Ingress + TLS, and external databases out of the box.
 
-The repository ships three compose files:
+The repository ships five compose files:
 
 | File | Purpose |
 | --- | --- |
 | `docker-compose.dev.yml` | Optional Compose-based hot-reload stack. Daily development uses the [Dev Container](./local-setup.md). |
 | `docker-compose.test.yml` | E2E test environment used by CI. |
+| `docker-compose.test-ca.yml` | Addition to the test environment behind a TLS-intercepting proxy, see [Testing](./testing.md#behind-a-tls-intercepting-proxy). |
+| `docker-compose.demo.yml` | Demo mode with automatic resets, see [Demo Mode](../getting-started/demo-mode.md). |
 | `docker-compose.yml` | Pre-built image + Postgres for evaluation or single-host self-hosting. |
 
 ## Quick start (single-host)
@@ -32,11 +34,12 @@ Then visit:
 ### `.env` keys
 
 ```env
-DATABASE_URI=postgres://hostzero:${POSTGRES_PASSWORD}@db:5432/hostzero_status
 POSTGRES_PASSWORD=change-me
-PAYLOAD_SECRET=$(openssl rand -hex 32)
+PAYLOAD_SECRET=<output of: openssl rand -hex 32>
 SERVER_URL=https://status.yourdomain.com
 ```
+
+A `.env` file does not run commands. Run `openssl rand -hex 32` in the shell and paste the result. `docker-compose.yml` builds `DATABASE_URI` from `POSTGRES_PASSWORD` itself, so `.env` needs no `DATABASE_URI`.
 
 > Email (SMTP) and SMS (Twilio) are configured from **Configuration → Email/SMS Settings** in the admin panel, not via environment variables.
 

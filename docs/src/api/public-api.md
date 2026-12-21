@@ -43,7 +43,7 @@ curl https://your-status-page.com/api/v1/status?pretty
         "icon": "Server",
         "status": "degraded",
         "services": [
-          { "slug": "api", "name": "API", "description": null, "status": "degraded", "updatedAt": "2026-10-03T08:12:00.000Z" }
+          { "slug": "api", "name": "API", "description": null, "status": "degraded", "maintenance": false, "updatedAt": "2026-10-03T08:12:00.000Z" }
         ]
       }
     ],
@@ -55,6 +55,8 @@ curl https://your-status-page.com/api/v1/status?pretty
 
 `status` is the worst status of any service (`major` > `partial` > `degraded` > `maintenance` > `operational`), or `maintenance` when the operator enabled maintenance mode.
 
+The field `maintenance` of a service is `true` while a maintenance with the status `in_progress` names the service. The `status` of the service does not change because of it.
+
 ### `GET /incidents`
 
 | Parameter | Values | Description |
@@ -62,7 +64,7 @@ curl https://your-status-page.com/api/v1/status?pretty
 | `status` | `active`, `resolved`, `investigating`, `identified`, `monitoring` | `active` = everything except `resolved` |
 | `service` | service slug | Only incidents affecting this service |
 | `from`, `to` | ISO 8601 | Created within this window |
-| `page`, `limit` | integers, `limit` ≤ 100 | Pagination (defaults `1`, `25`) |
+| `page`, `limit` | integers, `page` ≥ 1, `limit` 1 to 100 | Pagination (defaults `1`, `25`). Other values answer `400` |
 
 ```bash
 # Unresolved incidents affecting the API
@@ -98,7 +100,7 @@ Incident shape:
 | `service` | service slug | Only maintenances affecting this service |
 | `from` | ISO 8601 | Maintenances that end (or start) at or after this time |
 | `to` | ISO 8601 | Maintenances that start at or before this time |
-| `page`, `limit` | integers, `limit` ≤ 100 | Pagination (defaults `1`, `25`) |
+| `page`, `limit` | integers, `page` ≥ 1, `limit` 1 to 100 | Pagination (defaults `1`, `25`). Other values answer `400` |
 
 Active and upcoming lists are sorted by start time ascending; all other lists newest start first.
 
@@ -137,7 +139,7 @@ Maintenance shape:
 ```json
 {
   "data": [
-    { "slug": "api", "name": "API", "description": null, "status": "operational", "group": { "slug": "core", "name": "Core" }, "updatedAt": "2026-10-03T08:12:00.000Z" }
+    { "slug": "api", "name": "API", "description": null, "status": "operational", "maintenance": false, "group": { "slug": "core", "name": "Core" }, "updatedAt": "2026-10-03T08:12:00.000Z" }
   ]
 }
 ```
@@ -229,6 +231,6 @@ curl "https://your-status-page.com/api/v1/availability?period=30&pretty"
 - `availability` is `null` when no status is known in the period. A service whose log is shorter than the period is calculated over the time known.
 - `computedAt` is the time of the calculation. The status page keeps it for the duration of the setting "Cache of the situation overview" (default one minute), a change to a service or group discards it at once.
 - The bars of the situation overview are display only and not part of the response.
-- The abrupt answer `404` means the operator shows the plain list instead of the situation overview. The page shows no percentages then, so the API names none either.
+- The answer `404` means the operator shows the plain list instead of the situation overview. The page shows no percentages then, so the API names none either.
 
 The first call per period after the cache expired calculates the values and waits for the result. With a long log and many services this takes several seconds (for the period of 365 days longest), later calls answer from the cache. Callers that query once a minute should set a timeout of at least 30 seconds or use a shorter period.

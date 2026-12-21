@@ -44,17 +44,23 @@ Above the tabs, links download the report. The selection of period, calculation 
 | Link | Content |
 |---|---|
 | Download everything (ZIP) | PDF, Excel and all images of all groups |
-| PDF | the overall report and one sheet per group, one image per block, notes at the end |
+| PDF | the overall report, then per group the whole group sheet as one image if it fits about one page (height up to 1.5 times the width), otherwise one image per block, notes at the end |
 | Excel | the Excel file alone |
 | Download this group only | in the group reports: the images of the selected group (a ZIP file without PDF and Excel) |
 
 The ZIP file has one folder `verfuegbarkeitsbericht-<period>` with the PDF and the Excel file, the folder `gesamt` and a folder `gruppen/<group>`. File names have no umlauts or spaces. Two groups with the same name get the id appended.
 
 - `gesamt`: `01-kennzahlen.png`, `02-entwicklung-12-monate.png`, `03-schwaechste-dienste.png`, `04-waermekarte-gruppen-<n>.png` (12 groups per image, the total row in every image), `05-dienste-schwaechste-zuerst.png` (the first 12 services).
-- `gruppen/<group>`: `00-gruppenblatt.png` (all blocks below each other, block 4 with all days) and the blocks alone: `01-entwicklung-12-monate.png`, `02-dienste-schwaechste-zuerst.png`, `03-stoerungen-je-dienst.png`, `04-stoerungen-je-tag.png` (only the days with an outage), `05-waermekarte-dienste.png` (12 services per image). Blocks 3 and 4 are missing if the group had no disruption in the month.
+- `gruppen/<group>`: `00-gruppenblatt.png` (all blocks below each other, block 4 with all days) and the blocks alone: `01-entwicklung-12-monate.png`, `02-dienste-schwaechste-zuerst.png`, `03-stoerungen-je-dienst.png`, `04-stoerungen-je-tag.png` (only the days with an outage), `05-waermekarte-dienste.png` (12 services per image, further images `05-waermekarte-dienste-2.png`, `-3` and so on). Block 3 is missing if the group had no disruption in the month, block 4 if it had no outage (a group with only an Impairment gets block 3 but not block 4).
 - All images are PNG with a white background and 2000 pixels width.
 
-The Excel file has three sheets with a filter in the header row: **Services** (one row per service with group, target, value for the period, the 12 monthly values and the durations in minutes, so a person can filter by "their" groups), **Outages** (one row per outage with start, end, duration and type) and **Notes** (selection and footnotes). An unknown value is an empty cell, not 0.
+The Excel file has three sheets. **Services** and **Outages** have a filter and a frozen header row, **Notes** has neither.
+
+- **Services**: one row per service with group, target, value for the period and the 12 monthly values, then the columns Outage duration (min), Number of outages, Longest outage (min), Impairment (min), Within the maintenance window (SLA) (min) and Additional maintenance (min). A person can filter by "their" groups.
+- **Outages**: one row per outage with service, group, start, end (`YYYY-MM-DD HH:mm`, in the time zone of the settings), duration in minutes and type.
+- **Notes**: selection and footnotes.
+
+An unknown value is an empty cell, not 0.
 
 The images are drawn on the server from SVG. The image needs a font (`fontconfig` and `font-dejavu` in the `Dockerfile`), otherwise the images show no text.
 
@@ -66,7 +72,7 @@ A service is evaluated only between its start and its end. Time before the start
 - Every service shows two circles: **Active in the report period** (the lifetime of the service touches the period, even partly) and **Active today** (on the report date). A filled green circle with a check means yes, an empty ring means no. In images and PDF the filled circle is blue, because the images avoid green (red-green colour blindness).
 - Ended services have a grey row and the text "ended on DD.MM.YYYY". A service that does not touch the period has no value ("–") and enters no mean.
 - The number of services in the report counts only services that were active in the period.
-- The switch is part of the address (`ended=true`) and applies to the files and the email. Excel has three more columns at the end of the sheet **Services**: Active in the report period, Active today, Ended on.
+- The switch is part of the address (`ended=true`) and applies to the files and the email. Excel has three more columns at the end of the sheet **Services**: Active in the report period, Active today, Ended on (date as `YYYY-MM-DD`).
 
 ## Sending by email
 

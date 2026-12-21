@@ -99,14 +99,10 @@ View full details: https://status.example.com/m/xyz789
 
 ### Initial Notification (SMS)
 
+The default template is one line. It can be changed in **Configuration → SMS Settings** (see [Notifications](./notifications.md#sms-templates)):
+
 ```
-🔧 MAINTENANCE: Database Migration
-
-📅 Sat, Jan 11 at 2:00 AM - Sat, Jan 11 at 4:00 AM
-
-We will notify you when maintenance begins and completes.
-
-Details: https://status.example.com/m/xyz789
+[Example Status] 🔧 MAINTENANCE: Database Migration | 📅 Sat, Jan 11 at 2:00 AM - Sat, Jan 11 at 4:00 AM | https://status.example.com/m/xyz789
 ```
 
 ## Best Practices

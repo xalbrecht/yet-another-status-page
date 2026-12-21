@@ -52,7 +52,7 @@ A new installation has no rules. The rules are used only by the two functions on
 
 The reconstruction never runs by itself. It starts only with **Run** on this page.
 
-The incident field **Impact on affected services** is not used.
+The incident field **Impact on affected services** does not take part in the classification. It sets the status of the affected services while the incident is open, see [Incidents](./incidents.md#impact-on-affected-services).
 
 ## Maintenances entered as incidents
 

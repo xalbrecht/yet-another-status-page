@@ -8,16 +8,18 @@ The dashboard shows at-a-glance metrics:
 
 - **Active Incidents** (Aktive Störungen) - Current unresolved incidents
 - **Upcoming Maintenances** (Geplante Wartungen) - Scheduled or in-progress maintenance windows
-- **Draft Notifications** (Entwürfe) - Notifications waiting to be sent
-- **Scheduled** (Geplant) - Notifications being processed
+- **Notification drafts** (Benachrichtigungsentwürfe) - Notifications waiting to be sent
+- **Scheduled notifications** (Gepl. Benachrichtigungen) - Notifications being processed
 - **Email Subscribers** (E-Mail-Abonnenten) - Active email subscribers
 - **SMS Subscribers** (SMS-Abonnenten) - Active SMS subscribers
+
+Above the metrics a notice appears when subscriptions wait for approval or confirmation: "N subscription(s) waiting for approval or confirmation" (Abonnenten ansehen). A click opens the list of these subscribers, see [Approval and confirmation](./subscribers.md#approval-and-confirmation). Only accounts with the right `subscribers.manage` see the notice.
 
 Below the metrics, the card **System** shows which build is running: image tag, build date and commit (only if the image was built with build information, see [Build information](../getting-started/installation.md#build-information-optional)), the version from `package.json`, the Node.js version, the start time of the process, whether the process runs in a container and the last applied migration. A line with the tag and the build date, or the version for a build without image information, also appears at the bottom of the sidebar. If a value cannot be read, the card shows "unknown" instead of an error. Only signed-in users can see this information.
 
 ## Navigation
 
-The admin panel is organized into sections:
+The admin panel is organized into sections. A section or an entry appears only for accounts with the matching right (see [Roles and Service Groups](./roles.md)).
 
 ### Status
 
@@ -26,7 +28,19 @@ The admin panel is organized into sections:
 - **Incidents** - Service disruptions and issues
 - **Maintenances** - Scheduled maintenance windows
 - **Templates** - Ready-made titles and texts for incidents and maintenances, see [Templates](./templates.md)
+- **Status message** - Maintenance mode and a custom text for the status banner (admins only), see [Configuration](../getting-started/configuration.md#status-message)
+
+### Availability
+
+- **Availability report** - Availability of the services in a period, with export and email dispatch, see [Availability Report](./availability-report.md)
+- **Availability report settings** - Target value and rules for classifying old incidents (admins only)
+
+### Helper functions
+
+The group is closed by default.
+
 - **Status log** - Automatic record of every service status change (read-only). See [Situation Overview](./situation-overview.md#status-log)
+- **Recalculate old incidents** - Rebuilds the status log from old incidents (admins only), see [Recalculating Old Incidents](./status-log-maintenance.md)
 
 ### Notifications
 
@@ -37,12 +51,19 @@ The admin panel is organized into sections:
 
 - **Users** - Admin user accounts (enable API keys here for programmatic access; see [Payload REST & GraphQL](../api/payload-rest.md#api-keys))
 - **Media** - Uploaded files and images
+- **Roles and rights** - Roles and their rights as a matrix (admins only), see [Roles and Service Groups](./roles.md)
+- **Areas** - Named sets of service groups (admins only), see [Roles and Service Groups](./roles.md#areas-and-service-group-scope)
 
 ### Configuration
 
-- **Site Settings** - Site name, branding, SEO, status overrides, situation overview, localization
+- **Site Settings** - Tabs General (name, SEO), Start page (situation overview, boxes), Refresh, Appearance (logo, legend), Localization and Help (contacts)
 - **Email Settings** - SMTP configuration and email subscriptions
 - **SMS Settings** - Twilio configuration, SMS subscriptions, and message templates
+- **Ticker** - Moving text band and environment label, see [Ticker and Environment Label](./ticker.md)
+
+### Help
+
+- **Manual and FAQ** - The help for the admin panel, see [Help](./help.md)
 
 ## Language of the admin panel
 
@@ -55,16 +76,28 @@ The admin panel uses the interface language of the server (`DEFAULT_LANGUAGE`, d
 | Services | Dienste |
 | Incidents | Störungen |
 | Maintenances | Wartungen |
+| Templates | Vorlagen |
+| Status message | Statusmeldung |
+| Availability | Verfügbarkeit |
+| Availability report | Verfügbarkeitsbericht |
+| Availability report settings | Einstellungen Verfügbarkeitsbericht |
+| Helper functions | Hilfsfunktionen |
 | Status log | Statusprotokoll |
+| Recalculate old incidents | Alte Störungen nachrechnen |
 | Notifications (section and collection) | Benachrichtigungen |
 | Subscribers | Abonnenten |
 | Admin | Administration |
 | Users | Benutzer |
 | Media | Medien |
+| Roles and rights | Rollen und Rechte |
+| Areas | Bereiche |
 | Configuration | Konfiguration |
 | Site Settings | Website-Einstellungen |
 | Email Settings | E-Mail-Einstellungen |
 | SMS Settings | SMS-Einstellungen |
+| Ticker | Laufband |
+| Help | Hilfe |
+| Manual and FAQ | Handbuch und FAQ |
 
 Field names, descriptions, buttons and messages of the admin panel are translated as well. Texts that editors enter themselves (titles, update messages) stay as entered.
 

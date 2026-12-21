@@ -4,7 +4,7 @@ The situation overview shows the state of every service group on the start page,
 
 ## Enabling
 
-Go to **Configuration → Site Settings → Situation overview** (Konfiguration → Website-Einstellungen → Lagebild) and choose **Display** (Anzeige):
+Go to **Configuration → Site Settings → Start page** (Konfiguration → Website-Einstellungen → Startseite) and choose **Display** (Anzeige):
 
 | Option | German | Result |
 |--------|--------|--------|
@@ -54,7 +54,7 @@ The number in the head of a box is the number of all entries. The box shows as m
 
 ## Settings for the boxes
 
-All settings are on the tab **Start page** (Startseite) of the site settings and apply to variants A, B and "Both".
+All settings are on the tab **Start page** (Startseite) of the site settings and apply to variants A and B.
 
 | Setting | German | Values | Default |
 |---------|--------|--------|---------|
@@ -81,7 +81,7 @@ The start page calculates one bar per service and group. To keep the load low, t
 
 ## Status log
 
-Every status change of a service is recorded in **Status → Status log** (Status → Statusprotokoll) (automatically, entries cannot be created by hand). The bars, the availability and the list of disruptions are calculated from it.
+Every status change of a service is recorded in **Helper functions → Status log** (Hilfsfunktionen → Statusprotokoll) (automatically, entries cannot be created by hand). The bars, the availability and the list of disruptions are calculated from it.
 
 - There is no history from before the feature was introduced. Existing services get a first entry at the time of the update, earlier time ranges show as "No data".
 - Changing a service status by hand is logged like any other change.

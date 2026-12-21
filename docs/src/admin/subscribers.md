@@ -21,6 +21,8 @@ Each subscriber has one type. Users who want both should create two subscription
    - **Type** - Email or SMS
    - **Email** - Email address (for email type)
    - **Phone** - Phone number with country code (for SMS type)
+   - **All service groups** (Alle Dienstgruppen) - On by default. Switch it off to choose groups, see [Service group choice](#service-group-choice)
+   - **Service groups** (Dienstgruppen) - Appears only without **All service groups**. At least one group is required
    - **Approved** (Freigegeben) - Operator approval, see [Approval and confirmation](#approval-and-confirmation)
    - **Address confirmed** (Adresse bestätigt) - Whether the subscriber clicked the confirmation link
    - **Active** - Whether to send notifications
@@ -32,7 +34,8 @@ Users can subscribe via the public status page:
 
 1. Click the "Subscribe" button on the status page
 2. Enter their email address
-3. They receive a confirmation email and appear in the Subscribers list
+3. Keep **All service groups**, or choose the service groups they want to hear about (see [Service group choice](#service-group-choice))
+4. They receive a confirmation email and appear in the Subscribers list
 
 SMS subscriptions through the status page are disabled, because there is no way to confirm a phone number. `POST /api/subscribe` with `type: "sms"` answers with HTTP 503.
 
@@ -43,6 +46,8 @@ SMS subscriptions through the status page are disabled, because there is no way 
 | Type | Email or SMS |
 | Email | Email address (for email subscribers) |
 | Phone | Phone number with country code (for SMS) |
+| All service groups (`allGroups`) | On: the subscriber receives notifications about every service group. Default. Shown as a column in the list |
+| Service groups (`groups`) | The chosen groups, used only when `allGroups` is off |
 | Approved (`verified`) | Operator approval |
 | Address confirmed (`addressConfirmed`) | Subscriber clicked the link in the confirmation email |
 | Active | Whether to receive notifications |
@@ -77,6 +82,26 @@ When clicked:
 The unsubscribe link is unique per subscriber and doesn't expire.
 
 Mail clients that offer their own "Unsubscribe" button use the `List-Unsubscribe` header instead. They send a `POST` to `/api/unsubscribe/{token}` and the subscription is set to inactive without a confirmation page. A browser opening that address is redirected to the page above.
+
+## Service group choice
+
+A subscriber can limit notifications to the service groups that matter to them. Without a choice the subscriber receives everything.
+
+**Where the choice is made**
+
+- In the dialog **Subscribe** on the status page. **All service groups** is preselected. Without it at least one group must be chosen.
+- In the form of the subscriber in the admin area (fields **All service groups** and **Service groups**). The field **Service groups** needs at least one group once **All service groups** is off.
+- Later by the subscriber: every notification email carries the link "Change service group selection". It opens the page `/subscription/<token>` (the token is the one of the unsubscribe link). The page saves the new choice and leaves the address and everything else as it is. For a cancelled subscription the page only shows a note, the choice cannot be changed. A new subscription after a cancellation replaces the old choice.
+
+**Which notifications reach a subscriber**
+
+A notification belongs to the service groups of the services that the related incident or maintenance affects (both, if both are set). The subscriber receives it if **All service groups** is on or if at least one of the chosen groups is among them. Approval, confirmation and **Active** apply in addition, see [Approval and confirmation](#approval-and-confirmation).
+
+If the groups cannot be determined, every subscriber who may receive notifications gets the notification. This happens for a notification without a related incident or maintenance, with a related entry that no longer exists, or with a service that has no group. A missed disruption is worse than one email too many.
+
+**API**
+
+`POST /api/subscribe` accepts `allGroups` (boolean) and `groups` (list of service group ids). Without `allGroups` the subscriber receives everything. With `allGroups: true` a list is ignored. With `allGroups: false` the list must hold at least one known group, otherwise the answer is HTTP 400. The page above uses `GET` and `PUT /api/subscription/<token>` with the same two fields. `PUT` answers HTTP 409 for a cancelled subscription.
 
 ## Phone Number Format
 

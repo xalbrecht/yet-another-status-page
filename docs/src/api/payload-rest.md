@@ -12,7 +12,7 @@ https://your-status-page.com/api
 
 ## Authentication
 
-Reads of the status collections (`services`, `service-groups`, `incidents`, `maintenances`) are public. All writes, and reads of `subscribers` and `users`, require authentication via:
+Reads of the status collections (`services`, `service-groups`, `incidents`, `maintenances`) are public. Everything else needs an account with the matching right: all writes, reads of `subscribers` (right `subscribers.manage`) and reads of `users` (own record, all records with `users.manage`), see [Roles and Service Groups](../admin/roles.md). The account authenticates via:
 
 - Session cookie (from admin login)
 - API key (for scripts, CI and other non-interactive clients)
@@ -112,6 +112,10 @@ Content-Type: application/json
 
 { "type": "email", "email": "user@example.com" }
 ```
+
+For SMS send `{ "type": "sms", "phone": "+491701234567" }`. The optional field `allGroups` (default `true`) and the list `groups` (ids of service groups, used when `allGroups` is `false`) choose the service groups, see [Service group choice](../admin/subscribers.md#service-group-choice).
+
+The two custom endpoints answer errors as `{ "error": "message" }`, not in the Payload format below: `400` invalid input, `404` unknown unsubscribe token, `409` the address or number is already subscribed, `429` too many attempts (with `Retry-After` and `X-RateLimit-*` headers).
 
 ```http
 POST /api/unsubscribe

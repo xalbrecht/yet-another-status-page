@@ -243,12 +243,15 @@ Access **Configuration → Email Settings** (Konfiguration → E-Mail-Einstellun
 | Enable Email Subscriptions | Allow users to subscribe via email |
 | SMTP Host | Your mail server hostname |
 | SMTP Port | Usually 587 (TLS) or 465 (SSL) |
-| SMTP Security | None, TLS, or SSL |
+| Encryption | TLS (STARTTLS, port 587), SSL (port 465) or None (port 25) |
 | SMTP Username | Authentication username |
 | SMTP Password | Authentication password |
-| From Address | Sender email address |
+| From Email Address | Sender email address |
 | From Name | Sender display name |
-| Reply-To | Reply-to address (optional) |
+| Reply-To Address | Reply-to address (optional) |
+| Address for new subscription requests | Receives a message for every new subscription so that it can be approved. Empty sends none |
+| Recipients of the availability report | One address per line or separated by commas. Empty sends none, see [Availability Report](../admin/availability-report.md#sending-by-email) |
+| Size limit per email of the availability report (MB) | 1 to 50, default 6 |
 
 ### SMS Settings
 
@@ -259,7 +262,7 @@ Access **Configuration → SMS Settings** (Konfiguration → SMS-Einstellungen) 
 | Enable SMS Subscriptions | Allow users to subscribe via SMS |
 | Account SID | Your Twilio Account SID |
 | Auth Token | Your Twilio Auth Token |
-| From Number | Your Twilio phone number (required if not using Messaging Service) |
+| From Phone Number | Your Twilio phone number (required if not using Messaging Service) |
 | Messaging Service SID | Alternative to From Number for better deliverability |
 
 #### SMS Templates

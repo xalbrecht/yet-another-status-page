@@ -104,7 +104,7 @@ configuration, security considerations, and Kubernetes/Helm deployment notes.
 
 | Component | Technology                                     |
 | --------- | ---------------------------------------------- |
-| Framework | [Next.js 15](https://nextjs.org/) (App Router) |
+| Framework | [Next.js 16](https://nextjs.org/) (App Router) |
 | CMS       | [Payload CMS 3.x](https://payloadcms.com/)     |
 | Database  | PostgreSQL                                     |
 | Styling   | Tailwind CSS                                   |

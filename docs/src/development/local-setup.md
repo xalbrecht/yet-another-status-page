@@ -111,7 +111,7 @@ npm run dev
 ## Project Structure
 
 ```
-status-page/
+yet-another-status-page/
 ├── src/
 │   ├── app/                    # Next.js App Router
 │   │   ├── (frontend)/         # Public status pages
@@ -123,10 +123,12 @@ status-page/
 │   │   └── status/             # Status page components
 │   ├── globals/                # Payload CMS globals
 │   ├── lib/                    # Utility functions
+│   ├── migrations/             # Database migrations
 │   └── tasks/                  # Background job handlers
+├── locales/                    # Language files
 ├── public/                     # Static assets
 ├── payload.config.ts           # Payload CMS configuration
-└── tailwind.config.ts          # Tailwind CSS configuration
+└── postcss.config.mjs          # Tailwind CSS 4 (PostCSS plugin)
 ```
 
 ## Making Changes

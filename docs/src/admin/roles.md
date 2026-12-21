@@ -94,6 +94,7 @@ Public read access is unchanged. The status page, the public API and the feeds d
 - **The last admin** cannot be deleted and cannot lose the admin role.
 - **Only admins** define roles and assign roles. Scopes are changed by admins and by users with an *area admin* role (see below). A user cannot give roles to themselves.
 - **Admin accounts** are changed (email, password, API key, deletion) only by an admin or by the account itself. The right `users.manage` does not reach them. It also never changes roles.
+- **A refused change** to an account answers with HTTP 409 and the reason, for example when the account has more rights than your own, when it is the last admin, or when the password of the demo account is locked.
 
 ## Area admin
 

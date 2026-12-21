@@ -108,8 +108,8 @@ export const Users: CollectionConfig = {
     beforeDelete: [
       async ({ id, req }) => {
         const doc = (await req.payload.findByID({ collection: 'users', id, depth: 0, overrideAccess: true, req })) as RoleUser & { id?: number | string }
-        if (!(await mayTouchAccount(req, { ...doc, id }))) throw new Error(ta('You cannot change an account with more rights than your own.'))
-        if (hasRole(doc, ROLE_ADMIN) && (await otherAdmins(req, id)) === 0) throw new Error(ta('The last admin cannot be deleted.'))
+        if (!(await mayTouchAccount(req, { ...doc, id }))) throw refusal(ta('You cannot change an account with more rights than your own.'))
+        if (hasRole(doc, ROLE_ADMIN) && (await otherAdmins(req, id)) === 0) throw refusal(ta('The last admin cannot be deleted.'))
       },
     ],
     beforeChange: [
@@ -122,7 +122,7 @@ export const Users: CollectionConfig = {
         }
         if (operation === 'update') {
           // Wer `users.manage` trägt, übernimmt sonst über E-Mail, Passwort oder Schlüssel ein Konto mit mehr Rechten
-          if (!(await mayTouchAccount(req, originalDoc))) throw new Error(ta('You cannot change an account with more rights than your own.'))
+          if (!(await mayTouchAccount(req, originalDoc))) throw refusal(ta('You cannot change an account with more rights than your own.'))
         }
         // Zuweisungen ändern Admin und Träger von `groups.assign`, dieser nur im eigenen Bereich (Issue #335). Interne Aufrufe sind frei.
         if (req.user && data && 'assignments' in data) {
@@ -138,7 +138,7 @@ export const Users: CollectionConfig = {
         if (operation === 'update' && hasRole(originalDoc as RoleUser, ROLE_ADMIN)) {
           // Auch `roles: null` oder eine leere Liste nimmt die Rolle weg
           if (data?.roles !== undefined && !rolesOf({ roles: data.roles ?? [] }).includes(ROLE_ADMIN) && (await otherAdmins(req, originalDoc.id)) === 0) {
-            throw new Error(ta('The last admin cannot lose the admin role.'))
+            throw refusal(ta('The last admin cannot lose the admin role.'))
           }
         }
         return data
@@ -150,7 +150,7 @@ export const Users: CollectionConfig = {
         if (isDemoMode() && operation === 'update' && req.user) {
           const email = data?.email || originalDoc?.email
           if (email === getDemoUserEmail() && data?.password) {
-            throw new Error(ta('Password changes are disabled in demo mode.'))
+            throw refusal(ta('Password changes are disabled in demo mode.'))
           }
         }
         return data

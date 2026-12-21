@@ -202,6 +202,23 @@ test.describe('Bereichsadmin', () => {
     expect(await assignmentsOf(wide.id)).toEqual([row('servicedesk', data.ab)])
   })
 
+  test('Die Ablehnung eines Kontos mit mehr Rechten nennt den Grund (409), nicht „Something went wrong“', { tag: ['@admin', '@system'] }, async () => {
+    const adminUser = await createUser(admin, { roles: ['admin'] })
+    users.push(adminUser.id)
+    const wide = await makeDesk([data.ab])
+    const attempts = [
+      bossClient.patch(`/api/users/${adminUser.id}`, { data: { email: `neu-${unique()}@example.com` } }),
+      bossClient.patch(`/api/users/${wide.id}`, { data: { email: `neu-${unique()}@example.com` } }),
+      bossClient.delete(`/api/users/${adminUser.id}`),
+    ]
+    for (const attempt of attempts) {
+      const response = await attempt
+      const text = await response.text()
+      expect(response.status(), text).toBe(409)
+      expect(text).toContain('more rights than your own')
+    }
+  })
+
   test('Ein neues Konto legt der Bereichsadmin ohne Zuweisung an, mit Zuweisung wird abgelehnt', { tag: ['@admin', '@system'] }, async () => {
     const email = `bereichsadmin-neu-${unique()}@example.com`
     const withAssignment = await bossClient.post('/api/users', { data: { email, password: PASSWORD, assignments: [row('servicedesk', data.a)] } })

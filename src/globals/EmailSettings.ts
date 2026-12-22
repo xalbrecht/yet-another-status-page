@@ -84,6 +84,8 @@ export const EmailSettings: GlobalConfig = {
           name: 'smtpPassword',
           type: 'text',
           label: ta('SMTP Password'),
+          // Wie die übrigen SMTP-Felder nur mit dem Recht lesbar: Auch die Maske verrät, dass ein Passwort gesetzt ist (Issue #424)
+          access: { read: authenticatedRead },
           admin: {
             description: ta('Password or API key for SMTP authentication. Leave empty to keep existing value.'),
             autoComplete: 'new-password',

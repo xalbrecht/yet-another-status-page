@@ -99,11 +99,15 @@ export const EmailSettings: GlobalConfig = {
               },
             ],
             beforeChange: [
-              ({ value, originalDoc, context }) => {
+              async ({ value, originalDoc, context, req }) => {
                 if (context?.demoReset) return value
                 // If empty or masked placeholder, keep the existing value
-                if ((!value || value === '••••••••') && originalDoc?.smtpPassword) {
-                  return originalDoc.smtpPassword
+                if (!value || value === '••••••••') {
+                  // Über REST trägt `originalDoc` durch `afterRead` schon die Maske (Issue #425). Das echte Passwort kommt aus einer
+                  // eigenen Abfrage ohne `req`: Sie läuft als lokale Schnittstelle und wird nicht maskiert.
+                  const stored = (await req.payload.findGlobal({ slug: 'email-settings', depth: 0, overrideAccess: true })) as { smtpPassword?: string | null }
+                  if (stored?.smtpPassword) return stored.smtpPassword
+                  if (originalDoc?.smtpPassword) return originalDoc.smtpPassword
                 }
                 return value
               },

@@ -65,7 +65,7 @@ Admins have no scope: the rules above never restrict them.
 | Availability report: view, export | `report.view` | yes | no | yes, scope |
 | Availability report: send by email | `report.send` | yes | no | yes, scope |
 | Status log (read) | `statuslog.read` | yes | no | yes, scope |
-| Services and service groups: read | `services.read` | yes | yes | yes |
+| Services and service groups: read all (without the right, visitors read only active services and groups with an active service) | `services.read` | yes | yes | yes |
 | Services and service groups: change | `services.write` | yes | no | no |
 | Subscribers | `subscribers.manage` | yes | no | no |
 | Users | `users.manage` | yes | own record only | own record only |

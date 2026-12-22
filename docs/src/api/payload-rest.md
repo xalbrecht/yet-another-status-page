@@ -12,7 +12,7 @@ https://your-status-page.com/api
 
 ## Authentication
 
-Reads of the status collections (`services`, `service-groups`, `incidents`, `maintenances`) are public. Everything else needs an account with the matching right: all writes, reads of `subscribers` (right `subscribers.manage`) and reads of `users` (own record, all records with `users.manage`), see [Roles and Service Groups](../admin/roles.md). The account authenticates via:
+Reads of `incidents` and `maintenances` are public. Without a login (or with an invalid API key) `services` returns only services the status page shows, that is services that have started and have not ended, and `service-groups` returns only groups with at least one such service. An account with the right `services.read` reads all of them. Everything else needs an account with the matching right: all writes, reads of `subscribers` (right `subscribers.manage`) and reads of `users` (own record, all records with `users.manage`), see [Roles and Service Groups](../admin/roles.md). The account authenticates via:
 
 - Session cookie (from admin login)
 - API key (for scripts, CI and other non-interactive clients)

@@ -1,6 +1,6 @@
 import { expect, type APIRequestContext } from '@playwright/test'
 import { test } from '../utils/test'
-import { createServiceGroup } from '../utils/payload-helpers'
+import { createService, createServiceGroup } from '../utils/payload-helpers'
 
 /**
  * Gruppenwahl bei der Anmeldung (#268, PR 2): `POST /api/subscribe` nimmt `allGroups` und `groups` an.
@@ -46,8 +46,11 @@ test.describe('Anmeldung mit Gruppenwahl', { tag: ['@public', '@abonnenten'] }, 
     await setGlobal(request, 'email-settings', { enabled: true, smtpHost: 'localhost', smtpPort: 1, smtpFromAddress: 'status@example.test' })
     const id = unique()
     stampOfGroups = id
+    // Besucher sehen nur Gruppen mit einem aktiven Dienst (Issue #422)
     groupA = (await createServiceGroup({ name: `Anmeldung A ${id}`, icon: 'Server' })).id
     groupB = (await createServiceGroup({ name: `Anmeldung B ${id}`, icon: 'Server' })).id
+    await createService({ name: `Anmeldung A Dienst ${id}`, group: groupA })
+    await createService({ name: `Anmeldung B Dienst ${id}`, group: groupB })
   })
 
   test.afterAll(async ({ request }) => {

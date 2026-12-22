@@ -1,5 +1,6 @@
 import { expect, type APIRequestContext } from '@playwright/test'
 import { test } from '../utils/test'
+import { withResetRetry } from '../utils/api-retry'
 import { ADMIN_STORAGE_STATE } from '../utils/admin-auth'
 import { createService, createServiceGroup } from '../utils/payload-helpers'
 
@@ -102,7 +103,7 @@ test.describe('Störung aus einer Vorlage (Route)', { tag: ['@admin', '@stoerung
     // Abgelehnt heißt: nichts verändert
     // Beendete Dienste sind anonym nicht lesbar (Issue #422): mit Anmeldung lesen
     const origin = process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:3000'
-    const admin = await playwright.request.newContext({ baseURL: origin, extraHTTPHeaders: { Origin: origin }, storageState: ADMIN_STORAGE_STATE })
+    const admin = withResetRetry(await playwright.request.newContext({ baseURL: origin, extraHTTPHeaders: { Origin: origin }, storageState: ADMIN_STORAGE_STATE }))
     try {
       expect((await (await admin.get(`/api/services/${ended.id}?depth=0`)).json()).status).toBe('operational')
     } finally {

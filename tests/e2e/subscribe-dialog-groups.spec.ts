@@ -1,6 +1,6 @@
 import { expect, type APIRequestContext } from '@playwright/test'
 import { test } from '../utils/test'
-import { createServiceGroup } from '../utils/payload-helpers'
+import { createService, createServiceGroup } from '../utils/payload-helpers'
 
 /**
  * Anmeldedialog, Gruppenwahl (#274): Die Gruppenliste wird erst geladen, wenn „alle Dienstgruppen“ abgewählt wird.
@@ -22,7 +22,9 @@ test.describe('Anmeldedialog: Gruppenliste laden', { tag: ['@public', '@abonnent
 
   test('die Liste wird erst beim Abwählen von „alle Dienstgruppen“ angefragt', async ({ page }) => {
     const name = `Dialog Gruppe ${Date.now()}`
-    await createServiceGroup({ name, icon: 'Server' })
+    // Ohne Dienst steht die Gruppe weder auf der Seite noch in der Liste der Besucher (Issue #422)
+    const group = await createServiceGroup({ name, icon: 'Server' })
+    await createService({ name: `${name} Dienst`, group: group.id })
     const requests: string[] = []
     page.on('request', (request) => {
       if (request.url().includes('/api/service-groups')) requests.push(request.url())
@@ -43,7 +45,9 @@ test.describe('Anmeldedialog: Gruppenliste laden', { tag: ['@public', '@abonnent
 
   test('die Erfolgsmeldung nennt „alle Dienstgruppen“ oder die Zahl der gewählten Gruppen', async ({ page }) => {
     const name = `Dialog Meldung ${Date.now()}`
-    await createServiceGroup({ name, icon: 'Server' })
+    // Ohne Dienst steht die Gruppe weder auf der Seite noch in der Liste der Besucher (Issue #422)
+    const group = await createServiceGroup({ name, icon: 'Server' })
+    await createService({ name: `${name} Dienst`, group: group.id })
     for (const [pick, expected] of [[false, 'Service groups: all'], [true, 'Service groups: 1 selected']] as const) {
       await page.goto('/')
       await page.getByRole('button', { name: /Subscribe/i }).click()

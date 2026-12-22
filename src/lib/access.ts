@@ -3,6 +3,7 @@ import { ROLE_ADMIN, hasRole, type AreaMap, type RoleUser } from '@/lib/roles'
 import { can, scopeAllowsRight, scopeOf, type Right, type RightMatrix } from '@/lib/rights'
 import { areasFor } from '@/lib/areas-store'
 import { matrixFor } from '@/lib/rights-store'
+import { activeServiceWhereNow } from '@/lib/service-lifecycle'
 
 /**
  * Access control helpers
@@ -26,6 +27,35 @@ export const allowRequest = (user: unknown): boolean => isTestMode() && !user
  * Allows read access to everyone
  */
 export const publicRead: Access = () => true
+
+/** Trägt das Konto das Recht `services.read`? Ohne Anmeldung nie, auch nicht im Testmodus (Lesen bleibt für Besucher beschränkt). */
+const mayReadAllServices = async (req: PayloadRequest): Promise<boolean> =>
+  !!req.user && can(req.user as RoleUser, 'services.read', await matrixFor(req))
+
+/**
+ * Lesen von Diensten (Issue #422): Mit dem Recht `services.read` alle, sonst nur Dienste, die die Statusseite zeigt (aktiv:
+ * Beginn erreicht, Ende leer oder nicht überschritten). Ein ungültiger API-Schlüssel gilt als keine Anmeldung.
+ */
+export const servicesRead: Access = async ({ req }) => ((await mayReadAllServices(req)) ? true : activeServiceWhereNow())
+
+/**
+ * Lesen von Dienstgruppen (Issue #422): Mit dem Recht `services.read` alle, sonst nur Gruppen mit mindestens einem aktiven
+ * Dienst, wie auf der Statusseite.
+ */
+export const serviceGroupsRead: Access = async ({ req }) => {
+  if (await mayReadAllServices(req)) return true
+  const { docs } = await req.payload.find({
+    collection: 'services',
+    where: activeServiceWhereNow(),
+    pagination: false,
+    depth: 0,
+    select: { group: true },
+    overrideAccess: true,
+    req,
+  })
+  const ids = [...new Set(docs.map((doc) => String(typeof doc.group === 'object' && doc.group ? doc.group.id : doc.group)))]
+  return ids.length === 0 ? false : { id: { in: ids } }
+}
 
 /** Angemeldet mit dem Recht. Im Testmodus sind anonyme Anfragen erlaubt. */
 export const rightAccess =

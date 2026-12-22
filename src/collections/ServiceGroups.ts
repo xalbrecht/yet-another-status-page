@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { publicRead, rightAccess } from '@/lib/access'
+import { rightAccess, serviceGroupsRead } from '@/lib/access'
 import { refusal } from '@/lib/api-refusal'
 import { ta } from '@/lib/i18n/admin'
 import { clearAreaCache } from '@/lib/areas-store'
@@ -17,7 +17,7 @@ export const ServiceGroups: CollectionConfig = {
   },
   orderable: true,
   access: {
-    read: publicRead,
+    read: serviceGroupsRead,
     create: rightAccess('services.write'),
     update: rightAccess('services.write'),
     delete: rightAccess('services.write'),

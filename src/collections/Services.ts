@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { publicRead, rightAccess, rightFieldAccess } from '@/lib/access'
+import { rightAccess, rightFieldAccess, servicesRead } from '@/lib/access'
 import { refusal } from '@/lib/api-refusal'
 import { ta } from '@/lib/i18n/admin'
 import { invalidateLagebild } from '@/lib/lagebild-invalidate'
@@ -39,7 +39,7 @@ export const Services: CollectionConfig = {
   },
   orderable: true,
   access: {
-    read: publicRead,
+    read: servicesRead,
     create: rightAccess('services.write'),
     update: rightAccess('services.write'),
     delete: rightAccess('services.write'),

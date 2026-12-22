@@ -1,5 +1,6 @@
 import { expect, type APIRequestContext } from '@playwright/test'
 import { test } from '../utils/test'
+import { ADMIN_STORAGE_STATE } from '../utils/admin-auth'
 import { createService, createServiceGroup } from '../utils/payload-helpers'
 
 /**
@@ -84,7 +85,7 @@ test.describe('Störung aus einer Vorlage (Route)', { tag: ['@admin', '@stoerung
     }
   })
 
-  test('beendete und noch nicht begonnene Dienste werden abgelehnt, auch neben einem aktiven', async ({ request }) => {
+  test('beendete und noch nicht begonnene Dienste werden abgelehnt, auch neben einem aktiven', async ({ request, playwright }) => {
     const id = Date.now()
     const day = 24 * 3600 * 1000
     const daysFromNow = (days: number) => new Date(Date.now() + days * day).toISOString()
@@ -99,7 +100,14 @@ test.describe('Störung aus einer Vorlage (Route)', { tag: ['@admin', '@stoerung
       expect((await response.json()).fields).toEqual(['serviceIds'])
     }
     // Abgelehnt heißt: nichts verändert
-    expect((await (await request.get(`/api/services/${ended.id}?depth=0`)).json()).status).toBe('operational')
+    // Beendete Dienste sind anonym nicht lesbar (Issue #422): mit Anmeldung lesen
+    const origin = process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:3000'
+    const admin = await playwright.request.newContext({ baseURL: origin, extraHTTPHeaders: { Origin: origin }, storageState: ADMIN_STORAGE_STATE })
+    try {
+      expect((await (await admin.get(`/api/services/${ended.id}?depth=0`)).json()).status).toBe('operational')
+    } finally {
+      await admin.dispose()
+    }
     expect((await post(request, { title: `Ausfall D ${id}`, message: 'Text', impact: 'major', serviceIds: [active.id] })).status()).toBe(201)
   })
 

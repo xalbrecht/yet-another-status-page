@@ -30,3 +30,16 @@ test('fehlt die Benachrichtigung, bricht die Aufgabe ab und liest keine Abonnent
   await assert.rejects(() => sendNotificationFromCollectionHandler({ input, req: { payload: payload as never } }))
   assert.ok(!reads.includes('subscribers'), 'Abonnenten wurden gelesen')
 })
+
+test('leere Auswahl: Status „failed“ mit Grund, niemand wird gelesen', async () => {
+  const { payload, reads } = fakePayload({ id: 1, audience: 'selected', audienceGroups: [] })
+  const updates: Array<{ data: Record<string, unknown> }> = []
+  payload.update = async (args?: unknown) => {
+    updates.push(args as { data: Record<string, unknown> })
+    return {}
+  }
+  await sendNotificationFromCollectionHandler({ input, req: { payload: payload as never } })
+  assert.ok(!reads.includes('subscribers'), 'Abonnenten wurden gelesen')
+  assert.equal(updates[0]?.data.status, 'failed')
+  assert.match(String(updates[0]?.data.errorMessage), /group|Gruppe/)
+})

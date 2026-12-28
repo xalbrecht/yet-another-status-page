@@ -26,3 +26,12 @@ export function audienceIsEmpty(source: Audience | null | undefined): boolean {
   const { audience, audienceGroups, audienceSubscribers } = resolveAudience(source)
   return audience === 'selected' && audienceGroups.length === 0 && audienceSubscribers.length === 0
 }
+
+/** Erreichen beide Einstellungen dieselben Empfänger (ohne Blick auf die Mitglieder)? */
+export function sameAudience(a: Audience | null | undefined, b: Audience | null | undefined): boolean {
+  const key = (source: Audience | null | undefined) => {
+    const { audience, audienceGroups, audienceSubscribers } = resolveAudience(source)
+    return JSON.stringify([audience, audienceGroups.sort((x, y) => x - y), audienceSubscribers.sort((x, y) => x - y)])
+  }
+  return key(a) === key(b)
+}

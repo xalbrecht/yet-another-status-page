@@ -1,6 +1,8 @@
 import type { BasePayload } from 'payload'
 import { translatorsFor } from '@/lib/i18n/server'
-import { deliverableSubscribersWhere, groupsForDelivery } from '@/lib/subscriber-filter'
+import { ta } from '@/lib/i18n/admin'
+import { audienceIsEmpty } from '@/lib/audience'
+import { notificationRecipientsWhere } from '@/lib/subscriber-filter'
 import { sendBulkEmails, generateEmailHtml } from '@/lib/email'
 import { mailLinksFor } from '@/lib/unsubscribe'
 import { sendBulkSms, formatSmsMessage } from '@/lib/sms'
@@ -58,10 +60,15 @@ export async function sendNotificationFromCollectionHandler({ input, req }: Task
   const logoLight = settings.logoLight as Media | number | null | undefined
   const logoUrl = logoLight && typeof logoLight === 'object' ? logoLight.url : undefined
 
-  // Nur Abonnenten, deren Gruppenwahl zu den Dienstgruppen der Meldung passt (leer: alle).
+  // Empfänger nach der gespeicherten Wahl der Benachrichtigung.
   // `findByID` wirft, wenn die Benachrichtigung fehlt: Die Aufgabe bricht dann ab und sendet an niemanden.
   const notification = await payload.findByID({ collection: 'notifications', id: notificationId, depth: 0 })
-  const groups = await groupsForDelivery(payload, notification)
+  // Eine leere Auswahl geht nie ersatzweise an alle
+  if (audienceIsEmpty(notification)) {
+    const reason = ta('Choose at least one group or subscriber, or notify all subscribers.')
+    await payload.update({ collection: 'notifications', id: notificationId, data: { status: 'failed', recipientCount: 0, errorMessage: reason } })
+    return { output: { emailsSent: 0, smsSent: 0, errors: [reason] } }
+  }
 
   // Fetch all subscribers with pagination to handle large lists
   const emailSubscribers: Subscriber[] = []
@@ -69,6 +76,8 @@ export async function sendNotificationFromCollectionHandler({ input, req }: Task
   
   const fetchSubscribers = async (type: 'email' | 'sms'): Promise<Subscriber[]> => {
     const subscribers: Subscriber[] = []
+    const where = await notificationRecipientsWhere(payload, notification, type)
+    if (!where) return subscribers
     let page = 1
     let hasMore = true
     const pageSize = 500
@@ -76,7 +85,7 @@ export async function sendNotificationFromCollectionHandler({ input, req }: Task
     while (hasMore) {
       const result = await payload.find({
         collection: 'subscribers',
-        where: deliverableSubscribersWhere(type, groups),
+        where,
         limit: pageSize,
         page,
       })

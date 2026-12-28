@@ -1,4 +1,5 @@
 import type { Payload } from 'payload'
+import { audienceIsEmpty } from '@/lib/audience'
 import { getTranslators } from '@/lib/i18n/server'
 import { getServerUrl } from '@/lib/utils'
 import type { Notification, Incident, Maintenance } from '@/payload-types'
@@ -6,7 +7,7 @@ import type { Notification, Incident, Maintenance } from '@/payload-types'
 /** Ergebnis von `sendNotificationDraft`. Die Gründe einer Ablehnung bildet die Route auf Statuscodes und Texte ab. */
 export type SendDraftResult =
   | { ok: true; totalRecipients: number; status: string | undefined }
-  | { ok: false; reason: 'not-found' | 'already-sent' | 'busy' }
+  | { ok: false; reason: 'not-found' | 'already-sent' | 'busy' | 'empty-audience' }
 
 /**
  * Versendet einen Benachrichtigungsentwurf (oder wiederholt einen fehlgeschlagenen): Status auf „geplant“, Auftrag
@@ -20,6 +21,9 @@ export async function sendNotificationDraft(payload: Payload, notificationId: st
   if (notification.status === 'sent') return { ok: false, reason: 'already-sent' }
   // Erneuter Versuch ist aus „fehlgeschlagen“ erlaubt
   if (notification.status !== 'draft' && notification.status !== 'failed') return { ok: false, reason: 'busy' }
+
+  // Der Entwurf bleibt, bis jemand wieder Empfänger wählt
+  if (audienceIsEmpty(notification)) return { ok: false, reason: 'empty-audience' }
 
   // Verweis auf die Störung oder Wartung für den Permalink
   const siteUrl = getServerUrl()

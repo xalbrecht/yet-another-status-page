@@ -7,7 +7,8 @@ import { test } from '../utils/test'
  */
 test.describe.configure({ mode: 'serial' })
 
-const PAGES = ['/', '/help', '/history', '/history/2026-12-01']
+// Nicht `/history`: Die Weiterleitung auf die Vorwoche läuft erst im Browser und bricht sonst das nächste Öffnen ab
+const PAGES = ['/', '/help', '/history/2026-12-01']
 const FEEDS = ['/feed.atom', '/maintenances.ics']
 
 test.describe('Indexierung durch Suchmaschinen', { tag: ['@public', '@schnittstelle'] }, () => {

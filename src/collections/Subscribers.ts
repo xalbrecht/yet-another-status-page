@@ -239,6 +239,15 @@ export const Subscribers: CollectionConfig = {
       },
     },
     {
+      // Abonnentengruppen (#439), gepflegt nur von der Abonnentenverwaltung. Die Wahl der Dienstgruppen steht in `serviceGroups`.
+      name: 'groups',
+      type: 'relationship',
+      relationTo: 'subscriber-groups',
+      hasMany: true,
+      label: ta('Subscriber groups'),
+      admin: { description: ta('Lists this subscriber belongs to. Subscribers do not see them') },
+    },
+    {
       name: 'active',
       type: 'checkbox',
       defaultValue: true,

@@ -63,6 +63,15 @@ export const rightAccess =
   async ({ req }) =>
     allowRequest(req.user) || can(req.user as RoleUser, right, await matrixFor(req, matrix))
 
+/** Wie `rightAccess`, eines der Rechte genügt. */
+export const anyRightAccess =
+  (rights: readonly Right[], matrix?: RightMatrix): Access =>
+  async ({ req }) => {
+    if (allowRequest(req.user)) return true
+    const m = await matrixFor(req, matrix)
+    return rights.some((right) => can(req.user as RoleUser, right, m))
+  }
+
 /** Feldrecht mit denselben Regeln wie `rightAccess`. */
 export const rightFieldAccess =
   (right: Right, matrix?: RightMatrix): FieldAccess =>

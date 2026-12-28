@@ -48,6 +48,7 @@ SMS subscriptions through the status page are disabled, because there is no way 
 | Phone Number | Phone number with country code (for SMS) |
 | All service groups (`allGroups`) | On: the subscriber receives notifications about every service group. Default. Shown as a column in the list |
 | Service groups (`serviceGroups`) | The chosen groups, used only when `allGroups` is off |
+| Subscriber groups (`groups`) | The [subscriber groups](#subscriber-groups) this subscriber belongs to |
 | Approved (`verified`) | Operator approval |
 | Address confirmed (`addressConfirmed`) | Subscriber clicked the link in the confirmation email |
 | Active | Whether to receive notifications |
@@ -115,6 +116,18 @@ If the groups cannot be determined, every subscriber who may receive notificatio
 **API**
 
 `POST /api/subscribe` accepts `allGroups` (boolean) and `groups` (list of service group ids). Without `allGroups` the subscriber receives everything. With `allGroups: true` a list is ignored. With `allGroups: false` the list must hold at least one known group, otherwise the answer is HTTP 400. The page above uses `GET` and `PUT /api/subscription/<token>` with the same two fields. `PUT` answers HTTP 409 for a cancelled subscription. `GET` and `PUT` answer HTTP 403 for a subscription that an administrator manages.
+
+## Subscriber groups
+
+A subscriber group is a named list of subscribers, for example "Management". Create groups under **Notifications → Subscriber groups**, then add a subscriber to one or more groups in the form of the subscriber. The group shows its members.
+
+Subscribers do not see these groups and cannot join them. This is different from the [service group choice](#service-group-choice), which every subscriber makes alone.
+
+Creating, changing and deleting groups needs the right **Subscriber groups** (`subscriber-groups.manage`, by default Admin and Service desk). Seeing and changing the members needs **Subscribers** (`subscribers.manage`, by default Admin only). Give a role both rights if it should fill the groups.
+
+Groups do not change who receives a notification yet.
+
+The groups are at `/api/subscriber-groups`, not public.
 
 ## Phone Number Format
 

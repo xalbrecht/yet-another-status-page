@@ -19,6 +19,7 @@ export const RIGHT_INFO: Record<Right, { label: string; description: string }> =
   'services.read': { label: 'Services and service groups: read', description: 'Read services and service groups' },
   'services.write': { label: 'Services and service groups: change', description: 'Create, change and delete services and service groups' },
   'subscribers.manage': { label: 'Subscribers', description: 'Read, create, change and delete subscribers' },
+  'subscriber-groups.manage': { label: 'Subscriber groups', description: 'Create, change and delete subscriber groups' },
   'users.manage': { label: 'Users', description: 'Read, create, change and delete user accounts, including email and password' },
   'media.manage': { label: 'Media', description: 'Upload, change and delete media files' },
   'settings.manage': { label: 'Settings, email settings, SMS settings', description: 'Change the website settings, the email settings and the SMS settings, including the credentials stored there' },

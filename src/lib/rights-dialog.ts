@@ -8,7 +8,7 @@ import { REQUIRED_RIGHTS, RIGHTS, type Right } from '@/lib/rights'
 export const RIGHT_GROUPS: ReadonlyArray<{ key: 'incidents' | 'reports' | 'services' | 'system'; rights: readonly Right[] }> = [
   { key: 'incidents', rights: ['incidents.read', 'incidents.write', 'maintenances.read', 'maintenances.write', 'templates.manage', 'notifications.manage'] },
   { key: 'reports', rights: ['report.view', 'report.send', 'statuslog.read'] },
-  { key: 'services', rights: ['services.read', 'services.write', 'subscribers.manage', 'groups.assign'] },
+  { key: 'services', rights: ['services.read', 'services.write', 'subscribers.manage', 'subscriber-groups.manage', 'groups.assign'] },
   { key: 'system', rights: ['users.manage', 'media.manage', 'settings.manage', 'report-settings.manage', 'ticker.manage', 'system.info', 'statuslog.rebuild'] },
 ]
 

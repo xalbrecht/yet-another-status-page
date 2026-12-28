@@ -3,6 +3,7 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import { getTranslators } from '@/lib/i18n/server'
 import { parseGroupChoice } from '@/lib/group-choice'
+import { canUnsubscribe } from '@/lib/unsubscribe'
 
 /**
  * Gruppenwahl eines Abonnenten ändern (#268). Abonnenten haben kein Konto, der `unsubscribeToken` aus der Mail ist der
@@ -28,11 +29,19 @@ const groupIdsOf = (groups: unknown): number[] =>
 
 const notFound = () => new NextResponse(null, { status: 404 })
 
+/** Verwaltete Anmeldung (#435): Der Link aus der Mail liest und ändert nichts. */
+async function isManaged(payload: Awaited<ReturnType<typeof getPayload>>, subscriber: { allowUnsubscribe?: boolean | null }) {
+  return !canUnsubscribe(subscriber, await payload.findGlobal({ slug: 'email-settings' }))
+}
+
+const managed = () => NextResponse.json({ error: getTranslators().t('api.subscriptionManaged') }, { status: 403 })
+
 export async function GET(_request: NextRequest, { params }: Params) {
   try {
     const { token } = await params
-    const { subscriber } = await findByToken(token)
+    const { payload, subscriber } = await findByToken(token)
     if (!subscriber) return notFound()
+    if (await isManaged(payload, subscriber)) return managed()
     return NextResponse.json({
       allGroups: subscriber.allGroups !== false,
       groups: groupIdsOf(subscriber.groups),
@@ -50,6 +59,7 @@ export async function PUT(request: NextRequest, { params }: Params) {
     const { token } = await params
     const { payload, subscriber } = await findByToken(token)
     if (!subscriber) return notFound()
+    if (await isManaged(payload, subscriber)) return managed()
     if (!subscriber.active) {
       return NextResponse.json({ error: t('api.subscriptionInactive') }, { status: 409 })
     }

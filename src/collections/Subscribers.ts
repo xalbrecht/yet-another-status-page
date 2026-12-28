@@ -248,6 +248,16 @@ export const Subscribers: CollectionConfig = {
       },
     },
     {
+      name: 'allowUnsubscribe',
+      type: 'checkbox',
+      defaultValue: true,
+      label: ta('Can unsubscribe'),
+      admin: {
+        description: ta('Emails to this subscriber carry links to unsubscribe and to change the group selection. Turn this off for a distribution list. Links from earlier emails stop working too.'),
+        condition: (data) => data?.type === 'email',
+      },
+    },
+    {
       name: 'isTest',
       type: 'checkbox',
       defaultValue: false,

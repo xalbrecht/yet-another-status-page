@@ -31,6 +31,16 @@ export const EmailSettings: GlobalConfig = {
       },
     },
     {
+      name: 'unsubscribeLinks',
+      type: 'checkbox',
+      defaultValue: true,
+      access: { read: authenticatedRead },
+      label: ta('Include unsubscribe links'),
+      admin: {
+        description: ta('Adds links to unsubscribe and to change the group selection to every notification email. When off, no subscriber can do either by link. Only turn this off when you manage all recipients yourself.'),
+      },
+    },
+    {
       type: 'collapsible',
       label: ta('SMTP Configuration'),
       admin: {

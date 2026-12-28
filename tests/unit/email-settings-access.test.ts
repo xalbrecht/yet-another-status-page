@@ -15,7 +15,7 @@ function find(fields: Field[], name: string): (Field & { access?: { read?: (args
   return undefined
 }
 
-for (const name of ['reportRecipients', 'subscriberRequestTo', 'smtpHost', 'smtpPort', 'smtpSecure', 'smtpUsername', 'smtpFromAddress', 'smtpFromName', 'smtpReplyTo']) {
+for (const name of ['unsubscribeLinks', 'reportRecipients', 'subscriberRequestTo', 'smtpHost', 'smtpPort', 'smtpSecure', 'smtpUsername', 'smtpFromAddress', 'smtpFromName', 'smtpReplyTo']) {
   test(`${name} ist anonym und ohne Rolle nicht lesbar, für Admins schon`, async () => {
     const read = find(EmailSettings.fields, name)?.access?.read
     assert.equal(typeof read, 'function', 'Feldzugriff fehlt')

@@ -53,6 +53,7 @@ import * as migration_20261209_400000_drop_old_settings_fields from './20261209_
 import * as migration_20261209_500000_add_users_sub from './20261209_500000_add_users_sub';
 import * as migration_20261214_100000_settings_help_contacts from './20261214_100000_settings_help_contacts';
 import * as migration_20261215_100000_add_ticker_global from './20261215_100000_add_ticker_global';
+import * as migration_20261228_100000_unsubscribe_switches from './20261228_100000_unsubscribe_switches';
 
 export const migrations = [
   {
@@ -329,5 +330,10 @@ export const migrations = [
     up: migration_20261215_100000_add_ticker_global.up,
     down: migration_20261215_100000_add_ticker_global.down,
     name: '20261215_100000_add_ticker_global',
+  },
+  {
+    up: migration_20261228_100000_unsubscribe_switches.up,
+    down: migration_20261228_100000_unsubscribe_switches.down,
+    name: '20261228_100000_unsubscribe_switches',
   },
 ];

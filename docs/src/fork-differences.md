@@ -127,7 +127,7 @@ Verglichen am 28.12.2026.
 | Auswirkung einer Störung auf die betroffenen Dienste | eigene Lösung, merkt sich zusätzlich den Zustand davor |
 | Vorlagen für Störungen und Wartungen | eigene Lösung |
 | Ein-Klick-Abmeldung aus dem Mailprogramm | eigene Lösung |
-| Abmeldelink je Abonnent oder global abschaltbar | fehlt |
+| Abmeldelink je Abonnent oder global abschaltbar | übernommen, gilt im Fork auch für die Gruppenwahl |
 | Schalter für die Indexierung durch Suchmaschinen | fehlt |
 | Empfänger je Meldung wählen (Abonnentengruppen) | fehlt. Der Fork hat die Gruppenwahl durch die Abonnenten, das Feld `groups` hat in beiden eine andere Bedeutung |
 | Öffentliche Seiten aus Blöcken, Akzentfarbe, eigenes CSS | fehlt |

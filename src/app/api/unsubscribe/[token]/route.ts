@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { unsubscribeByToken } from '@/lib/unsubscribe'
+import { getTranslators } from '@/lib/i18n/server'
 
 // Einmalabmeldung nach RFC 8058: Das Mailprogramm sendet ein POST mit dem Formularfeld
 // `List-Unsubscribe=One-Click` an die Adresse aus dem Kopf `List-Unsubscribe`.
@@ -19,6 +20,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const result = await unsubscribeByToken(payload, token)
     if (result === 'not-found') {
       return NextResponse.json({ error: 'Invalid unsubscribe token' }, { status: 404 })
+    }
+    if (result === 'managed') {
+      return NextResponse.json({ error: getTranslators().t('api.subscriptionManaged') }, { status: 403 })
     }
     return NextResponse.json({ success: true })
   } catch (error) {

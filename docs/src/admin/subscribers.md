@@ -51,6 +51,7 @@ SMS subscriptions through the status page are disabled, because there is no way 
 | Approved (`verified`) | Operator approval |
 | Address confirmed (`addressConfirmed`) | Subscriber clicked the link in the confirmation email |
 | Active | Whether to receive notifications |
+| Can unsubscribe (`allowUnsubscribe`) | Email only, on by default. See [Distribution lists](#distribution-lists) |
 | Test record (`isTest`) | Marker for records that were created only for testing, see [Test records](#test-records) |
 | Verification Token | Auto-generated token for verification |
 | Unsubscribe Token | Auto-generated token for unsubscribe links |
@@ -67,7 +68,7 @@ Subscribers become inactive when:
 
 ## Unsubscribe Flow
 
-Each email includes an unsubscribe link:
+Each email includes an unsubscribe link, unless it is switched off (see [Distribution lists](#distribution-lists)):
 
 ```
 https://status.example.com/unsubscribe/{token}
@@ -83,6 +84,18 @@ The unsubscribe link is unique per subscriber and doesn't expire.
 
 Mail clients that offer their own "Unsubscribe" button use the `List-Unsubscribe` header instead. They send a `POST` to `/api/unsubscribe/{token}` and the subscription is set to inactive without a confirmation page. A browser opening that address is redirected to the page above.
 
+## Distribution lists
+
+A subscriber can be a distribution list. Every reader of the list gets the same personal links and could unsubscribe all the others or change their service group choice. Switch off **Can unsubscribe** (Darf sich abmelden) on such a subscriber. Then:
+
+- Emails to it carry no unsubscribe link, no link to the group choice and no `List-Unsubscribe` header.
+- Links from earlier emails are refused. The pages `/unsubscribe/<token>` and `/subscription/<token>` say that an administrator manages the subscription, and the API answers with HTTP 403.
+- Only an administrator changes its service groups or deactivates it.
+
+Switching the box on again makes earlier links work again. **Include unsubscribe links** (Abmeldelinks mitsenden) under **Configuration → Email Settings** does the same for all subscribers at once. This also takes the group choice away from everyone who uses it for themselves. Only turn it off when you manage all recipients yourself: mail providers and anti-spam rules expect an opt-out in notification mails.
+
+Both switches are on by default, so existing subscribers keep their links until you change one.
+
 ## Service group choice
 
 A subscriber can limit notifications to the service groups that matter to them. Without a choice the subscriber receives everything.
@@ -91,7 +104,7 @@ A subscriber can limit notifications to the service groups that matter to them. 
 
 - In the dialog **Subscribe** on the status page. **All service groups** is preselected. Without it at least one group must be chosen.
 - In the form of the subscriber in the admin area (fields **All service groups** and **Service groups**). The field **Service groups** needs at least one group once **All service groups** is off.
-- Later by the subscriber: every notification email carries the link "Change service group selection". It opens the page `/subscription/<token>` (the token is the one of the unsubscribe link). The page saves the new choice and leaves the address and everything else as it is. For a cancelled subscription the page only shows a note, the choice cannot be changed. A new subscription after a cancellation replaces the old choice.
+- Later by the subscriber: every notification email carries the link "Change service group selection", unless it is switched off (see [Distribution lists](#distribution-lists)). It opens the page `/subscription/<token>` (the token is the one of the unsubscribe link). The page saves the new choice and leaves the address and everything else as it is. For a cancelled subscription the page only shows a note, the choice cannot be changed. A new subscription after a cancellation replaces the old choice.
 
 **Which notifications reach a subscriber**
 
@@ -101,7 +114,7 @@ If the groups cannot be determined, every subscriber who may receive notificatio
 
 **API**
 
-`POST /api/subscribe` accepts `allGroups` (boolean) and `groups` (list of service group ids). Without `allGroups` the subscriber receives everything. With `allGroups: true` a list is ignored. With `allGroups: false` the list must hold at least one known group, otherwise the answer is HTTP 400. The page above uses `GET` and `PUT /api/subscription/<token>` with the same two fields. `PUT` answers HTTP 409 for a cancelled subscription.
+`POST /api/subscribe` accepts `allGroups` (boolean) and `groups` (list of service group ids). Without `allGroups` the subscriber receives everything. With `allGroups: true` a list is ignored. With `allGroups: false` the list must hold at least one known group, otherwise the answer is HTTP 400. The page above uses `GET` and `PUT /api/subscription/<token>` with the same two fields. `PUT` answers HTTP 409 for a cancelled subscription. `GET` and `PUT` answer HTTP 403 for a subscription that an administrator manages.
 
 ## Phone Number Format
 

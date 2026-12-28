@@ -18,4 +18,4 @@ Ja. Beim Anmelden und später über den Link „Auswahl ändern“ in jeder Mail
 
 ## Wie melde ich mich ab?
 
-Über den Link „Abmelden“ am Ende jeder Mail.
+Über den Link „Abmelden“ am Ende jeder Mail. Manche Anmeldungen, zum Beispiel Verteiler, verwaltet ein Administrator. Deren Mails enthalten keinen Link zum Abmelden oder zum Ändern der Auswahl. Wenden Sie sich dann an den Administrator.

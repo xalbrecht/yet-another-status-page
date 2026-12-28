@@ -35,7 +35,8 @@ test.describe('Öffentliche Hilfe', { tag: ['@public', '@statusseite', '@hilfe']
     await nav.getByRole('link', { name: FAQ_TITLE }).click()
     await expect(page).toHaveURL(/\/help\/faq$/)
     const questions = page.locator('details > summary')
-    expect(await questions.count()).toBeGreaterThanOrEqual(2)
+    // Die Adresse wechselt schon beim Ladeplatzhalter: auf die Fragen warten, `count()` wartet nicht
+    await expect(questions.nth(1)).toBeVisible({ timeout: 30_000 })
     const first = page.locator('details').first()
     await expect(first).not.toHaveAttribute('open', '')
     await first.locator('summary').click()

@@ -2,6 +2,7 @@ import type { BasePayload } from 'payload'
 import { translatorsFor } from '@/lib/i18n/server'
 import { deliverableSubscribersWhere, groupsForDelivery } from '@/lib/subscriber-filter'
 import { sendBulkEmails, generateEmailHtml } from '@/lib/email'
+import { mailLinksFor } from '@/lib/unsubscribe'
 import { sendBulkSms, formatSmsMessage } from '@/lib/sms'
 import { getServerUrl } from '@/lib/utils'
 import type { Setting, EmailSetting, SmsSetting, Subscriber, Media } from '@/payload-types'
@@ -109,15 +110,7 @@ export async function sendNotificationFromCollectionHandler({ input, req }: Task
       errors.push('SMTP not configured')
     } else {
       const emails = emailSubscribers.map((subscriber) => {
-        const unsubscribeUrl = subscriber.unsubscribeToken
-          ? `${siteUrl}/unsubscribe/${subscriber.unsubscribeToken}`
-          : `${siteUrl}/unsubscribe`
-        const preferencesUrl = subscriber.unsubscribeToken
-          ? `${siteUrl}/subscription/${subscriber.unsubscribeToken}`
-          : undefined
-        const oneClickUnsubscribeUrl = subscriber.unsubscribeToken
-          ? `${siteUrl}/api/unsubscribe/${subscriber.unsubscribeToken}`
-          : undefined
+        const { unsubscribeUrl, preferencesUrl, oneClickUnsubscribeUrl } = mailLinksFor(subscriber, emailSettings, siteUrl)
 
         const html = generateEmailHtml({
           siteName,

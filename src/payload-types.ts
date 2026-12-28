@@ -592,6 +592,10 @@ export interface Subscriber {
    */
   active?: boolean | null;
   /**
+   * Emails to this subscriber carry links to unsubscribe and to change the group selection. Turn this off for a distribution list. Links from earlier emails stop working too.
+   */
+  allowUnsubscribe?: boolean | null;
+  /**
    * Only a marker for takeover and evaluation. Changes no behavior: test subscribers still receive notifications, test users can still sign in
    */
   isTest?: boolean | null;
@@ -1079,6 +1083,7 @@ export interface SubscribersSelect<T extends boolean = true> {
   allGroups?: T;
   groups?: T;
   active?: T;
+  allowUnsubscribe?: T;
   isTest?: T;
   ipAddress?: T;
   updatedAt?: T;
@@ -1488,6 +1493,10 @@ export interface EmailSetting {
    */
   enabled?: boolean | null;
   /**
+   * Adds links to unsubscribe and to change the group selection to every notification email. When off, no subscriber can do either by link.
+   */
+  unsubscribeLinks?: boolean | null;
+  /**
    * SMTP server hostname (e.g., smtp.gmail.com, smtp.sendgrid.net)
    */
   smtpHost?: string | null;
@@ -1606,6 +1615,9 @@ export interface Ticker {
    */
   style?: ('info' | 'hint' | 'warn' | 'ok' | 'neutral') | null;
   speed?: ('slow' | 'normal' | 'fast') | null;
+  /**
+   * Also applies to the help and to the pages to confirm, change and cancel notifications.
+   */
   showOnHome?: boolean | null;
   showOnIncident?: boolean | null;
   showOnHistory?: boolean | null;
@@ -1719,6 +1731,7 @@ export interface AvailabilitySettingsSelect<T extends boolean = true> {
  */
 export interface EmailSettingsSelect<T extends boolean = true> {
   enabled?: T;
+  unsubscribeLinks?: T;
   smtpHost?: T;
   smtpPort?: T;
   smtpSecure?: T;

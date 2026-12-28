@@ -1,6 +1,6 @@
 # Fork und Original
 
-Stand 15.12.2026. Diese Seite beschreibt in großen Blöcken, was dieser Fork gegenüber dem Original
+Stand 28.12.2026. Diese Seite beschreibt in großen Blöcken, was dieser Fork gegenüber dem Original
 ([Hostzero-GmbH/yet-another-status-page](https://github.com/Hostzero-GmbH/yet-another-status-page))
 erweitert. Einzelheiten stehen in den Seiten des Admin-Handbuchs.
 
@@ -14,11 +14,11 @@ Rechtesystem sowie eine vollständig deutsche Oberfläche.
 
 | Merkmal | Original | Fork |
 |---|---|---|
-| Basis | Version 0.7.0 (08.12.2026) | abgezweigt von Version 0.6.0, die Änderungen aus 0.7.0 sind einzeln übernommen (siehe unten) |
-| Umfang der Änderungen | – | rund 660 Dateien, etwa 49.700 Zeilen hinzugefügt |
-| Datenbankmigrationen | 7 | 55 |
-| Browser-Tests (E2E), Dateien | 10 | 65 |
-| Einheitstests, Dateien | – | 165 |
+| Basis | Version 1.0.0 (20.12.2026) | abgezweigt von Version 0.6.0, die Änderungen aus 0.7.0 sind einzeln übernommen, zu 1.0.0 siehe unten |
+| Umfang der Änderungen | – | rund 730 Dateien, etwa 68.000 Zeilen hinzugefügt |
+| Datenbankmigrationen | 12 | 55 |
+| Browser-Tests (E2E), Dateien | 16 | 67 |
+| Einheitstests, Dateien | 17 | 171 |
 | Rollen | feste Rolle „Admin“ und ein Redakteur | frei definierbare Rollen mit 20 einzeln vergebbaren Rechten |
 | Sprache | Englisch | Englisch als Vorgabe, Deutsch mitgeliefert, eigene Sprachen per Datei |
 | Hilfe | – | Kapitel und FAQ auf der Statusseite und im Admin, Texte aus einem Hilfeordner |
@@ -74,6 +74,7 @@ Der größte Umbau am Zugriffsmodell.
 - **Bereichsadmin:** Ein Benutzer mit dem Recht „Bereiche zuweisen“ vergibt Bereiche an andere, aber nur aus dem eigenen Bereich.
 - **Schutzregeln:** Ein Konto mit mehr Rechten lässt sich nicht von einem Konto mit weniger Rechten ändern. Der letzte Admin kann seine Rolle nicht verlieren.
 - **Begrenzung der Benachrichtigungen und des Berichts** auf die eigenen Dienstgruppen.
+- **Strengere SSO-Anmeldung:** Die Adresse des Anbieters muss bestätigt sein, und ein verbundenes Konto gibt es nur für dieselbe Kennung. Siehe [Configuration](getting-started/configuration.md).
 
 ## 6. Abonnenten
 
@@ -102,7 +103,7 @@ Der größte Umbau am Zugriffsmodell.
 
 ## 9. Qualität und Betrieb
 
-- **Tests:** Browser-Tests von 10 auf 65 Dateien, dazu 165 Dateien mit Einheitstests. Die CI wählt die Browser-Tests nach geänderten Pfaden und teilt sie auf zwei Läufe auf.
+- **Tests:** 67 Dateien mit Browser-Tests (Original: 16), dazu 171 Dateien mit Einheitstests (Original: 17). Die CI wählt die Browser-Tests nach geänderten Pfaden und teilt sie auf zwei Läufe auf.
 - **Prüfungen in der CI:** Typprüfung, Lint, Einheitstests, Prüfung jeder Migration gegen das Schema, Zugriffsschutz der Admin-Routen.
 - **Schrift Inter lokal** eingebunden, ohne Abruf bei einem Dritten.
 - **Abhängigkeiten angehoben:** Next.js 16.5, React 19.3, Payload 3.94, Tailwind 4.3.
@@ -115,5 +116,21 @@ Das Original hat seit dem Abzweig Version 0.7.0 veröffentlicht. Der Fork übern
 1. **Sicherheitskorrektur:** Der Start verlangt ein echtes `PAYLOAD_SECRET`. Ein unauthentifizierter API-Zugriff ist geschlossen. Im Fork waren die meisten Stellen über das Rechtesystem schon geschlossen. Offen waren das Secret und die SMS-Einstellungen, beide sind jetzt geschlossen.
 2. **Sicherheitsupdates** für Payload, Next.js und nodemailer. Der Fork liegt bei Payload 3.94.2, Next.js 16.5.1 und React 19.3.1. Das Original setzt React 19.2.9, der Fork bleibt auf der 19.3-Linie.
 3. **SSO-Knopf** auf der Anmeldeseite des Admins, mit der Spalte `users.sub`. Die Texte folgen der gewählten Sprache.
+
+## Stand gegenüber Version 1.0.0
+
+Verglichen am 28.12.2026.
+
+| Neu im Original | Fork |
+|---|---|
+| E-Mail-Adresse bei SSO in Kleinbuchstaben | übernommen |
+| Auswirkung einer Störung auf die betroffenen Dienste | eigene Lösung, merkt sich zusätzlich den Zustand davor |
+| Vorlagen für Störungen und Wartungen | eigene Lösung |
+| Ein-Klick-Abmeldung aus dem Mailprogramm | eigene Lösung |
+| Abmeldelink je Abonnent oder global abschaltbar | fehlt |
+| Schalter für die Indexierung durch Suchmaschinen | fehlt |
+| Empfänger je Meldung wählen (Abonnentengruppen) | fehlt. Der Fork hat die Gruppenwahl durch die Abonnenten, das Feld `groups` hat in beiden eine andere Bedeutung |
+| Öffentliche Seiten aus Blöcken, Akzentfarbe, eigenes CSS | fehlt |
+| Vereinfachte Formulare für Störung und Wartung | nicht übernommen, der Fork hat den Assistenten |
 
 Die Versionsnummer im Fork bleibt bei 0.6.0. Neue Änderungen des Originals kommen mit der nächsten Version hinzu und werden hier nachgeführt.

@@ -165,7 +165,7 @@
     "unsub.successText": "You will no longer receive status updates from {siteName}. You can resubscribe at any time from our status page.",
     "unsub.errorTitle": "Something Went Wrong",
     "unsub.managedTitle": "Managed Subscription",
-    "unsub.managedText": "This subscription to {siteName} is managed by an administrator. It cannot be changed or ended here.",
+    "unsub.managedText": "This subscription to {siteName} is managed by an administrator. It cannot be changed or ended here. Please contact your administrator.",
     "unsub.errorText": "We couldn't process your unsubscribe request. Please try again later.",
     "unsub.back": "← Return to Status Page",
     "subpref.metaTitle": "Change selection - {siteName}",

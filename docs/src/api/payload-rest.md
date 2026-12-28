@@ -115,7 +115,7 @@ Content-Type: application/json
 
 For SMS send `{ "type": "sms", "phone": "+491701234567" }`. The optional field `allGroups` (default `true`) and the list `groups` (ids of service groups, used when `allGroups` is `false`) choose the service groups, see [Service group choice](../admin/subscribers.md#service-group-choice).
 
-The two custom endpoints answer errors as `{ "error": "message" }`, not in the Payload format below: `400` invalid input, `404` unknown unsubscribe token, `409` the address or number is already subscribed, `429` too many attempts (with `Retry-After` and `X-RateLimit-*` headers).
+The two custom endpoints answer errors as `{ "error": "message" }`, not in the Payload format below: `400` invalid input, `403` the subscription is managed by an administrator (see [Distribution lists](../admin/subscribers.md#distribution-lists)), `404` unknown unsubscribe token, `409` the address or number is already subscribed, `429` too many attempts (with `Retry-After` and `X-RateLimit-*` headers).
 
 ```http
 POST /api/unsubscribe

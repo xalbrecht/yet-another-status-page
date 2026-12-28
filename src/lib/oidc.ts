@@ -175,8 +175,11 @@ export function getOIDCPlugin(): Plugin | null {
         throw new Error('Access denied: User is not a member of an allowed group')
       }
       
+      // Payload speichert Adressen in Kleinbuchstaben, das Plugin sucht den Benutzer aber genau mit diesem Wert (#428)
+      const email = user.email || user.preferred_username
+
       return {
-        email: user.email || user.preferred_username,
+        email: typeof email === 'string' ? email.trim().toLowerCase() : undefined,
         name: user.name || user.given_name || user.preferred_username,
         sub: user.sub,
       }

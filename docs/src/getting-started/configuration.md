@@ -59,6 +59,7 @@ Enable Single Sign-On with any OIDC-compliant identity provider (Keycloak, Okta,
 | `OIDC_USERINFO_URL` | User info endpoint | - |
 | `OIDC_SCOPES` | OAuth scopes | `openid profile email` |
 | `OIDC_AUTO_CREATE` | Create users on first login | `true` |
+| `OIDC_ALLOW_UNVERIFIED_EMAIL` | Accept providers that send no `email_verified` claim | `false` |
 | `OIDC_ALLOWED_GROUPS` | Comma-separated list of allowed groups | (allow all) |
 | `OIDC_GROUP_CLAIM` | Claim name containing groups | `groups` |
 | `OIDC_DISABLE_LOCAL_LOGIN` | Disable password login (SSO-only) | `false` |
@@ -113,6 +114,18 @@ When configuring your identity provider, set the callback/redirect URL to:
 ```
 https://your-status-page.com/api/users/oauth/callback
 ```
+
+#### Which Account a Login Gets
+
+The provider's `email` decides which account a user gets, so the login is refused when:
+
+- `email` is missing (`preferred_username` is not used instead) or contains characters outside ASCII
+- `email_verified` is not `true`. Some providers omit this claim. Set `OIDC_ALLOW_UNVERIFIED_EMAIL=true` only if nobody can enter an address there that is not their own. An explicit `false` is always refused
+- `sub` is missing, or the account is already linked to a different `sub`
+
+The first SSO login links an existing account with the same address and stores its `sub`. The field cannot be changed in the admin panel. After switching to another provider, clear it in the database: `UPDATE users SET sub = NULL;`
+
+The reason for a refused login is in the server log (`OIDC authentication failed: ...`).
 
 #### Group-Based Access Control
 

@@ -20,6 +20,7 @@ import { getServerUrl } from '@/lib/utils'
  * Optional:
  *   OIDC_SCOPES          - Space-separated scopes (default: "openid profile email")
  *   OIDC_AUTO_CREATE     - Create users on first login: "true" or "false" (default: "true")
+ *   OIDC_ALLOW_UNVERIFIED_EMAIL - Accept providers that send no "email_verified" claim: "true" or "false" (default: "false")
  *   OIDC_ALLOWED_GROUPS  - Comma-separated list of groups allowed to access (default: allow all)
  *   OIDC_GROUP_CLAIM     - Name of the claim containing groups (default: "groups")
  *   OIDC_DISABLE_LOCAL_LOGIN - Disable password login when SSO is enabled: "true" or "false" (default: "false")
@@ -131,6 +132,50 @@ function isUserInAllowedGroups(userGroups: string[] | undefined): boolean {
   return hasAllowedGroup
 }
 
+/**
+ * Die Adresse, der die Anmeldung trauen darf. Sie entscheidet, welches Konto jemand bekommt: nur `email` (nicht der
+ * frei wählbare `preferred_username`), nur vom Anbieter bestätigt, nur ASCII.
+ */
+function trustedEmail(user: Record<string, unknown>): string {
+  const email = typeof user.email === 'string' ? user.email.trim() : ''
+  if (!email) {
+    throw new Error('Access denied: The provider returned no email')
+  }
+
+  // Zeichen außerhalb von ASCII können beim Kleinschreiben zu ASCII werden (U+212A zu „k“) und ein fremdes Konto treffen
+  if (!/^[\x21-\x7e]+$/.test(email)) {
+    throw new Error('Access denied: The email contains characters outside ASCII')
+  }
+
+  // Manche Anbieter liefern die Angabe als Zeichenkette, manche gar nicht; ein „nein“ gilt auch mit der Ausnahme
+  const verified = user.email_verified
+  const omitted = verified === undefined && process.env.OIDC_ALLOW_UNVERIFIED_EMAIL === 'true'
+  if (verified !== true && verified !== 'true' && !omitted) {
+    throw new Error('Access denied: The provider did not confirm the email (email_verified)')
+  }
+
+  // Payload speichert Adressen in Kleinbuchstaben, das Plugin sucht den Benutzer aber genau mit diesem Wert (#428)
+  return email.toLowerCase()
+}
+
+/**
+ * Ein Konto, das schon mit einer Kennung des Anbieters verbunden ist, gibt es nur für dieselbe Kennung. Ohne diese
+ * Prüfung überschriebe das Plugin die gespeicherte `sub`.
+ */
+async function assertSameSubject(req: PayloadRequest, email: string, subject: string): Promise<void> {
+  const { docs } = await req.payload.find({
+    req,
+    collection: 'users',
+    where: { email: { equals: email } },
+    depth: 0,
+    limit: 1,
+  })
+  const stored = (docs[0] as { sub?: string | null } | undefined)?.sub
+  if (stored && stored !== subject) {
+    throw new Error('Access denied: The account is linked to another subject (sub)')
+  }
+}
+
 export function getOIDCPlugin(): Plugin | null {
   if (!isOIDCEnabled()) {
     return null
@@ -156,7 +201,7 @@ export function getOIDCPlugin(): Plugin | null {
     callbackPath: '/oauth/callback',
     onUserNotFoundBehavior: autoCreate ? 'create' : 'error',
     
-    async getUserInfo(accessToken: string, _req: PayloadRequest) {
+    async getUserInfo(accessToken: string, req: PayloadRequest) {
       const response = await fetch(process.env.OIDC_USERINFO_URL!, {
         headers: { Authorization: `Bearer ${accessToken}` },
       })
@@ -175,11 +220,14 @@ export function getOIDCPlugin(): Plugin | null {
         throw new Error('Access denied: User is not a member of an allowed group')
       }
       
-      // Payload speichert Adressen in Kleinbuchstaben, das Plugin sucht den Benutzer aber genau mit diesem Wert (#428)
-      const email = user.email || user.preferred_username
+      const email = trustedEmail(user)
+      if (typeof user.sub !== 'string' || !user.sub) {
+        throw new Error('Access denied: The provider returned no subject (sub)')
+      }
+      await assertSameSubject(req, email, user.sub)
 
       return {
-        email: typeof email === 'string' ? email.trim().toLowerCase() : undefined,
+        email,
         name: user.name || user.given_name || user.preferred_username,
         sub: user.sub,
       }

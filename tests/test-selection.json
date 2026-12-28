@@ -45,6 +45,8 @@
     "src/app/(payload)/layout.tsx": ["@admin", "@laufband"],
     "src/app/(payload)/**": ["@admin"],
     "src/app/feed.atom/**": ["@schnittstelle"],
+    "src/app/robots.ts": ["@public", "@schnittstelle"],
+    "src/lib/robots.ts": ["@public", "@schnittstelle"],
     "src/app/maintenances.ics/**": ["@schnittstelle"],
     "src/app/*.tsx": ["@public"],
 

@@ -3,6 +3,7 @@ import { ACTIVE_MAINTENANCE_WHERE } from '@/lib/api/v1/queries'
 import { renderIcs } from '@/lib/feeds/ical'
 import { handle, text } from '@/lib/api/v1/respond'
 import { getTranslators } from '@/lib/i18n/server'
+import { robotsHeaders } from '@/lib/robots'
 
 export const dynamic = 'force-dynamic'
 
@@ -24,5 +25,5 @@ export const GET = handle(async (request) => {
   ])
 
   const { t } = getTranslators()
-  return text(request, renderIcs(settings.siteName, maintenances.docs, t), 'text/calendar; charset=utf-8', 'public, max-age=300')
+  return text(request, renderIcs(settings.siteName, maintenances.docs, t), 'text/calendar; charset=utf-8', 'public, max-age=300', robotsHeaders(settings))
 })

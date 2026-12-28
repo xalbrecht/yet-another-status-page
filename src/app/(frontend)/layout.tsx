@@ -2,6 +2,7 @@ import { ViewTransition } from 'react'
 import { inter } from '@/lib/fonts'
 import { getSettings } from '@/lib/payload'
 import { getMediaUrl } from '@/lib/utils'
+import { indexingAllowed } from '@/lib/robots'
 import { ThemeProvider } from '@/components/theme-provider'
 import type { Media } from '@/payload-types'
 import type { Metadata } from 'next'
@@ -45,6 +46,7 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     description: settings.metaDescription || `Real-time status and incident updates for ${settings.siteName} services`,
     icons,
+    robots: indexingAllowed(settings) ? undefined : { index: false, follow: false },
     alternates: {
       types: {
         'application/atom+xml': '/feed.atom',

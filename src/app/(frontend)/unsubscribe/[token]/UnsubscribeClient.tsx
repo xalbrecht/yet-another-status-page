@@ -7,7 +7,7 @@ import { CheckCircle, XCircle, AlertTriangle } from 'lucide-react'
 
 interface UnsubscribeClientProps {
   siteName: string
-  status: 'active' | 'already-unsubscribed' | 'not-found'
+  status: 'active' | 'already-unsubscribed' | 'not-found' | 'managed'
   token: string
   subscriberType?: string
   subscriberContact?: string | null
@@ -58,6 +58,20 @@ export function UnsubscribeClient({
             </h1>
             <p className="text-muted-foreground mb-6">
               {t('unsub.invalidText')}
+            </p>
+          </>
+        )}
+
+        {status === 'managed' && (
+          <>
+            <div className="mx-auto w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-6">
+              <AlertTriangle className="w-8 h-8 text-muted-foreground" />
+            </div>
+            <h1 className="text-2xl font-bold text-foreground mb-2">
+              {t('unsub.managedTitle')}
+            </h1>
+            <p className="text-muted-foreground mb-6">
+              {tf('unsub.managedText', { siteName })}
             </p>
           </>
         )}

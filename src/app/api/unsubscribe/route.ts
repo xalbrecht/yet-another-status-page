@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { unsubscribeByToken } from '@/lib/unsubscribe'
+import { getTranslators } from '@/lib/i18n/server'
 
 export async function POST(request: NextRequest) {
   try {
@@ -24,6 +25,10 @@ export async function POST(request: NextRequest) {
         { error: 'Invalid unsubscribe token' },
         { status: 404 }
       )
+    }
+
+    if (result === 'managed') {
+      return NextResponse.json({ error: getTranslators().t('api.subscriptionManaged') }, { status: 403 })
     }
 
     if (result === 'already-unsubscribed') {

@@ -37,7 +37,7 @@ test.describe('Lesezugriff auf die E-Mail-Einstellungen', { tag: ['@api', '@syst
     expect(response.status()).toBe(200)
     const body = await response.json()
     expect(body.enabled).toBe(true)
-    for (const field of ['smtpHost', 'smtpPort', 'smtpSecure', 'smtpUsername', 'smtpPassword', 'smtpFromAddress', 'smtpFromName', 'smtpReplyTo', 'subscriberRequestTo', 'reportRecipients', 'reportMailLimitMb']) {
+    for (const field of ['smtpHost', 'smtpPort', 'smtpSecure', 'smtpUsername', 'smtpPassword', 'smtpFromAddress', 'smtpFromName', 'smtpReplyTo', 'subscriberRequestTo', 'reportRecipients', 'reportMailLimitMb', 'unsubscribeLinks']) {
       expect(body, field).not.toHaveProperty(field)
     }
     expect(JSON.stringify(body)).not.toContain('e2e-geheimes-passwort')

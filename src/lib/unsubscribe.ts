@@ -23,7 +23,7 @@ export function mailLinksFor(subscriber: SubscriberFlags, emailSettings: EmailFl
   }
 }
 
-export type UnsubscribeResult = 'unsubscribed' | 'already-unsubscribed' | 'not-found'
+export type UnsubscribeResult = 'unsubscribed' | 'already-unsubscribed' | 'not-found' | 'managed'
 
 /** Meldet den Abonnenten mit diesem Token ab (setzt `active` auf false). */
 export async function unsubscribeByToken(payload: Payload, token: string): Promise<UnsubscribeResult> {
@@ -35,6 +35,8 @@ export async function unsubscribeByToken(payload: Payload, token: string): Promi
 
   const subscriber = result.docs[0]
   if (!subscriber) return 'not-found'
+  const emailSettings = await payload.findGlobal({ slug: 'email-settings' })
+  if (!canUnsubscribe(subscriber, emailSettings)) return 'managed'
   if (!subscriber.active) return 'already-unsubscribed'
 
   await payload.update({

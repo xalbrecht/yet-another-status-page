@@ -5,6 +5,7 @@ import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import { TickerBar } from '@/components/ticker/TickerBar'
 import { UnsubscribeClient } from './UnsubscribeClient'
+import { canUnsubscribe } from '@/lib/unsubscribe'
 import type { Setting } from '@/payload-types'
 
 export const dynamic = 'force-dynamic'
@@ -67,6 +68,11 @@ export default async function UnsubscribePage({ params }: UnsubscribePageProps) 
         status="not-found"
         token={token}
       /></Framed>
+  }
+
+  const emailSettings = await payload.findGlobal({ slug: 'email-settings' })
+  if (!canUnsubscribe(subscriber, emailSettings)) {
+    return <Framed><UnsubscribeClient siteName={siteName} status="managed" token={token} /></Framed>
   }
 
   if (!subscriber.active) {

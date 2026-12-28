@@ -8,7 +8,7 @@ import { GroupChoice, isGroupChoiceValid, type GroupChoiceValue, type GroupOptio
 
 interface SubscriptionClientProps {
   siteName: string
-  status: 'active' | 'inactive' | 'not-found'
+  status: 'active' | 'inactive' | 'not-found' | 'managed'
   token: string
   subscriberContact?: string | null
   groups?: GroupOption[]
@@ -49,6 +49,16 @@ export function SubscriptionClient({ siteName, status, token, subscriberContact,
             </div>
             <h1 className="text-2xl font-bold text-foreground mb-2">{t('subpref.invalidTitle')}</h1>
             <p className="text-muted-foreground mb-6">{t('subpref.invalidText')}</p>
+          </div>
+        )}
+
+        {status === 'managed' && (
+          <div className="text-center">
+            <div className="mx-auto w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-6">
+              <XCircle className="w-8 h-8 text-muted-foreground" />
+            </div>
+            <h1 className="text-2xl font-bold text-foreground mb-2">{t('unsub.managedTitle')}</h1>
+            <p className="text-muted-foreground mb-6">{tf('unsub.managedText', { siteName })}</p>
           </div>
         )}
 

@@ -586,7 +586,7 @@ export interface Subscriber {
   /**
    * Notifications reach this subscriber when they concern at least one of these groups. Applies only without "All service groups"
    */
-  groups?: (number | ServiceGroup)[] | null;
+  serviceGroups?: (number | ServiceGroup)[] | null;
   /**
    * Whether the subscription is active
    */
@@ -1081,7 +1081,7 @@ export interface SubscribersSelect<T extends boolean = true> {
   verificationToken?: T;
   unsubscribeToken?: T;
   allGroups?: T;
-  groups?: T;
+  serviceGroups?: T;
   active?: T;
   allowUnsubscribe?: T;
   isTest?: T;

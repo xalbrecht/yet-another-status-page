@@ -47,7 +47,7 @@ SMS subscriptions through the status page are disabled, because there is no way 
 | Email Address | Email address (for email subscribers) |
 | Phone Number | Phone number with country code (for SMS) |
 | All service groups (`allGroups`) | On: the subscriber receives notifications about every service group. Default. Shown as a column in the list |
-| Service groups (`groups`) | The chosen groups, used only when `allGroups` is off |
+| Service groups (`serviceGroups`) | The chosen groups, used only when `allGroups` is off |
 | Approved (`verified`) | Operator approval |
 | Address confirmed (`addressConfirmed`) | Subscriber clicked the link in the confirmation email |
 | Active | Whether to receive notifications |

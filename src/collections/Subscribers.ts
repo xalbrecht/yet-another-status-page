@@ -40,7 +40,7 @@ export const Subscribers: CollectionConfig = {
     beforeChange: [
       ({ data, originalDoc }) => {
         const all = data?.allGroups ?? originalDoc?.allGroups ?? true
-        if (all && data) data.groups = []
+        if (all && data) data.serviceGroups = []
         return data
       },
     ],
@@ -223,7 +223,7 @@ export const Subscribers: CollectionConfig = {
       },
     },
     {
-      name: 'groups',
+      name: 'serviceGroups',
       type: 'relationship',
       relationTo: 'service-groups',
       hasMany: true,

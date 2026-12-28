@@ -7,7 +7,7 @@ import { canUnsubscribe } from '@/lib/unsubscribe'
 
 /**
  * Gruppenwahl eines Abonnenten ändern (#268). Abonnenten haben kein Konto, der `unsubscribeToken` aus der Mail ist der
- * einzige Zugang. Die Route liefert und ändert nur `allGroups` und `groups`, nie Adresse, Telefonnummer oder Token.
+ * einzige Zugang. Die Route liefert und ändert nur die Wahl (`allGroups`, `groups`), nie Adresse, Telefonnummer oder Token.
  * Unbekannter Token: 404 ohne Inhalt, damit die Antwort nichts über vorhandene Anmeldungen verrät.
  */
 
@@ -44,7 +44,7 @@ export async function GET(_request: NextRequest, { params }: Params) {
     if (await isManaged(payload, subscriber)) return managed()
     return NextResponse.json({
       allGroups: subscriber.allGroups !== false,
-      groups: groupIdsOf(subscriber.groups),
+      groups: groupIdsOf(subscriber.serviceGroups),
       active: Boolean(subscriber.active),
     })
   } catch (error) {
@@ -74,7 +74,7 @@ export async function PUT(request: NextRequest, { params }: Params) {
     await payload.update({
       collection: 'subscribers',
       id: subscriber.id,
-      data: { allGroups: choice.allGroups, groups: choice.groups },
+      data: { allGroups: choice.allGroups, serviceGroups: choice.groups },
       depth: 0,
     })
     return NextResponse.json({ allGroups: choice.allGroups, groups: choice.groups, active: true })

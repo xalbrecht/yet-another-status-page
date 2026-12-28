@@ -21,7 +21,7 @@ const ipFor = (n: number) => {
   return ips.get(n)!
 }
 
-type Subscriber = { id: number; allGroups: boolean; groups?: Array<number | { id: number }>; active: boolean }
+type Subscriber = { id: number; allGroups: boolean; serviceGroups?: Array<number | { id: number }>; active: boolean }
 
 async function setGlobal(request: APIRequestContext, slug: string, data: Record<string, unknown>) {
   const response = await request.post(`/api/globals/${slug}`, { data })
@@ -35,7 +35,7 @@ async function findByEmail(request: APIRequestContext, email: string): Promise<S
   return docs[0]
 }
 
-const groupIds = (doc: Subscriber) => (doc.groups ?? []).map((g) => (typeof g === 'object' ? g.id : g))
+const groupIds = (doc: Subscriber) => (doc.serviceGroups ?? []).map((g) => (typeof g === 'object' ? g.id : g))
 
 test.describe('Anmeldung mit Gruppenwahl', { tag: ['@public', '@abonnenten'] }, () => {
   let groupA: number

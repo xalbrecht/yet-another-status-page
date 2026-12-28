@@ -87,7 +87,7 @@ export default async function SubscriptionPage({ params }: SubscriptionPageProps
       groups={groups.docs.map((group) => ({ id: Number(group.id), name: group.name }))}
       initialChoice={{
         allGroups: subscriber.allGroups !== false,
-        groups: (subscriber.groups ?? []).map((group) => Number(typeof group === 'object' ? group.id : group)),
+        groups: (subscriber.serviceGroups ?? []).map((group) => Number(typeof group === 'object' ? group.id : group)),
       }}
     /></Framed>
 }

@@ -1265,6 +1265,10 @@ export interface Setting {
     [k: string]: unknown;
   } | null;
   /**
+   * When off, every page and the feeds ask search engines not to list them. The site stays reachable for anyone with the address.
+   */
+  searchIndexing?: boolean | null;
+  /**
    * Title shown in browser tabs and search results (leave empty to use Site Name)
    */
   metaTitle?: string | null;
@@ -1493,7 +1497,7 @@ export interface EmailSetting {
    */
   enabled?: boolean | null;
   /**
-   * Adds links to unsubscribe and to change the group selection to every notification email. When off, no subscriber can do either by link.
+   * Adds links to unsubscribe and to change the group selection to every notification email. When off, no subscriber can do either by link. Only turn this off when you manage all recipients yourself.
    */
   unsubscribeLinks?: boolean | null;
   /**
@@ -1653,6 +1657,7 @@ export interface SettingsSelect<T extends boolean = true> {
   siteName?: T;
   siteDescription?: T;
   footerText?: T;
+  searchIndexing?: T;
   metaTitle?: T;
   metaDescription?: T;
   historyMetaTitle?: T;

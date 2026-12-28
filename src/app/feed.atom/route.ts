@@ -2,6 +2,7 @@ import { getCachedPayload, getSettings } from '@/lib/payload'
 import { incidentEntry, maintenanceEntry, renderAtom } from '@/lib/feeds/atom'
 import { handle, text } from '@/lib/api/v1/respond'
 import { getTranslators } from '@/lib/i18n/server'
+import { robotsHeaders } from '@/lib/robots'
 
 export const dynamic = 'force-dynamic'
 
@@ -18,5 +19,5 @@ export const GET = handle(async (request) => {
     .sort((a, b) => b.updated.localeCompare(a.updated))
     .slice(0, 50)
 
-  return text(request, renderAtom(settings.siteName, '/feed.atom', entries, { tf, lang }), 'application/atom+xml; charset=utf-8')
+  return text(request, renderAtom(settings.siteName, '/feed.atom', entries, { tf, lang }), 'application/atom+xml; charset=utf-8', undefined, robotsHeaders(settings))
 })

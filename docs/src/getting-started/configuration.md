@@ -206,6 +206,7 @@ The admin panel has three configuration sections under **Configuration**:
 Access **Configuration → Site Settings** (Konfiguration → Website-Einstellungen). The page has five tabs:
 
 - **General** (Allgemein): **Site Name**, **Site Description**, **Footer Text** and, in a collapsed section, the **SEO** meta titles and descriptions
+  and **Allow search engines to index this site** (Suchmaschinen dürfen die Seite indexieren, on by default). When off, every public page carries `noindex, nofollow` and `/feed.atom` and `/maintenances.ics` send it as `X-Robots-Tag`. `robots.txt` keeps allowing crawling (except `/admin` and `/api`, where uploaded media and help images stay allowed), because a search engine only removes a page after reading its `noindex`. The site stays reachable for anyone with the address. The switch covers pages and feeds, not files that are linked directly, such as uploads or `/llms.txt`
 - **Start page** (Startseite): **Display** (List (original), Situation overview A, or Situation overview B), **Look-back period**, **Bar period**, **Entries per box**, **Content of the boxes**, **Boxes on narrow screens** and **Maintenance retention (hours)**. The fields for the situation overview are hidden for "List (original)" (see [Situation Overview](../admin/situation-overview.md))
 - **Refresh** (Aktualisierung): **Reload the page automatically**, **Name the interval in the display** and **Cache of the situation overview**
 - **Appearance** (Erscheinungsbild): **Favicon** and the light and dark theme **Logos**

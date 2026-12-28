@@ -60,6 +60,15 @@ export const Settings: GlobalConfig = {
               },
               fields: [
                 {
+                  name: 'searchIndexing',
+                  type: 'checkbox',
+                  defaultValue: true,
+                  label: ta('Allow search engines to index this site'),
+                  admin: {
+                    description: ta('When off, every page and the feeds ask search engines not to list them. The site stays reachable for anyone with the address.'),
+                  },
+                },
+                {
                   name: 'metaTitle',
                   type: 'text',
                   label: ta('Meta Title'),

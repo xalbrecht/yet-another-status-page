@@ -128,7 +128,7 @@ Verglichen am 28.12.2026.
 | Vorlagen für Störungen und Wartungen | eigene Lösung |
 | Ein-Klick-Abmeldung aus dem Mailprogramm | eigene Lösung |
 | Abmeldelink je Abonnent oder global abschaltbar | übernommen, gilt im Fork auch für die Gruppenwahl |
-| Schalter für die Indexierung durch Suchmaschinen | fehlt |
+| Schalter für die Indexierung durch Suchmaschinen | übernommen, `robots.txt` sperrt im Fork das Abrufen nicht |
 | Empfänger je Meldung wählen (Abonnentengruppen) | fehlt. Der Fork hat die Gruppenwahl durch die Abonnenten, das Feld `groups` hat in beiden eine andere Bedeutung |
 | Öffentliche Seiten aus Blöcken, Akzentfarbe, eigenes CSS | fehlt |
 | Vereinfachte Formulare für Störung und Wartung | nicht übernommen, der Fork hat den Assistenten |

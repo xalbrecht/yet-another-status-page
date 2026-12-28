@@ -36,6 +36,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: tf('unsub.metaTitle', { siteName }),
     description: tf('unsub.metaDescription', { siteName }),
+    robots: { index: false, follow: false },
   }
 }
 

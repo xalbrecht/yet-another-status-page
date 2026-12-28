@@ -18,4 +18,4 @@ Yes. When signing up, and later through the “Change selection” link in every
 
 ## How do I unsubscribe?
 
-Use the “Unsubscribe” link at the end of every email.
+Use the “Unsubscribe” link at the end of every email. Some subscriptions, for example distribution lists, are managed by an administrator. Their emails carry no link to unsubscribe or to change the selection. In that case contact your administrator.

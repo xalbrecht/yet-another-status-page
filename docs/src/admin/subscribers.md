@@ -51,6 +51,7 @@ SMS subscriptions through the status page are disabled, because there is no way 
 | Approved (`verified`) | Operator approval |
 | Address confirmed (`addressConfirmed`) | Subscriber clicked the link in the confirmation email |
 | Active | Whether to receive notifications |
+| Can unsubscribe (`allowUnsubscribe`) | Email only, on by default. See [Distribution lists](#distribution-lists) |
 | Test record (`isTest`) | Marker for records that were created only for testing, see [Test records](#test-records) |
 | Verification Token | Auto-generated token for verification |
 | Unsubscribe Token | Auto-generated token for unsubscribe links |
@@ -67,7 +68,7 @@ Subscribers become inactive when:
 
 ## Unsubscribe Flow
 
-Each email includes an unsubscribe link:
+Each email includes an unsubscribe link, unless it is switched off (see [Distribution lists](#distribution-lists)):
 
 ```
 https://status.example.com/unsubscribe/{token}
@@ -82,6 +83,18 @@ When clicked:
 The unsubscribe link is unique per subscriber and doesn't expire.
 
 Mail clients that offer their own "Unsubscribe" button use the `List-Unsubscribe` header instead. They send a `POST` to `/api/unsubscribe/{token}` and the subscription is set to inactive without a confirmation page. A browser opening that address is redirected to the page above.
+
+## Distribution lists
+
+A subscriber can be a distribution list. Every reader of the list gets the same personal links and could unsubscribe all the others or change their service group choice. Switch off **Can unsubscribe** (Darf sich abmelden) on such a subscriber. Then:
+
+- Emails to it carry no unsubscribe link, no link to the group choice and no `List-Unsubscribe` header.
+- Links from earlier emails are refused. The pages `/unsubscribe/<token>` and `/subscription/<token>` say that an administrator manages the subscription, and the API answers with HTTP 403.
+- Only an administrator changes its service groups or deactivates it.
+
+Switching the box on again makes earlier links work again. **Include unsubscribe links** (Abmeldelinks mitsenden) under **Configuration → Email Settings** does the same for all subscribers at once. This also takes the group choice away from everyone who uses it for themselves.
+
+Both switches are on by default, so existing subscribers keep their links until you change one.
 
 ## Service group choice
 

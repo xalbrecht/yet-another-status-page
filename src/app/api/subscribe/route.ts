@@ -182,7 +182,7 @@ export async function POST(request: NextRequest) {
               addressConfirmed: false,
               active: true,
               allGroups: choice.allGroups,
-              groups: choice.groups,
+              serviceGroups: choice.groups,
               ipAddress: clientIp,
             },
           })
@@ -265,7 +265,7 @@ export async function POST(request: NextRequest) {
               verified: false,
               active: true,
               allGroups: choice.allGroups,
-              groups: choice.groups,
+              serviceGroups: choice.groups,
               ipAddress: clientIp,
             },
           })

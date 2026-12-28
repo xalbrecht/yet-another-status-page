@@ -21,7 +21,7 @@ export function deliverableSubscribersWhere(type: 'email' | 'sms', groupIds?: nu
         ]
   // Gruppenwahl: „alle Dienstgruppen“ oder eine Auswahl mit mindestens einer Gruppe der Meldung
   if (groupIds && groupIds.length > 0) {
-    conditions.push({ or: [{ allGroups: { equals: true } }, { groups: { in: groupIds } }] })
+    conditions.push({ or: [{ allGroups: { equals: true } }, { serviceGroups: { in: groupIds } }] })
   }
   return { and: conditions }
 }

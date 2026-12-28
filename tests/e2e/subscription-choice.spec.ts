@@ -12,7 +12,7 @@ const stamp = Date.now()
 let counter = 0
 const unique = () => `${stamp}-${counter++}`
 
-type Stored = { id: number; email?: string; verified: boolean; active: boolean; unsubscribeToken: string; allGroups: boolean; groups?: Array<number | { id: number }> }
+type Stored = { id: number; email?: string; verified: boolean; active: boolean; unsubscribeToken: string; allGroups: boolean; serviceGroups?: Array<number | { id: number }> }
 
 test.describe('Gruppenwahl per Token (API)', { tag: ['@api', '@abonnenten'] }, () => {
   let groupA: number
@@ -51,7 +51,7 @@ test.describe('Gruppenwahl per Token (API)', { tag: ['@api', '@abonnenten'] }, (
 
     const after = await stored(request, sub.id)
     expect(after.allGroups).toBe(false)
-    expect((after.groups ?? []).map((g) => (typeof g === 'object' ? g.id : g)).sort()).toEqual([groupA, groupB].sort())
+    expect((after.serviceGroups ?? []).map((g) => (typeof g === 'object' ? g.id : g)).sort()).toEqual([groupA, groupB].sort())
     expect(after.email).toBe(before.email)
     expect(after.verified).toBe(before.verified)
     expect(after.active).toBe(before.active)
@@ -61,7 +61,7 @@ test.describe('Gruppenwahl per Token (API)', { tag: ['@api', '@abonnenten'] }, (
     expect((await request.put(`/api/subscription/${sub.unsubscribeToken}`, { data: { allGroups: true } })).status()).toBe(200)
     const reset = await stored(request, sub.id)
     expect(reset.allGroups).toBe(true)
-    expect(reset.groups ?? []).toEqual([])
+    expect(reset.serviceGroups ?? []).toEqual([])
   })
 
   test('unbekannter Token ergibt 404 ohne Inhalt', async ({ request }) => {
@@ -94,7 +94,7 @@ test.describe('Gruppenwahl per Token (API)', { tag: ['@api', '@abonnenten'] }, (
     }
     const after = await stored(request, sub.id)
     expect(after.allGroups).toBe(true)
-    expect(after.groups ?? []).toEqual([])
+    expect(after.serviceGroups ?? []).toEqual([])
   })
 })
 
@@ -135,7 +135,7 @@ test.describe('Seite „Auswahl ändern“', { tag: ['@public', '@abonnenten'] }
 
     const after = await stored(request, sub.id)
     expect(after.allGroups).toBe(false)
-    expect((after.groups ?? []).map((g) => (typeof g === 'object' ? g.id : g))).toEqual([groupA])
+    expect((after.serviceGroups ?? []).map((g) => (typeof g === 'object' ? g.id : g))).toEqual([groupA])
   })
 
   test('zeigt die gespeicherte Auswahl an', async ({ page, request }) => {

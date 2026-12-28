@@ -53,7 +53,7 @@ export const ServiceGroups: CollectionConfig = {
       async ({ doc, req }) => {
         await req.payload.update({
           collection: 'subscribers',
-          where: { and: [{ allGroups: { equals: false } }, { groups: { exists: false } }] },
+          where: { and: [{ allGroups: { equals: false } }, { serviceGroups: { exists: false } }] },
           data: { allGroups: true },
           req,
         })

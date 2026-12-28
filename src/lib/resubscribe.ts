@@ -18,7 +18,7 @@ export async function reactivateSubscriber(
     data: {
       active: true,
       allGroups: options.allGroups,
-      groups: options.groups,
+      serviceGroups: options.groups,
       verified: false,
       ...(options.type === 'email' ? { addressConfirmed: false } : {}),
       verificationToken: generateShortId(24),

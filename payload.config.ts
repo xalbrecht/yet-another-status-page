@@ -27,6 +27,7 @@ import {
   ServiceGroups,
   Services,
   ServiceStatusEvents,
+  SubscriberGroups,
   Subscribers,
   Users,
 } from '@/collections'
@@ -158,6 +159,7 @@ export default buildConfig({
     MessageTemplates,
     // Notification collections
     Notifications,
+    SubscriberGroups,
     Subscribers,
     // Admin collections
     Users,

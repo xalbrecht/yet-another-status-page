@@ -22,6 +22,7 @@ export const RIGHTS = [
   'services.read',
   'services.write',
   'subscribers.manage',
+  'subscriber-groups.manage',
   'users.manage',
   'media.manage',
   'settings.manage',
@@ -48,6 +49,7 @@ export const DEFAULT_MATRIX: RightMatrix = {
     'notifications.manage',
     'services.read',
     'media.manage',
+    'subscriber-groups.manage',
   ],
   produktmanager: ['incidents.read', 'maintenances.read', 'maintenances.write', 'report.view', 'report.send', 'statuslog.read', 'services.read'],
 }

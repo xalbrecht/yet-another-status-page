@@ -6,7 +6,7 @@ import { createService, createServiceGroup } from '../utils/payload-helpers'
 /**
  * Gruppenwahl der Abonnenten (#268, PR 1)
  *
- * Ein Abonnent hat „alle Dienstgruppen“ (`allGroups`, Standard) oder eine Auswahl (`groups`, mindestens eine).
+ * Ein Abonnent hat „alle Dienstgruppen“ (`allGroups`, Standard) oder eine Auswahl (`serviceGroups`, mindestens eine).
  * Die Zustellung nutzt die Wahl, die Empfängerzahl (`recipientCount` am Entwurf, `/api/subscribers/count`)
  * und der Versand dieselbe Regel. Die Testumgebung hat keinen SMTP-Server: Gemessen wird die Zahl der Empfänger.
  */
@@ -19,7 +19,7 @@ const stamp = Date.now()
 let counter = 0
 const unique = () => `${stamp}-${counter++}`
 
-type Subscriber = { id: number; allGroups: boolean; groups?: Array<number | { id: number }> }
+type Subscriber = { id: number; allGroups: boolean; serviceGroups?: Array<number | { id: number }> }
 
 async function createSub(request: APIRequestContext, data: Record<string, unknown>) {
   return request.post('/api/subscribers', {
@@ -27,7 +27,7 @@ async function createSub(request: APIRequestContext, data: Record<string, unknow
   })
 }
 
-const groupIds = (doc: Subscriber) => (doc.groups ?? []).map((g) => (typeof g === 'object' ? g.id : g))
+const groupIds = (doc: Subscriber) => (doc.serviceGroups ?? []).map((g) => (typeof g === 'object' ? g.id : g))
 
 test.describe('Gruppenwahl der Abonnenten', { tag: ['@admin', '@abonnenten'] }, () => {
   let groupA: number
@@ -50,9 +50,9 @@ test.describe('Gruppenwahl der Abonnenten', { tag: ['@admin', '@abonnenten'] }, 
   test('ohne „alle Dienstgruppen“ ist mindestens eine Gruppe nötig', async ({ request }) => {
     const empty = await createSub(request, { allGroups: false })
     expect(empty.status()).toBe(400)
-    const emptyList = await createSub(request, { allGroups: false, groups: [] })
+    const emptyList = await createSub(request, { allGroups: false, serviceGroups: [] })
     expect(emptyList.status()).toBe(400)
-    const ok = await createSub(request, { allGroups: false, groups: [groupA] })
+    const ok = await createSub(request, { allGroups: false, serviceGroups: [groupA] })
     expect(ok.status()).toBe(201)
     const doc = (await ok.json()).doc as Subscriber
     expect(doc.allGroups).toBe(false)
@@ -60,7 +60,7 @@ test.describe('Gruppenwahl der Abonnenten', { tag: ['@admin', '@abonnenten'] }, 
   })
 
   test('mit „alle Dienstgruppen“ wird die Auswahl geleert', async ({ request }) => {
-    const response = await createSub(request, { allGroups: true, groups: [groupA] })
+    const response = await createSub(request, { allGroups: true, serviceGroups: [groupA] })
     expect(response.status()).toBe(201)
     const doc = (await response.json()).doc as Subscriber
     expect(doc.allGroups).toBe(true)
@@ -68,11 +68,11 @@ test.describe('Gruppenwahl der Abonnenten', { tag: ['@admin', '@abonnenten'] }, 
   })
 
   test('die Auswahl lässt sich nachträglich nicht leeren', async ({ request }) => {
-    const created = await createSub(request, { allGroups: false, groups: [groupA, groupB] })
+    const created = await createSub(request, { allGroups: false, serviceGroups: [groupA, groupB] })
     const id = ((await created.json()).doc as Subscriber).id
-    const emptied = await request.patch(`/api/subscribers/${id}`, { data: { groups: [] } })
+    const emptied = await request.patch(`/api/subscribers/${id}`, { data: { serviceGroups: [] } })
     expect(emptied.status()).toBe(400)
-    const narrowed = await request.patch(`/api/subscribers/${id}`, { data: { groups: [groupB] } })
+    const narrowed = await request.patch(`/api/subscribers/${id}`, { data: { serviceGroups: [groupB] } })
     expect(narrowed.status()).toBe(200)
   })
 
@@ -80,8 +80,8 @@ test.describe('Gruppenwahl der Abonnenten', { tag: ['@admin', '@abonnenten'] }, 
     const id = unique()
     const only = (await createServiceGroup({ name: `Löschen A ${id}`, icon: 'Server' })).id
     const other = (await createServiceGroup({ name: `Löschen B ${id}`, icon: 'Server' })).id
-    const single = ((await (await createSub(request, { allGroups: false, groups: [only] })).json()).doc as Subscriber).id
-    const both = ((await (await createSub(request, { allGroups: false, groups: [only, other] })).json()).doc as Subscriber).id
+    const single = ((await (await createSub(request, { allGroups: false, serviceGroups: [only] })).json()).doc as Subscriber).id
+    const both = ((await (await createSub(request, { allGroups: false, serviceGroups: [only, other] })).json()).doc as Subscriber).id
 
     const removed = await request.delete(`/api/service-groups/${only}`)
     expect(removed.status(), await removed.text()).toBe(200)
@@ -100,8 +100,8 @@ test.describe('Gruppenwahl der Abonnenten', { tag: ['@admin', '@abonnenten'] }, 
     const first = (await createServiceGroup({ name: `Sammel A ${id}`, icon: 'Server' })).id
     const second = (await createServiceGroup({ name: `Sammel B ${id}`, icon: 'Server' })).id
     const third = (await createServiceGroup({ name: `Sammel C ${id}`, icon: 'Server' })).id
-    const both = ((await (await createSub(request, { allGroups: false, groups: [first, second] })).json()).doc as Subscriber).id
-    const partly = ((await (await createSub(request, { allGroups: false, groups: [first, third] })).json()).doc as Subscriber).id
+    const both = ((await (await createSub(request, { allGroups: false, serviceGroups: [first, second] })).json()).doc as Subscriber).id
+    const partly = ((await (await createSub(request, { allGroups: false, serviceGroups: [first, third] })).json()).doc as Subscriber).id
 
     const removed = await request.delete(`/api/service-groups?where[id][in]=${first},${second}`)
     expect(removed.status(), await removed.text()).toBe(200)
@@ -126,7 +126,7 @@ test.describe('Gruppenwahl der Abonnenten', { tag: ['@admin', '@abonnenten'] }, 
     const svcB = (await createService({ name: `Wahl DB ${id}`, group: groupB, startsAt })).id
     const svcC = (await createService({ name: `Wahl DC ${id}`, group: groupC, startsAt })).id
 
-    for (const extra of [{ allGroups: true }, { allGroups: false, groups: [groupA] }, { allGroups: false, groups: [groupB] }, { allGroups: false, groups: [groupA, groupB] }]) {
+    for (const extra of [{ allGroups: true }, { allGroups: false, serviceGroups: [groupA] }, { allGroups: false, serviceGroups: [groupB] }, { allGroups: false, serviceGroups: [groupA, groupB] }]) {
       expect((await createSub(request, extra)).status()).toBe(201)
     }
 

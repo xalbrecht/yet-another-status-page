@@ -40,7 +40,7 @@ export const Subscribers: CollectionConfig = {
     beforeChange: [
       ({ data, originalDoc }) => {
         const all = data?.allGroups ?? originalDoc?.allGroups ?? true
-        if (all && data) data.groups = []
+        if (all && data) data.serviceGroups = []
         return data
       },
     ],
@@ -223,7 +223,7 @@ export const Subscribers: CollectionConfig = {
       },
     },
     {
-      name: 'groups',
+      name: 'serviceGroups',
       type: 'relationship',
       relationTo: 'service-groups',
       hasMany: true,
@@ -237,6 +237,15 @@ export const Subscribers: CollectionConfig = {
         if (all) return true
         return Array.isArray(value) && value.length > 0 ? true : ta('Choose at least one service group')
       },
+    },
+    {
+      // Abonnentengruppen (#439), gepflegt nur von der Abonnentenverwaltung. Die Wahl der Dienstgruppen steht in `serviceGroups`.
+      name: 'groups',
+      type: 'relationship',
+      relationTo: 'subscriber-groups',
+      hasMany: true,
+      label: ta('Subscriber groups'),
+      admin: { description: ta('Lists this subscriber belongs to. Subscribers do not see them') },
     },
     {
       name: 'active',

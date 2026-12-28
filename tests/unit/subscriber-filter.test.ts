@@ -64,9 +64,9 @@ test('SMS-Anmeldung: schon angemeldete Nummer ergibt 409, eine neue wird angenom
 test('mit Gruppen: „alle“ oder Auswahl mit mindestens einer Gruppe der Meldung', () => {
   const where = deliverableSubscribersWhere('email', [3, 5])
   const conditions = (where as { and: unknown[] }).and
-  assert.deepEqual(conditions[conditions.length - 1], { or: [{ allGroups: { equals: true } }, { groups: { in: [3, 5] } }] })
+  assert.deepEqual(conditions[conditions.length - 1], { or: [{ allGroups: { equals: true } }, { serviceGroups: { in: [3, 5] } }] })
   const sms = (deliverableSubscribersWhere('sms', [3]) as { and: unknown[] }).and
-  assert.deepEqual(sms[sms.length - 1], { or: [{ allGroups: { equals: true } }, { groups: { in: [3] } }] })
+  assert.deepEqual(sms[sms.length - 1], { or: [{ allGroups: { equals: true } }, { serviceGroups: { in: [3] } }] })
 })
 
 test('ohne Gruppen oder mit leerer Liste bleibt die Bedingung unverändert', () => {

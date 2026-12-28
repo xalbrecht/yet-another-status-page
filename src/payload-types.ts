@@ -74,6 +74,7 @@ export interface Config {
     maintenances: Maintenance;
     'message-templates': MessageTemplate;
     notifications: Notification;
+    'subscriber-groups': SubscriberGroup;
     subscribers: Subscriber;
     users: User;
     roles: Role;
@@ -85,7 +86,11 @@ export interface Config {
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
-  collectionsJoins: {};
+  collectionsJoins: {
+    'subscriber-groups': {
+      members: 'subscribers';
+    };
+  };
   collectionsSelect: {
     'service-groups': ServiceGroupsSelect<false> | ServiceGroupsSelect<true>;
     services: ServicesSelect<false> | ServicesSelect<true>;
@@ -94,6 +99,7 @@ export interface Config {
     maintenances: MaintenancesSelect<false> | MaintenancesSelect<true>;
     'message-templates': MessageTemplatesSelect<false> | MessageTemplatesSelect<true>;
     notifications: NotificationsSelect<false> | NotificationsSelect<true>;
+    'subscriber-groups': SubscriberGroupsSelect<false> | SubscriberGroupsSelect<true>;
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     roles: RolesSelect<false> | RolesSelect<true>;
@@ -546,6 +552,24 @@ export interface Notification {
   createdAt: string;
 }
 /**
+ * Named lists of subscribers, for example "Management". A subscriber is added to a group in the form of the subscriber.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subscriber-groups".
+ */
+export interface SubscriberGroup {
+  id: number;
+  name: string;
+  description?: string | null;
+  members?: {
+    docs?: (number | Subscriber)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "subscribers".
  */
@@ -586,7 +610,11 @@ export interface Subscriber {
   /**
    * Notifications reach this subscriber when they concern at least one of these groups. Applies only without "All service groups"
    */
-  groups?: (number | ServiceGroup)[] | null;
+  serviceGroups?: (number | ServiceGroup)[] | null;
+  /**
+   * Lists this subscriber belongs to. Subscribers do not see them
+   */
+  groups?: (number | SubscriberGroup)[] | null;
   /**
    * Whether the subscription is active
    */
@@ -859,6 +887,10 @@ export interface PayloadLockedDocument {
         value: number | Notification;
       } | null)
     | ({
+        relationTo: 'subscriber-groups';
+        value: number | SubscriberGroup;
+      } | null)
+    | ({
         relationTo: 'subscribers';
         value: number | Subscriber;
       } | null)
@@ -1070,6 +1102,17 @@ export interface NotificationsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subscriber-groups_select".
+ */
+export interface SubscriberGroupsSelect<T extends boolean = true> {
+  name?: T;
+  description?: T;
+  members?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "subscribers_select".
  */
 export interface SubscribersSelect<T extends boolean = true> {
@@ -1081,6 +1124,7 @@ export interface SubscribersSelect<T extends boolean = true> {
   verificationToken?: T;
   unsubscribeToken?: T;
   allGroups?: T;
+  serviceGroups?: T;
   groups?: T;
   active?: T;
   allowUnsubscribe?: T;

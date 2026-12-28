@@ -129,7 +129,7 @@ Verglichen am 28.12.2026.
 | Ein-Klick-Abmeldung aus dem Mailprogramm | eigene Lösung |
 | Abmeldelink je Abonnent oder global abschaltbar | übernommen, gilt im Fork auch für die Gruppenwahl |
 | Schalter für die Indexierung durch Suchmaschinen | übernommen, `robots.txt` sperrt im Fork das Abrufen nicht |
-| Empfänger je Meldung wählen (Abonnentengruppen) | fehlt. Der Fork hat die Gruppenwahl durch die Abonnenten, das Feld `groups` hat in beiden eine andere Bedeutung |
+| Empfänger je Meldung wählen (Abonnentengruppen) | teilweise: Abonnentengruppen lassen sich anlegen, die Auswahl je Meldung fehlt. Die Dienstgruppenwahl der Abonnenten heißt im Fork `serviceGroups` |
 | Öffentliche Seiten aus Blöcken, Akzentfarbe, eigenes CSS | fehlt |
 | Vereinfachte Formulare für Störung und Wartung | nicht übernommen, der Fork hat den Assistenten |
 

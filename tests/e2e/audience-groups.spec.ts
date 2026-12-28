@@ -56,6 +56,14 @@ test.describe('Abonnentengruppen', { tag: ['@admin', '@abonnenten'] }, () => {
       expect(await read.text()).not.toContain('@example.test')
       expect((await read.json()).members).toBeUndefined()
 
+      // Auch Filtern und Sortieren über die Mitglieder verrät keine Adresse
+      for (const query of ['where[members.email][like]=example.test', 'sort=members.email&depth=1']) {
+        const found = await desk.client.get(`/api/subscriber-groups?${query}`)
+        const body = await found.text()
+        expect(body, query).not.toContain('@example.test')
+        if (query.startsWith('where')) expect(found.status() === 200 ? JSON.parse(body).docs : []).toEqual([])
+      }
+
       expect((await desk.client.patch(`/api/subscriber-groups/${group.id}`, { data: { description: 'geändert' } })).status()).toBe(200)
       expect((await desk.client.delete(`/api/subscriber-groups/${group.id}`)).status()).toBe(200)
     } finally {

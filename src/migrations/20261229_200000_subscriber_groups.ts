@@ -2,6 +2,8 @@ import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-postgres'
 
 // Abonnentengruppen (Issue #439): neue Sammlung, Mitgliedschaft am Abonnenten und das Recht `subscriber-groups.manage`
 // für die gespeicherte Rolle ServiceDesk. Admin hat ohnehin alle Rechte.
+// Zurückrollen: erst `payload migrate:down`, dann das alte Image starten. Das alte Image kennt das Recht nicht und lehnt
+// sonst das Speichern der Rolle ServiceDesk ab.
 export async function up({ db }: MigrateUpArgs): Promise<void> {
   await db.execute(sql`
    CREATE TABLE "subscriber_groups" (

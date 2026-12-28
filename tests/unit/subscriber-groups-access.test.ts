@@ -2,6 +2,7 @@ import { test, afterEach } from 'node:test'
 import assert from 'node:assert/strict'
 import type { Access, FieldAccess } from 'payload'
 import { SubscriberGroups } from '@/collections/SubscriberGroups'
+import { DEFAULT_MATRIX } from '@/lib/rights'
 
 const original = process.env.PAYLOAD_PUBLIC_ALLOW_WRITES
 afterEach(() => {
@@ -36,4 +37,14 @@ test('Mitglieder sieht nur, wer Abonnenten verwalten darf', async () => {
   const members = SubscriberGroups.fields.find((field) => 'name' in field && field.name === 'members') as { access?: { read?: FieldAccess } }
   assert.equal(await ask(members.access?.read, desk), false)
   assert.equal(await ask(members.access?.read, { id: 3, roles: ['admin'] }), true)
+})
+
+test('den Menüpunkt sieht nur, wer Gruppen oder Abonnenten verwaltet', () => {
+  const hidden = SubscriberGroups.admin?.hidden as (args: { user: unknown }) => boolean
+  // Die Oberfläche liest die Rechte aus dem Feld `matrix` des angemeldeten Benutzers
+  const signedIn = (role: string) => ({ user: { id: 9, roles: [role], matrix: DEFAULT_MATRIX } })
+  assert.equal(hidden(signedIn('servicedesk')), false)
+  assert.equal(hidden(signedIn('admin')), false)
+  assert.equal(hidden(signedIn('produktmanager')), true)
+  assert.equal(hidden({ user: null }), true)
 })

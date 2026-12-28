@@ -129,6 +129,8 @@ Groups do not change who receives a notification yet.
 
 The groups are at `/api/subscriber-groups`, not public.
 
+**Changed field name:** at `/api/subscribers` the chosen service groups are now in `serviceGroups`. The field `groups` holds the subscriber groups. Adjust scripts that read or write `groups` there. `/api/subscribe` and `/api/subscription/<token>` are unchanged.
+
 ## Phone Number Format
 
 SMS phone numbers must include the country code:

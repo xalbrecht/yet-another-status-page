@@ -1,6 +1,11 @@
 import type { CollectionConfig } from 'payload'
 import { anyRightAccess, rightAccess, rightFieldAccess } from '@/lib/access'
 import { ta } from '@/lib/i18n/admin'
+import { hiddenWithoutRight } from '@/lib/admin-menu'
+
+// Menüpunkt und Seite nur für die Verwaltung. Die Schnittstelle bleibt lesbar, damit sich Gruppen an Meldungen wählen lassen.
+const hiddenWithoutGroups = hiddenWithoutRight('subscriber-groups.manage')
+const hiddenWithoutSubscribers = hiddenWithoutRight('subscribers.manage')
 
 /**
  * Abonnentengruppen (#439): benannte Listen von Abonnenten, etwa „Leitung“. Die Mitgliedschaft steht am Abonnenten
@@ -13,6 +18,7 @@ export const SubscriberGroups: CollectionConfig = {
     useAsTitle: 'name',
     defaultColumns: ['name', 'description', 'updatedAt'],
     group: ta('Notifications'),
+    hidden: (args) => hiddenWithoutGroups(args) && hiddenWithoutSubscribers(args),
     description: ta('Named lists of subscribers, for example "Management". A subscriber is added to a group in the form of the subscriber.'),
   },
   access: {

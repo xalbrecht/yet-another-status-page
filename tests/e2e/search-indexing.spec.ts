@@ -7,7 +7,7 @@ import { test } from '../utils/test'
  */
 test.describe.configure({ mode: 'serial' })
 
-const PAGES = ['/', '/help', '/history']
+const PAGES = ['/', '/help', '/history', '/history/2026-12-01']
 const FEEDS = ['/feed.atom', '/maintenances.ics']
 
 test.describe('Indexierung durch Suchmaschinen', { tag: ['@public', '@schnittstelle'] }, () => {
@@ -22,9 +22,19 @@ test.describe('Indexierung durch Suchmaschinen', { tag: ['@public', '@schnittste
     expect(response.status()).toBe(200)
     const body = await response.text()
     expect(body).toContain('Allow: /')
+    // Logo, Favicon und Bilder der Hilfe liegen unter /api und bleiben abrufbar
+    expect(body).toContain('Allow: /api/media/file/')
+    expect(body).toContain('Allow: /api/help/asset/')
     expect(body).toContain('Disallow: /admin')
     expect(body).toContain('Disallow: /api')
     expect(body).not.toMatch(/^Disallow: \/$/m)
+  }
+
+  // Ohne JavaScript liest ein Crawler nur den Kopf des rohen HTML, nicht nachgereichte Angaben im Rumpf
+  const expectNoindexInHead = async (request: APIRequestContext, path: string) => {
+    const response = await request.get(path, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; Googlebot/2.1)' } })
+    const html = await response.text()
+    expect(html.slice(0, html.indexOf('</head>')), path).toContain('<meta name="robots" content="noindex, nofollow"')
   }
 
   test.afterAll(async ({ request }) => {
@@ -54,6 +64,10 @@ test.describe('Indexierung durch Suchmaschinen', { tag: ['@public', '@schnittste
       expect(response.status(), path).toBe(200)
       expect(response.headers()['x-robots-tag'], path).toBe('noindex, nofollow')
     }
+    for (const path of PAGES) await expectNoindexInHead(request, path)
+    const unchanged = await request.get('/feed.atom', { headers: { 'if-none-match': '*' } })
+    expect(unchanged.status()).toBe(304)
+    expect(unchanged.headers()['x-robots-tag']).toBe('noindex, nofollow')
     await expectRobotsTxt(request)
   })
 
@@ -61,5 +75,6 @@ test.describe('Indexierung durch Suchmaschinen', { tag: ['@public', '@schnittste
     await setIndexing(request, true)
     await page.goto('/unsubscribe/unbekannter-token-0000')
     await expect(robotsMeta(page).first()).toHaveAttribute('content', 'noindex, nofollow')
+    await expectNoindexInHead(request, '/unsubscribe/unbekannter-token-0000')
   })
 })

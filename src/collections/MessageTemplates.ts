@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { rightAccess } from '@/lib/access'
 import { ta } from '@/lib/i18n/admin'
-import { audienceFields, markIndividuals } from './fields/audience'
+import { audienceFields, keepIndividualsOnDuplicate, markIndividuals } from './fields/audience'
 import { incidentStatusOptions } from './Incidents'
 import { maintenanceStatusOptions } from './Maintenances'
 import { checkTemplateText, isStatusOfKind, NTFY_TEXT_MAX_LENGTH, SMS_TEXT_MAX_LENGTH, type TemplateKind } from '@/lib/message-templates'
@@ -53,6 +53,7 @@ export const MessageTemplates: CollectionConfig = {
         if (data?.kind === 'maintenance') data.impact = null
         return data
       },
+      keepIndividualsOnDuplicate,
     ],
   },
   fields: [

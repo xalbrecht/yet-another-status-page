@@ -34,7 +34,9 @@ export async function prepareAudience(payload: Payload, user: TypedUser | null, 
     individuals = []
     if (input.templateId !== undefined) {
       const { docs } = await payload.find({ collection: 'message-templates', where: { and: [{ id: { equals: input.templateId } }, { kind: { equals: kind } }] }, depth: 0, limit: 1, overrideAccess: true })
-      individuals = resolveAudience(docs[0] as Audience | undefined).audienceSubscribers
+      // Die Vorschau hat die Einzelnen der Vorlage genannt: Fehlt sie inzwischen, nicht stillschweigend ohne sie anlegen
+      if (!docs[0]) return { ok: false, fields: ['templateId'] }
+      individuals = resolveAudience(docs[0] as Audience).audienceSubscribers
     }
   }
   if (groups.length === 0 && individuals.length === 0) return { ok: false, fields: ['audienceGroups'] }

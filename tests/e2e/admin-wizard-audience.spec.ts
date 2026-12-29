@@ -94,4 +94,38 @@ test.describe('Admin: Empfänger im Assistenten', { tag: ['@admin', '@stoerungen
     expect(maintenance).toMatchObject({ audience: 'selected', audienceGroups: [group.id] })
     await request.delete(`/api/message-templates/${template.id}`)
   })
+
+  test('ohne Recht auf Abonnenten liefert die Seite keine Adressen an den Browser', async ({ browser, request }) => {
+    const id = unique()
+    const serviceGroup = await createServiceGroup({ name: `Wahl D Gruppe ${id}`, icon: 'Server' })
+    await createService({ name: `Wahl D Dienst ${id}`, group: serviceGroup.id })
+    const address = `wahl-geheim-${id}@example.test`
+    const single = await create(request, '/api/subscribers', { type: 'email', email: address, active: true, verified: true, addressConfirmed: true })
+    const template = await create(request, '/api/message-templates', {
+      name: `Wahl D Vorlage ${id}`, kind: 'incident', status: 'investigating', impact: 'partial', title: `Titel ${id}`, body: 'Text', audience: 'selected', audienceSubscribers: [single.id],
+    })
+    const email = `wahl-desk-${id}@example.com`
+    const password = 'e2e-wahl-Passwort-1'
+    const user = await create(request, '/api/users', { email, password, roles: ['servicedesk'], assignments: [{ role: 'servicedesk', areas: ['all'] }] })
+    const context = await browser.newContext({ baseURL: ORIGIN })
+    try {
+      expect((await context.request.post('/api/users/login', { data: { email, password }, headers: { Origin: ORIGIN } })).status()).toBe(200)
+      const page = await context.newPage()
+      const document = await page.goto('/admin/incident-from-template', { timeout: 120_000 })
+      // Die ausgelieferte Antwort samt den Daten für die Client-Komponenten
+      expect(await document!.text()).not.toContain(address)
+      const select = page.getByTestId('group')
+      await waitForHydration(select)
+      await select.selectOption(String(serviceGroup.id))
+      await page.getByTestId('step-2').getByText(`Wahl D Dienst ${id}`).click()
+      await page.getByTestId('step-3').getByText(`Wahl D Vorlage ${id}`).click()
+      await expect(page.getByTestId('audience-hidden')).toBeVisible()
+      await expect(page.getByTestId('audience-people')).toHaveCount(0)
+      expect(await page.content()).not.toContain(address)
+    } finally {
+      await context.close()
+      await request.delete(`/api/users/${user.id}`)
+      await request.delete(`/api/message-templates/${template.id}`)
+    }
+  })
 })

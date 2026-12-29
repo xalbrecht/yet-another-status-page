@@ -21,7 +21,7 @@ import {
   type WizardService,
   type WizardTemplate,
 } from './IncidentWizardParts'
-import { applyChoice, AudienceSection, audienceMissing, audienceSummary, choiceBody, NO_CHOICE, type AudienceGroup, type AudiencePerson } from './AudienceSection'
+import { applyChoice, AudienceSection, dropPreset, audienceMissing, audienceSummary, choiceBody, NO_CHOICE, type AudienceGroup, type AudiencePerson } from './AudienceSection'
 import './incident-wizard.scss'
 
 const LIST_URL = '/admin/collections/incidents'
@@ -83,6 +83,7 @@ export const IncidentWizard: React.FC<{ groups: WizardGroup[]; templates: Wizard
     setTemplateChoice(null)
     setImpact(null)
     setTexts(EMPTY_TEXTS)
+    setAudience(dropPreset)
   }
 
   function changeServices(ids: number[]) {
@@ -93,6 +94,7 @@ export const IncidentWizard: React.FC<{ groups: WizardGroup[]; templates: Wizard
       setTemplateChoice(null)
       setImpact(null)
       setTexts(EMPTY_TEXTS)
+      setAudience(dropPreset)
       return
     }
     refill({ ids, mode, chosen: template, impact })
@@ -236,7 +238,7 @@ export const IncidentWizard: React.FC<{ groups: WizardGroup[]; templates: Wizard
 
       <Step number={5} title={ta('Notify')} summary={hasTemplate && impact !== null ? audienceSummary(audience, audienceGroups, ta) : undefined} done={hasTemplate && impact !== null && !audienceMissing(audience)} locked={!hasTemplate || impact === null}>
         {hasTemplate && impact !== null ? (
-          <AudienceSection value={audience.value} onChange={(value) => setAudience((current) => ({ ...current, value }))} hasHiddenIndividuals={audience.hidden} canPickSubscribers={canPickSubscribers} groups={audienceGroups} subscribers={subscribers} />
+          <AudienceSection value={audience.value} onChange={(value) => setAudience((current) => ({ ...current, value, touched: true }))} hasHiddenIndividuals={audience.hidden} canPickSubscribers={canPickSubscribers} groups={audienceGroups} subscribers={subscribers} />
         ) : (
           <p className="iw-hint">{ta('Choose a template first (or "Without a template").')}</p>
         )}

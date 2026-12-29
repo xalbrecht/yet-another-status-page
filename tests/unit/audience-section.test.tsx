@@ -8,6 +8,7 @@ import {
   AudienceSection,
   audienceMissing,
   choiceBody,
+  dropPreset,
   NO_CHOICE,
   type AudienceChoice,
 } from '@/components/admin/incident-wizard/AudienceSection'
@@ -39,23 +40,34 @@ test('ohne Recht: keine Einzelauswahl, bei verborgenen Einzelnen der Hinweis', (
 })
 
 test('leere Auswahl fehlt, mit verborgenen Einzelnen nicht', () => {
-  const choice: AudienceChoice = { value: selected(), templateId: null, hidden: false }
+  const choice: AudienceChoice = { value: selected(), templateId: null, hidden: false, touched: false }
   assert.equal(audienceMissing(choice), true)
   assert.equal(audienceMissing({ ...choice, hidden: true }), false)
   assert.equal(audienceMissing(NO_CHOICE), false)
 })
 
-test('Vorlage mit Auswahl ersetzt, Vorlage mit „alle“ lässt die Wahl samt Herkunft stehen', () => {
+test('Vorlage mit Auswahl ersetzt die Wahl, mit Recht ist nichts verborgen', () => {
   const first = applyChoice(NO_CHOICE, { id: 3, audience: selected(), hasIndividuals: true }, false)
-  assert.deepEqual([first.templateId, first.hidden], [3, true])
-  assert.deepEqual(applyChoice(first, { id: 4, audience: { audience: 'all' } }, false), first)
-  assert.deepEqual(applyChoice(first, null, false), first)
-  // Mit Recht sind die Einzelnen sichtbar, verborgen ist nichts
+  assert.deepEqual([first.templateId, first.hidden, first.touched], [3, true, false])
   assert.equal(applyChoice(NO_CHOICE, { id: 3, audience: selected([], [5]), hasIndividuals: true }, true).hidden, false)
+})
+
+test('nur vorbelegt: Vorlage mit „alle“, ohne Vorlage und Gruppenwechsel fallen auf „alle“ zurück', () => {
+  const preset = applyChoice(NO_CHOICE, { id: 3, audience: selected([1]), hasIndividuals: true }, false)
+  assert.deepEqual(applyChoice(preset, { id: 4, audience: { audience: 'all' } }, false), NO_CHOICE)
+  assert.deepEqual(applyChoice(preset, null, false), NO_CHOICE)
+  assert.deepEqual(dropPreset(preset), NO_CHOICE)
+})
+
+test('selbst geändert: Die Wahl bleibt samt Herkunft', () => {
+  const own: AudienceChoice = { value: selected([1]), templateId: 3, hidden: true, touched: true }
+  assert.deepEqual(applyChoice(own, { id: 4, audience: { audience: 'all' } }, false), own)
+  assert.deepEqual(applyChoice(own, null, false), own)
+  assert.deepEqual(dropPreset(own), own)
 })
 
 test('Anfragekörper: „alle“ schickt nichts, die Auswahl nennt ihre Vorlage', () => {
   assert.deepEqual(choiceBody(NO_CHOICE, true), {})
-  assert.deepEqual(choiceBody({ value: selected([1], [5]), templateId: 3, hidden: false }, true), { audience: 'selected', audienceGroups: [1], audienceSubscribers: [5], templateId: 3 })
-  assert.deepEqual(choiceBody({ value: selected([1]), templateId: null, hidden: false }, false), { audience: 'selected', audienceGroups: [1] })
+  assert.deepEqual(choiceBody({ value: selected([1], [5]), templateId: 3, hidden: false, touched: false }, true), { audience: 'selected', audienceGroups: [1], audienceSubscribers: [5], templateId: 3 })
+  assert.deepEqual(choiceBody({ value: selected([1]), templateId: null, hidden: false, touched: false }, false), { audience: 'selected', audienceGroups: [1] })
 })

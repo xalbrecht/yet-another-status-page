@@ -121,4 +121,55 @@ test.describe('Empfängerwahl aus Vorlagen', { tag: ['@api', '@vorlagen', '@stoe
     })
     expect(response.status()).toBe(400)
   })
+
+  test('ohne Recht auf Abonnenten: Duplizieren behält die einzeln Gewählten', async ({ request, playwright }) => {
+    const single = await subscriber(request)
+    const chosen = await group(request)
+    const originals = [
+      await template(request, 'incident', { audience: 'selected', audienceSubscribers: [single] }),
+      await template(request, 'incident', { audience: 'selected', audienceGroups: [chosen], audienceSubscribers: [single] }),
+    ]
+    const email = `vorwahl-dup-${unique()}@example.com`
+    const user = await create(request, '/api/users', { email, password: PASSWORD, roles: ['servicedesk'], assignments: [{ role: 'servicedesk', areas: ['all'] }] })
+    const desk = withResetRetry(await playwright.request.newContext({ baseURL: ORIGIN, extraHTTPHeaders: { Origin: ORIGIN } }))
+    const incident = await create(request, '/api/incidents', { title: `Vorwahl ${unique()}`, impact: 'partial', audience: 'selected', audienceSubscribers: [single], updates: [{ status: 'investigating', message: 'Text', createdAt: new Date().toISOString() }] })
+    const notification = await create(request, '/api/notifications', { title: `Vorwahl ${unique()}`, channel: 'email', subject: 'S', emailBody: 'B', audience: 'selected', audienceSubscribers: [single] })
+    const copies: Array<[string, number]> = []
+    try {
+      expect((await desk.post('/api/users/login', { data: { email, password: PASSWORD } })).status()).toBe(200)
+      const sources: Array<[string, number]> = [...originals.map((id): [string, number] => ['message-templates', id]), ['incidents', incident.id], ['notifications', notification.id]]
+      for (const [collection, id] of sources) {
+        const response = await desk.post(`/api/${collection}/${id}/duplicate`, { data: collection === 'message-templates' ? { name: `Kopie ${unique()}` } : {} })
+        expect(response.status(), await response.text()).toBe(200)
+        copies.push([collection, (await response.json()).doc.id])
+      }
+    } finally {
+      await desk.dispose()
+      await request.delete(`/api/users/${user.id}`)
+    }
+    for (const [collection, id] of copies) {
+      expect(await (await request.get(`/api/${collection}/${id}?depth=0`)).json(), collection).toMatchObject({ audience: 'selected', audienceSubscribers: [single] })
+    }
+  })
+
+  test('ohne Recht auf Abonnenten: Ist die Vorlage gelöscht, lehnt die Route ab statt Einzelne wegzulassen', async ({ request, playwright }) => {
+    const single = await subscriber(request)
+    const chosen = await group(request)
+    const templateId = await template(request, 'incident', { audience: 'selected', audienceSubscribers: [single] })
+    expect((await request.delete(`/api/message-templates/${templateId}`)).status()).toBe(200)
+    const serviceId = await service()
+
+    const email = `vorwahl-weg-${unique()}@example.com`
+    const user = await create(request, '/api/users', { email, password: PASSWORD, roles: ['servicedesk'], assignments: [{ role: 'servicedesk', areas: ['all'] }] })
+    const desk = withResetRetry(await playwright.request.newContext({ baseURL: ORIGIN, extraHTTPHeaders: { Origin: ORIGIN } }))
+    try {
+      expect((await desk.post('/api/users/login', { data: { email, password: PASSWORD } })).status()).toBe(200)
+      const response = await desk.post('/api/incidents/from-template', { data: incidentBody(serviceId, { audience: 'selected', audienceGroups: [chosen], templateId }) })
+      expect(response.status(), await response.text()).toBe(400)
+      expect((await response.json()).fields).toEqual(['templateId'])
+    } finally {
+      await desk.dispose()
+      await request.delete(`/api/users/${user.id}`)
+    }
+  })
 })

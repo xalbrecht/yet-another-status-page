@@ -17,7 +17,7 @@ import {
   type WizardTemplate,
 } from './IncidentWizardParts'
 import { MaintenanceDone, MaintenancePreview, maintenanceMissingLabel, PeriodStep } from './MaintenanceWizardParts'
-import { applyChoice, AudienceSection, audienceMissing, audienceSummary, choiceBody, NO_CHOICE, type AudienceGroup, type AudiencePerson } from './AudienceSection'
+import { applyChoice, AudienceSection, dropPreset, audienceMissing, audienceSummary, choiceBody, NO_CHOICE, type AudienceGroup, type AudiencePerson } from './AudienceSection'
 import './incident-wizard.scss'
 
 const LIST_URL = '/admin/collections/maintenances'
@@ -100,6 +100,7 @@ export const MaintenanceWizard: React.FC<{ groups: WizardGroup[]; templates: Wiz
     setNaming('list')
     setTemplateChoice(null)
     setTexts(EMPTY_TEXTS)
+    setAudience(dropPreset)
   }
 
   function changeServices(ids: number[]) {
@@ -109,6 +110,7 @@ export const MaintenanceWizard: React.FC<{ groups: WizardGroup[]; templates: Wiz
     if (ids.length === 0) {
       setTemplateChoice(null)
       setTexts(EMPTY_TEXTS)
+      setAudience(dropPreset)
       return
     }
     refill({ ...current, ids, mode })
@@ -262,7 +264,7 @@ export const MaintenanceWizard: React.FC<{ groups: WizardGroup[]; templates: Wiz
 
       <Step number={5} title={ta('Notify')} summary={hasTemplate ? audienceSummary(audience, audienceGroups, ta) : undefined} done={hasTemplate && !audienceMissing(audience)} locked={!hasTemplate}>
         {hasTemplate ? (
-          <AudienceSection value={audience.value} onChange={(value) => setAudience((current) => ({ ...current, value }))} hasHiddenIndividuals={audience.hidden} canPickSubscribers={canPickSubscribers} groups={audienceGroups} subscribers={subscribers} />
+          <AudienceSection value={audience.value} onChange={(value) => setAudience((current) => ({ ...current, value, touched: true }))} hasHiddenIndividuals={audience.hidden} canPickSubscribers={canPickSubscribers} groups={audienceGroups} subscribers={subscribers} />
         ) : (
           <p className="iw-hint">{ta('Choose a template first (or "Without a template").')}</p>
         )}

@@ -10,16 +10,23 @@ export type AudienceGroup = { id: number; name: string; members?: number }
 export type AudiencePerson = { id: number; label: string }
 export type AudienceTemplate = { id: number; audience?: Audience; hasIndividuals?: boolean }
 
-/** `templateId`: Vorlage, aus der die Wahl stammt. `hidden`: Sie bringt Einzelne mit, die der Benutzer nicht sehen darf. */
-export type AudienceChoice = { value: Audience; templateId: number | null; hidden: boolean }
-export const NO_CHOICE: AudienceChoice = { value: { audience: 'all', audienceGroups: [], audienceSubscribers: [] }, templateId: null, hidden: false }
+/**
+ * `templateId`: Vorlage, aus der die Wahl stammt. `hidden`: Sie bringt Einzelne mit, die der Benutzer nicht sehen darf.
+ * `touched`: Der Benutzer hat die Wahl selbst geändert. Eine nur vorbelegte Wahl verfällt mit ihrer Vorlage.
+ */
+export type AudienceChoice = { value: Audience; templateId: number | null; hidden: boolean; touched: boolean }
+export const NO_CHOICE: AudienceChoice = { value: { audience: 'all', audienceGroups: [], audienceSubscribers: [] }, templateId: null, hidden: false, touched: false }
+
+/** Ohne eigene Änderung zurück auf „alle“ (andere Vorlage ohne Auswahl, andere Dienstgruppe). */
+export const dropPreset = (current: AudienceChoice): AudienceChoice => (current.touched ? current : NO_CHOICE)
 
 export function applyChoice(current: AudienceChoice, template: AudienceTemplate | null, canPickSubscribers: boolean): AudienceChoice {
-  if (template?.audience?.audience !== 'selected') return current
+  if (template?.audience?.audience !== 'selected') return dropPreset(current)
   return {
     value: applyTemplateAudience(current.value, template.audience),
     templateId: template.id,
     hidden: !canPickSubscribers && Boolean(template.hasIndividuals),
+    touched: false,
   }
 }
 

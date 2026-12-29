@@ -18,6 +18,7 @@ export const RIGHT_INFO: Record<Right, { label: string; description: string }> =
   'statuslog.read': { label: 'Status log: read', description: 'Read the status log (within the own service groups)' },
   'services.read': { label: 'Services and service groups: read', description: 'Read services and service groups' },
   'services.write': { label: 'Services and service groups: change', description: 'Create, change and delete services and service groups' },
+  'services.shortcode.write': { label: 'Short code of services', description: 'Set and change the short code of services (within the own service groups)' },
   'subscribers.manage': { label: 'Subscribers', description: 'Read, create, change and delete subscribers' },
   'subscriber-groups.manage': { label: 'Subscriber groups', description: 'Create, change and delete subscriber groups' },
   'users.manage': { label: 'Users', description: 'Read, create, change and delete user accounts, including email and password' },

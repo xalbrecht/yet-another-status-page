@@ -21,6 +21,7 @@ export const RIGHTS = [
   'statuslog.read',
   'services.read',
   'services.write',
+  'services.shortcode.write',
   'subscribers.manage',
   'subscriber-groups.manage',
   'users.manage',
@@ -51,7 +52,7 @@ export const DEFAULT_MATRIX: RightMatrix = {
     'media.manage',
     'subscriber-groups.manage',
   ],
-  produktmanager: ['incidents.read', 'maintenances.read', 'maintenances.write', 'report.view', 'report.send', 'statuslog.read', 'services.read'],
+  produktmanager: ['incidents.read', 'maintenances.read', 'maintenances.write', 'report.view', 'report.send', 'statuslog.read', 'services.read', 'services.shortcode.write'],
 }
 
 /** Rechte mit Gruppenbereich: nur für Dienste der Dienstgruppen des Benutzers. */
@@ -64,6 +65,7 @@ export const SCOPED_RIGHTS: ReadonlySet<Right> = new Set<Right>([
   'report.view',
   'report.send',
   'statuslog.read',
+  'services.shortcode.write',
   'groups.assign',
 ])
 

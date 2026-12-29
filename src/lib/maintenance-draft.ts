@@ -4,6 +4,7 @@
  * Datenbankzugriff und ohne Texte der Oberfläche. Läuft auch im Browser, deshalb nur `template-text.ts` und `incident-draft.ts`.
  */
 import { NTFY_TEXT_MAX_LENGTH, renderTemplate, SMS_TEXT_MAX_LENGTH } from '@/lib/template-text'
+import { checkAudienceInput, type AudienceInput } from '@/lib/audience'
 import { isMaintenanceKind, type MaintenanceKind } from '@/lib/maintenance-kind'
 import { MESSAGE_MAX_LENGTH, SERVICES_MAX, TITLE_MAX_LENGTH, type DraftTexts, type TemplateTexts } from '@/lib/incident-draft'
 
@@ -91,7 +92,7 @@ export function startIsInPast(startUtc: string | null, nowMs: number): boolean {
   return startUtc !== null && new Date(startUtc).getTime() < nowMs
 }
 
-export type MaintenanceFromTemplateInput = {
+export type MaintenanceFromTemplateInput = AudienceInput & {
   title: string
   message: string
   maintenanceKind: MaintenanceKind
@@ -155,9 +156,10 @@ export function checkMaintenanceInput(raw: unknown): MaintenanceInputCheck {
       ? Array.from(new Set(ids as number[]))
       : null
   if (!serviceIds) errors.push('serviceIds')
+  const audience = checkAudienceInput(body, errors)
   if (errors.length > 0 || !title || !message || !isMaintenanceKind(maintenanceKind) || !start || !serviceIds) return { ok: false, errors }
   return {
     ok: true,
-    value: { title, message, maintenanceKind, ...(affectsService === true ? { affectsService: true as const } : {}), ...(createNotificationDraft === false ? { createNotificationDraft: false as const } : {}), serviceIds, start, ...(end ? { end } : {}), ...(smsBody ? { smsBody } : {}), ...(ntfyBody ? { ntfyBody } : {}) },
+    value: { title, message, maintenanceKind, ...(affectsService === true ? { affectsService: true as const } : {}), ...(createNotificationDraft === false ? { createNotificationDraft: false as const } : {}), serviceIds, start, ...(end ? { end } : {}), ...(smsBody ? { smsBody } : {}), ...(ntfyBody ? { ntfyBody } : {}), ...audience },
   }
 }

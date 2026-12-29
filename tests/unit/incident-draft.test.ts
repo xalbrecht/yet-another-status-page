@@ -73,3 +73,29 @@ test('checkIncidentInput: nicht mehr als 200 Dienste', () => {
   const many = Array.from({ length: 201 }, (_, i) => i + 1)
   assert.deepEqual(checkIncidentInput({ title: 'T', message: 'M', impact: 'partial', serviceIds: many }), { ok: false, errors: ['serviceIds'] })
 })
+
+test('checkIncidentInput: Empfängerwahl wird übernommen, „alle“ weggelassen', () => {
+  const base = { title: 'T', message: 'M', impact: 'partial', serviceIds: [1] }
+  const chosen = checkIncidentInput({ ...base, audience: 'selected', audienceGroups: [2, 2], audienceSubscribers: [5], templateId: 7 })
+  assert.ok(chosen.ok)
+  assert.deepEqual([chosen.value.audience, chosen.value.audienceGroups, chosen.value.audienceSubscribers, chosen.value.templateId], ['selected', [2], [5], 7])
+  const all = checkIncidentInput({ ...base, audience: 'all', audienceGroups: [2] })
+  assert.ok(all.ok)
+  assert.equal('audienceGroups' in all.value, false)
+  assert.equal('audience' in all.value, false)
+})
+
+test('checkIncidentInput: leere oder falsch geschriebene Empfängerwahl wird abgelehnt', () => {
+  const base = { title: 'T', message: 'M', impact: 'partial', serviceIds: [1] }
+  const errors = (extra: Record<string, unknown>) => {
+    const result = checkIncidentInput({ ...base, ...extra })
+    return result.ok ? [] : result.errors
+  }
+  assert.deepEqual(errors({ audience: 'selected' }), ['audienceGroups'])
+  assert.deepEqual(errors({ audience: 'selected', audienceGroups: ['2'] }), ['audienceGroups'])
+  assert.deepEqual(errors({ audience: 'selected', audienceGroups: [1], audienceSubscribers: ['5'] }), ['audienceSubscribers'])
+  assert.deepEqual(errors({ audience: 'some' }), ['audience'])
+  assert.deepEqual(errors({ templateId: 'x' }), ['templateId'])
+  // Mit Vorlage kann die Wahl allein aus deren Einzelnen bestehen, die die Seite nicht kennt: Das prüft die Route
+  assert.deepEqual(errors({ audience: 'selected', templateId: 7 }), [])
+})

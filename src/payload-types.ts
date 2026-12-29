@@ -612,6 +612,16 @@ export interface MessageTemplate {
    * Optional. A short text for a push message via ntfy (up to 500 characters). The same placeholders as above.
    */
   ntfyBody?: string | null;
+  audience?: ('all' | 'selected') | null;
+  /**
+   * Every subscriber in these groups who may receive notifications
+   */
+  audienceGroups?: (number | SubscriberGroup)[] | null;
+  /**
+   * In addition to the groups. A subscriber chosen twice gets one message
+   */
+  audienceSubscribers?: (number | Subscriber)[] | null;
+  audienceHasIndividuals?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1114,6 +1124,10 @@ export interface MessageTemplatesSelect<T extends boolean = true> {
   body?: T;
   smsBody?: T;
   ntfyBody?: T;
+  audience?: T;
+  audienceGroups?: T;
+  audienceSubscribers?: T;
+  audienceHasIndividuals?: T;
   updatedAt?: T;
   createdAt?: T;
 }

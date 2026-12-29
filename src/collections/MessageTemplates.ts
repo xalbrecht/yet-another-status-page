@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { rightAccess } from '@/lib/access'
 import { ta } from '@/lib/i18n/admin'
+import { audienceFields, markIndividuals } from './fields/audience'
 import { incidentStatusOptions } from './Incidents'
 import { maintenanceStatusOptions } from './Maintenances'
 import { checkTemplateText, isStatusOfKind, NTFY_TEXT_MAX_LENGTH, SMS_TEXT_MAX_LENGTH, type TemplateKind } from '@/lib/message-templates'
@@ -45,6 +46,7 @@ export const MessageTemplates: CollectionConfig = {
     delete: rightAccess('templates.manage'),
   },
   hooks: {
+    beforeRead: [markIndividuals],
     beforeChange: [
       ({ data }) => {
         // Die Auswirkung gibt es nur bei Störungen
@@ -156,5 +158,7 @@ export const MessageTemplates: CollectionConfig = {
         description: ta('Optional. A short text for a push message via ntfy (up to 500 characters). The same placeholders as above.'),
       },
     },
+    // Belegt die geführten Seiten vor (#443). Bei Aktualisierungen ändert eine Vorlage die Wahl der Meldung nicht.
+    ...audienceFields(),
   ],
 }

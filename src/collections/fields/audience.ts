@@ -1,4 +1,4 @@
-import type { CollectionBeforeReadHook, Field, FieldAccess, Validate } from 'payload'
+import type { CollectionBeforeChangeHook, CollectionBeforeReadHook, Field, FieldAccess, Validate } from 'payload'
 import { allowRequest, rightFieldAccess } from '@/lib/access'
 import { audienceIsEmpty, resolveAudience, type Audience } from '@/lib/audience'
 import { ta } from '@/lib/i18n/admin'
@@ -32,6 +32,16 @@ export const markIndividuals: CollectionBeforeReadHook = ({ doc }) => ({
   ...doc,
   audienceHasIndividuals: resolveAudience(doc as Audience).audienceSubscribers.length > 0,
 })
+
+/**
+ * Einzelne aus der Vorlage, die der Benutzer selbst nicht setzen darf (#443): Die Route der geführten Seiten legt sie in
+ * `req.context`, weil das Feldrecht sie aus der Eingabe entfernen würde. Nur beim Anlegen.
+ */
+export const addTemplateIndividuals: CollectionBeforeChangeHook = ({ data, operation, req }) => {
+  const added = req.context?.templateAudienceSubscribers as number[] | undefined
+  if (operation !== 'create' || !added?.length || data.audience !== 'selected') return data
+  return { ...data, audienceSubscribers: [...new Set([...resolveAudience(data as Audience).audienceSubscribers, ...added])] }
+}
 
 const isSelected = (data: unknown) => (data as Audience | undefined)?.audience === 'selected'
 

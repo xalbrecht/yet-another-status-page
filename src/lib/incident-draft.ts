@@ -5,6 +5,7 @@
  */
 // Aus `template-text.ts`, nicht aus `message-templates.ts`: Diese Datei läuft auch im Browser, `message-templates.ts` zieht die Collections nach.
 import { formatServiceList, NTFY_TEXT_MAX_LENGTH, renderTemplate, SMS_TEXT_MAX_LENGTH } from '@/lib/template-text'
+import { checkAudienceInput, type AudienceInput } from '@/lib/audience'
 
 export type Impact = 'degraded' | 'partial' | 'major'
 export const IMPACTS: readonly Impact[] = ['degraded', 'partial', 'major']
@@ -64,7 +65,7 @@ export function missingFields(draft: {
   return missing
 }
 
-export type IncidentFromTemplateInput = {
+export type IncidentFromTemplateInput = AudienceInput & {
   title: string
   message: string
   impact: Impact
@@ -107,6 +108,7 @@ export function checkIncidentInput(raw: unknown): InputCheck {
       ? Array.from(new Set(ids as number[]))
       : null
   if (!serviceIds) errors.push('serviceIds')
+  const audience = checkAudienceInput(body, errors)
   if (errors.length > 0 || !title || !message || !impact || !serviceIds) return { ok: false, errors }
-  return { ok: true, value: { title, message, impact, ...(createNotificationDraft === false ? { createNotificationDraft: false as const } : {}), serviceIds, ...(smsBody ? { smsBody } : {}), ...(ntfyBody ? { ntfyBody } : {}) } }
+  return { ok: true, value: { title, message, impact, ...(createNotificationDraft === false ? { createNotificationDraft: false as const } : {}), serviceIds, ...(smsBody ? { smsBody } : {}), ...(ntfyBody ? { ntfyBody } : {}), ...audience } }
 }

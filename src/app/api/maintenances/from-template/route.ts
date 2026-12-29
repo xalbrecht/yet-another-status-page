@@ -6,6 +6,7 @@ import { requireRight } from '@/lib/route-auth'
 import { checkMaintenanceInput } from '@/lib/maintenance-draft'
 import { ta } from '@/lib/i18n/admin'
 import { activeServiceWhereNow } from '@/lib/service-lifecycle'
+import { prepareAudience } from '@/lib/template-audience'
 import { getServerUrl } from '@/lib/utils'
 
 /**
@@ -36,6 +37,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: ta('The input is incomplete or invalid.'), fields: ['serviceIds'] }, { status: 400 })
     }
 
+    const audience = await prepareAudience(payload, user, 'maintenance', check.value)
+    if (!audience.ok) {
+      return NextResponse.json({ error: ta('The input is incomplete or invalid.'), fields: audience.fields }, { status: 400 })
+    }
+
     const maintenance = await payload.create({
       collection: 'maintenances',
       draft: false,
@@ -48,8 +54,10 @@ export async function POST(request: NextRequest) {
         scheduledStartAt: start,
         ...(end ? { scheduledEndAt: end } : {}),
         affectedServices: serviceIds,
+        ...audience.data,
         updates: [{ status: 'upcoming', message, createdAt: new Date().toISOString(), ...(smsBody ? { smsBody } : {}), ...(ntfyBody ? { ntfyBody } : {}) }],
       },
+      context: audience.context,
       user: user ?? undefined,
       overrideAccess: false,
       depth: 0,

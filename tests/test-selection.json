@@ -25,6 +25,7 @@
     "src/collections/SubscriberGroups.ts": ["@abonnenten", "@system"],
     "src/collections/fields/audience.ts": ["@abonnenten", "@system"],
     "src/lib/audience.ts": ["@abonnenten"],
+    "src/lib/draft-audience.ts": ["@stoerungen", "@wartungen", "@abonnenten"],
     "src/collections/Users.ts": ["*"],
     "src/collections/Roles.ts": ["*"],
     "src/collections/Areas.ts": ["*"],

@@ -1,6 +1,6 @@
 # Fork und Original
 
-Stand 28.12.2026. Diese Seite beschreibt in großen Blöcken, was dieser Fork gegenüber dem Original
+Stand 29.12.2026. Diese Seite beschreibt in großen Blöcken, was dieser Fork gegenüber dem Original
 ([Hostzero-GmbH/yet-another-status-page](https://github.com/Hostzero-GmbH/yet-another-status-page))
 erweitert. Einzelheiten stehen in den Seiten des Admin-Handbuchs.
 
@@ -15,10 +15,10 @@ Rechtesystem sowie eine vollständig deutsche Oberfläche.
 | Merkmal | Original | Fork |
 |---|---|---|
 | Basis | Version 1.0.0 (20.12.2026) | abgezweigt von Version 0.6.0, die Änderungen aus 0.7.0 sind einzeln übernommen, zu 1.0.0 siehe unten |
-| Umfang der Änderungen | – | rund 730 Dateien, etwa 68.000 Zeilen hinzugefügt |
-| Datenbankmigrationen | 12 | 55 |
-| Browser-Tests (E2E), Dateien | 16 | 67 |
-| Einheitstests, Dateien | 17 | 171 |
+| Umfang der Änderungen | – | rund 750 Dateien, etwa 70.000 Zeilen hinzugefügt |
+| Datenbankmigrationen | 12 | 60 |
+| Browser-Tests (E2E), Dateien | 16 | 72 |
+| Einheitstests, Dateien | 17 | 177 |
 | Rollen | feste Rolle „Admin“ und ein Redakteur | frei definierbare Rollen mit 20 einzeln vergebbaren Rechten |
 | Sprache | Englisch | Englisch als Vorgabe, Deutsch mitgeliefert, eigene Sprachen per Datei |
 | Hilfe | – | Kapitel und FAQ auf der Statusseite und im Admin, Texte aus einem Hilfeordner |
@@ -129,7 +129,7 @@ Verglichen am 28.12.2026.
 | Ein-Klick-Abmeldung aus dem Mailprogramm | eigene Lösung |
 | Abmeldelink je Abonnent oder global abschaltbar | übernommen, gilt im Fork auch für die Gruppenwahl |
 | Schalter für die Indexierung durch Suchmaschinen | übernommen, `robots.txt` sperrt im Fork das Abrufen nicht |
-| Empfänger je Meldung wählen (Abonnentengruppen) | teilweise: an der Benachrichtigung wählbar, an Störung, Wartung und Vorlage noch nicht. Die Dienstgruppenwahl der Abonnenten heißt im Fork `serviceGroups` |
+| Empfänger je Meldung wählen (Abonnentengruppen) | teilweise: an Benachrichtigung, Störung und Wartung wählbar, an Vorlage und in den geführten Seiten noch nicht. Die Dienstgruppenwahl der Abonnenten heißt im Fork `serviceGroups` |
 | Öffentliche Seiten aus Blöcken, Akzentfarbe, eigenes CSS | fehlt |
 | Vereinfachte Formulare für Störung und Wartung | nicht übernommen, der Fork hat den Assistenten |
 

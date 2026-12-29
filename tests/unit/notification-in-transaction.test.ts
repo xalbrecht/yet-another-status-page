@@ -10,9 +10,15 @@ import { Maintenances } from '@/collections/Maintenances'
 type Hook = (args: Record<string, unknown>) => Promise<unknown> | unknown
 type Created = { collection: string; req: unknown; data: Record<string, unknown> }
 
-function fakeRequest(created: Created[]) {
+function fakeRequest(created: Created[], stored: Record<string, unknown> = {}) {
   const req: Record<string, unknown> = { context: {}, transactionID: 'tx-1' }
   req.payload = {
+    // Der Hook liest die Auswahl mit vollen Rechten nach: `doc` enthält gesperrte Felder nicht
+    findByID: async (args: { req?: unknown; overrideAccess?: boolean }) => {
+      assert.equal(args.req, req)
+      assert.equal(args.overrideAccess, true)
+      return stored
+    },
     findGlobal: async () => ({ siteName: 'Statusseite' }),
     find: async () => ({ docs: [], totalDocs: 0 }),
     update: async () => ({}),
@@ -85,4 +91,23 @@ test('Scheitert der Entwurf, meldet der Hook den Fehler, statt ihn nur zu protok
     throw new Error('Entwurf nicht angelegt')
   }
   await assert.rejects(runAfterChange(Incidents, { doc: incident, previousDoc: undefined, operation: 'create', req }), /Entwurf nicht angelegt/)
+})
+
+// Empfängerwahl (#442): Der Entwurf übernimmt die gespeicherte Auswahl, auch wenn sie dem Benutzer verborgen ist
+const chosen = { audience: 'selected', audienceGroups: [3], audienceSubscribers: [7] }
+
+test('Entwurf zu einer Störung übernimmt deren Empfängerwahl', async () => {
+  const created: Created[] = []
+  await runAfterChange(Incidents, { doc: incident, previousDoc: undefined, operation: 'create', req: fakeRequest(created, chosen) })
+  assert.partialDeepStrictEqual(created[0].data, chosen)
+})
+
+test('Entwürfe zu einer Wartung übernehmen deren Empfängerwahl (Anlegen und Aktualisierung)', async () => {
+  const before = { id: 9, title: 'Wartung', shortId: 'm12345', status: 'upcoming', updates: [] }
+  const doc = { ...before, updates: [{ status: 'upcoming', message: 'Verschoben.' }] }
+  const created: Created[] = []
+  await runAfterChange(Maintenances, { doc: before, previousDoc: undefined, operation: 'create', req: fakeRequest(created, chosen) })
+  await runAfterChange(Maintenances, { doc, previousDoc: before, operation: 'update', req: fakeRequest(created, chosen) })
+  assert.equal(created.length, 2)
+  for (const entry of created) assert.partialDeepStrictEqual(entry.data, chosen)
 })

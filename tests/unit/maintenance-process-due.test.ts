@@ -79,6 +79,7 @@ test('Beginn erreicht: Status „läuft“, ein Eintrag im Verlauf, Entwurf und 
     docId: 1, title: 'Datenbank-Umzug', shortId: 'abc12345', statusLabel: 'In Arbeit', isUpdate: true, updateIndex: 0,
     startTimeStr: t.notifications[0].startTimeStr, endTimeStr: t.notifications[0].endTimeStr, duration: '3 Stunden',
     message: 'Die Wartung hat begonnen.',
+    audience: { audience: 'all', audienceGroups: [], audienceSubscribers: [] },
   })
 })
 
@@ -178,4 +179,10 @@ test('lehnt der Versand ab (leere Empfängerwahl), steht die Wartung in der Fehl
   const result = await processDueMaintenances(t.payload, NOW, t.deps)
   assert.deepEqual(result.transitioned, [{ id: 1, status: 'in_progress' }])
   assert.deepEqual(result.notificationFailed, [1])
+})
+
+test('Die automatische Umstellung gibt die Empfängerwahl der Wartung an den Entwurf weiter (#442)', async () => {
+  const t = setup([doc({ audience: 'selected', audienceGroups: [3], audienceSubscribers: [] })])
+  await processDueMaintenances(t.payload, NOW, t.deps)
+  assert.deepEqual(t.notifications[0].audience, { audience: 'selected', audienceGroups: [3], audienceSubscribers: [] })
 })

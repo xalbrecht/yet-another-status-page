@@ -122,7 +122,7 @@ The field holds only the text. Title, urgency and tags of the push message are n
 
 ## Choosing who is notified
 
-Every notification has a **Notify** setting:
+Every notification has a **Notify** setting. Drafts take it from their [incident](incidents.md#who-is-notified) or [maintenance](maintenances.md#who-is-notified):
 
 - **All subscribers** (default): every subscriber who may receive notifications and whose [service group choice](subscribers.md#service-group-choice) fits.
 - **Selected groups and subscribers**: the members of the chosen [subscriber groups](subscribers.md#subscriber-groups) and the subscribers picked one by one. This choice takes precedence over the service group choice. Approval, confirmation and **Active** still apply. A subscriber chosen twice gets one message.

@@ -328,6 +328,16 @@ export interface Incident {
    * Applies to the reconstruction of the availability history before the status log began. "Automatic" uses the rules in the site settings. Impairment: usable but noticeably slower. Partial Outage: usable, but individual functions or user groups are affected. Severe Outage: not usable for users.
    */
   availabilityClass?: ('auto' | 'none' | 'degraded' | 'partial' | 'major') | null;
+  audience?: ('all' | 'selected') | null;
+  /**
+   * Every subscriber in these groups who may receive notifications
+   */
+  audienceGroups?: (number | SubscriberGroup)[] | null;
+  /**
+   * In addition to the groups. A subscriber chosen twice gets one message
+   */
+  audienceSubscribers?: (number | Subscriber)[] | null;
+  audienceHasIndividuals?: boolean | null;
   /**
    * Timeline of updates for this incident. At least one update is required.
    */
@@ -359,6 +369,89 @@ export interface Incident {
         id?: string | null;
       }[]
     | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Named lists of subscribers, for example "Management". A subscriber is added to a group in the form of the subscriber.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subscriber-groups".
+ */
+export interface SubscriberGroup {
+  id: number;
+  name: string;
+  description?: string | null;
+  members?: {
+    docs?: (number | Subscriber)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subscribers".
+ */
+export interface Subscriber {
+  id: number;
+  /**
+   * Type of subscription
+   */
+  type: 'email' | 'sms';
+  /**
+   * Required if subscription type is email
+   */
+  email?: string | null;
+  /**
+   * Required if subscription type is SMS (include country code)
+   */
+  phone?: string | null;
+  /**
+   * Operator approval. Email subscribers receive notifications only when approved and the address is confirmed, SMS subscribers when approved
+   */
+  verified?: boolean | null;
+  /**
+   * Set when the subscriber clicked the link in the confirmation email
+   */
+  addressConfirmed?: boolean | null;
+  /**
+   * Token used for email/phone verification
+   */
+  verificationToken?: string | null;
+  /**
+   * Token used for one-click unsubscribe
+   */
+  unsubscribeToken?: string | null;
+  /**
+   * The subscriber receives notifications about all service groups. Switch off to choose groups
+   */
+  allGroups: boolean;
+  /**
+   * Notifications reach this subscriber when they concern at least one of these groups. Applies only without "All service groups"
+   */
+  serviceGroups?: (number | ServiceGroup)[] | null;
+  /**
+   * Lists this subscriber belongs to. Subscribers do not see them
+   */
+  groups?: (number | SubscriberGroup)[] | null;
+  /**
+   * Whether the subscription is active
+   */
+  active?: boolean | null;
+  /**
+   * Emails to this subscriber carry links to unsubscribe and to change the group selection. Turn this off for a distribution list. Links from earlier emails stop working too.
+   */
+  allowUnsubscribe?: boolean | null;
+  /**
+   * Only a marker for takeover and evaluation. Changes no behavior: test subscribers still receive notifications, test users can still sign in
+   */
+  isTest?: boolean | null;
+  /**
+   * IP address used when subscribing (for rate limiting)
+   */
+  ipAddress?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -442,6 +535,16 @@ export interface Maintenance {
    * Sets "Completed" when the end time is reached and notifies the subscribers right away
    */
   autoCompleteOnSchedule?: boolean | null;
+  audience?: ('all' | 'selected') | null;
+  /**
+   * Every subscriber in these groups who may receive notifications
+   */
+  audienceGroups?: (number | SubscriberGroup)[] | null;
+  /**
+   * In addition to the groups. A subscriber chosen twice gets one message
+   */
+  audienceSubscribers?: (number | Subscriber)[] | null;
+  audienceHasIndividuals?: boolean | null;
   /**
    * Optional timeline of updates for this maintenance
    */
@@ -558,89 +661,6 @@ export interface Notification {
   recipientCount?: number | null;
   errorMessage?: string | null;
   sentAt?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Named lists of subscribers, for example "Management". A subscriber is added to a group in the form of the subscriber.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "subscriber-groups".
- */
-export interface SubscriberGroup {
-  id: number;
-  name: string;
-  description?: string | null;
-  members?: {
-    docs?: (number | Subscriber)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "subscribers".
- */
-export interface Subscriber {
-  id: number;
-  /**
-   * Type of subscription
-   */
-  type: 'email' | 'sms';
-  /**
-   * Required if subscription type is email
-   */
-  email?: string | null;
-  /**
-   * Required if subscription type is SMS (include country code)
-   */
-  phone?: string | null;
-  /**
-   * Operator approval. Email subscribers receive notifications only when approved and the address is confirmed, SMS subscribers when approved
-   */
-  verified?: boolean | null;
-  /**
-   * Set when the subscriber clicked the link in the confirmation email
-   */
-  addressConfirmed?: boolean | null;
-  /**
-   * Token used for email/phone verification
-   */
-  verificationToken?: string | null;
-  /**
-   * Token used for one-click unsubscribe
-   */
-  unsubscribeToken?: string | null;
-  /**
-   * The subscriber receives notifications about all service groups. Switch off to choose groups
-   */
-  allGroups: boolean;
-  /**
-   * Notifications reach this subscriber when they concern at least one of these groups. Applies only without "All service groups"
-   */
-  serviceGroups?: (number | ServiceGroup)[] | null;
-  /**
-   * Lists this subscriber belongs to. Subscribers do not see them
-   */
-  groups?: (number | SubscriberGroup)[] | null;
-  /**
-   * Whether the subscription is active
-   */
-  active?: boolean | null;
-  /**
-   * Emails to this subscriber carry links to unsubscribe and to change the group selection. Turn this off for a distribution list. Links from earlier emails stop working too.
-   */
-  allowUnsubscribe?: boolean | null;
-  /**
-   * Only a marker for takeover and evaluation. Changes no behavior: test subscribers still receive notifications, test users can still sign in
-   */
-  isTest?: boolean | null;
-  /**
-   * IP address used when subscribing (for rate limiting)
-   */
-  ipAddress?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1018,6 +1038,10 @@ export interface IncidentsSelect<T extends boolean = true> {
   affectedServices?: T;
   impact?: T;
   availabilityClass?: T;
+  audience?: T;
+  audienceGroups?: T;
+  audienceSubscribers?: T;
+  audienceHasIndividuals?: T;
   updates?:
     | T
     | {
@@ -1059,6 +1083,10 @@ export interface MaintenancesSelect<T extends boolean = true> {
   status?: T;
   autoStartOnSchedule?: T;
   autoCompleteOnSchedule?: T;
+  audience?: T;
+  audienceGroups?: T;
+  audienceSubscribers?: T;
+  audienceHasIndividuals?: T;
   updates?:
     | T
     | {

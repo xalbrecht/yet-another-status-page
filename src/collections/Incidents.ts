@@ -9,6 +9,8 @@ import { invalidateLagebild } from '@/lib/lagebild-invalidate'
 import { ta } from '@/lib/i18n/admin'
 import { affectedServicesFilterOptions, validateAffectedServices } from '@/lib/affected-services'
 import { syncServiceStatusesFromIncidents, uniqueServiceIds } from '@/lib/service-status-sync'
+import { draftAudience } from '@/lib/draft-audience'
+import { audienceFields, markIndividuals } from './fields/audience'
 
 const incidentFieldAccess = rightFieldAccess('incidents.write')
 
@@ -92,6 +94,7 @@ async function createIncidentNotification(payload: Payload, data: DeferredNotifi
   // Ein eigener Text der Aktualisierung (aus einer Vorlage) ersetzt den allgemeinen SMS-Text aus den Einstellungen
   const ownSms = data.smsBody?.trim()
   const ownNtfy = data.ntfyBody?.trim()
+  const audience = await draftAudience(payload, 'incidents', data.docId, req)
   const notification = await payload.create({
     collection: 'notifications',
     req,
@@ -105,6 +108,7 @@ async function createIncidentNotification(payload: Payload, data: DeferredNotifi
       emailBody,
       smsBody: ownSms || smsBody,
       ...(ownNtfy ? { ntfyBody: ownNtfy } : {}),
+      ...audience,
     },
   })
   return notification
@@ -253,6 +257,7 @@ export const Incidents: CollectionConfig = {
         ),
       },
     },
+    ...audienceFields(),
     {
       name: 'updates',
       type: 'array',
@@ -361,6 +366,7 @@ export const Incidents: CollectionConfig = {
     },
   ],
   hooks: {
+    beforeRead: [markIndividuals],
     afterDelete: [
       // Titel und Verknüpfung stehen im zwischengespeicherten Lagebild
       ({ doc }) => {

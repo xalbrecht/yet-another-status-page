@@ -1,9 +1,11 @@
 import { commitTransaction, createLocalReq, initTransaction, killTransaction, type Payload, type PayloadRequest, type TypedUser } from 'payload'
 import { areasFor } from '@/lib/areas-store'
 import { ta } from '@/lib/i18n/admin'
+import { invalidateLagebild } from '@/lib/lagebild-invalidate'
 import { matrixFor } from '@/lib/rights-store'
 import { scopeAllowsRight } from '@/lib/rights'
 import { ROLE_ADMIN, hasRole, type RoleUser } from '@/lib/roles'
+import { lockServiceWrites } from '@/lib/short-code-lock'
 import { isBlockedFor, isShortCode, releaseVerdict, type ShortCodeAction, type ShortCodeRow } from '@/lib/short-code'
 
 /**
@@ -57,9 +59,10 @@ export async function mayEditShortCode(req: { payload: Payload }, user: TypedUse
   return scopeAllowsRight(user as RoleUser, 'services.shortcode.write', [groupId], 'all', await matrixFor(req), await areasFor(req))
 }
 
-export function assignShortCode(payload: Payload, user: TypedUser | null, serviceId: number, code: string | null): Promise<ShortCodeResult> {
-  if (code !== null && !isShortCode(code)) return Promise.resolve(fail(400, ta('A short code has exactly 4 characters: A–Z and 0–9.')))
-  return inTransaction(payload, user, async (req) => {
+export async function assignShortCode(payload: Payload, user: TypedUser | null, serviceId: number, code: string | null): Promise<ShortCodeResult> {
+  if (code !== null && !isShortCode(code)) return fail(400, ta('A short code has exactly 4 characters: A–Z and 0–9.'))
+  const result = await inTransaction(payload, user, async (req) => {
+    await lockServiceWrites(req, 'exclusive')
     const service = await payload.findByID({ collection: 'services', id: serviceId, depth: 0, overrideAccess: true, disableErrors: true, req })
     if (!service) return fail(404, ta('Service not found'))
     const groupId = typeof service.group === 'object' ? service.group.id : service.group
@@ -69,12 +72,16 @@ export function assignShortCode(payload: Payload, user: TypedUser | null, servic
     if (previous === code) return { ok: true }
     if (code !== null && isBlockedFor(code, serviceId, await rowsOf(req, code))) return taken()
 
-    await payload.update({ collection: 'services', id: serviceId, data: { shortCode: code }, depth: 0, overrideAccess: true, req })
+    // Nur diese Spalte schreiben: `payload.update` schriebe den gelesenen Dienst ganz zurück, samt veraltetem Status
+    await payload.db.updateOne({ collection: 'services', id: serviceId, data: { shortCode: code, updatedAt: new Date().toISOString() }, req })
     const entry = { service: serviceId, serviceName: service.name }
     if (previous !== null) await writeShortCodeEntry(req, { ...entry, code: previous, action: 'removed' })
     if (code !== null) await writeShortCodeEntry(req, { ...entry, code, action: 'assigned' })
     return { ok: true }
   })
+  // Ohne `payload.update` läuft kein Hook des Dienstes
+  if (result.ok) invalidateLagebild()
+  return result
 }
 
 /** Gibt ein gesperrtes Kürzel frei. Nur Admin, das Eintippen des Kürzels bestätigt. Die alten Zeilen bleiben. */

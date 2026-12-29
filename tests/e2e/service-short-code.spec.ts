@@ -1,4 +1,5 @@
 import { expect, type APIRequestContext, type PlaywrightWorkerArgs } from '@playwright/test'
+import pg from 'pg'
 import { test } from '../utils/test'
 import { withResetRetry } from '../utils/api-retry'
 import { createArea } from '../utils/areas'
@@ -139,6 +140,74 @@ test('zwei gleichzeitige Vergaben desselben Kürzels: eine gelingt, eine ergibt 
   const results = await Promise.all([assign(request, first, code), assign(request, second, code)])
   expect(results.map((r) => r.status()).sort()).toEqual([200, 409])
   expect(await history(request, `code=${code}`)).toHaveLength(1)
+})
+
+// Gleichzeitiges Speichern: Die Tests halten eine Sperre in der Datenbank und erzwingen so die schädliche Reihenfolge.
+// Ohne erreichbare Datenbank (lokales Docker-Compose ohne Port) werden sie übersprungen.
+const DATABASE_URL = process.env.E2E_DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/hostzero_status_test'
+
+async function connect(): Promise<pg.Client | null> {
+  const client = new pg.Client({ connectionString: DATABASE_URL, connectionTimeoutMillis: 3000 })
+  try {
+    await client.connect()
+    return client
+  } catch {
+    return null
+  }
+}
+
+/** Wartet, bis mindestens `count` Verbindungen an einer Sperre hängen. */
+async function waitForBlocked(watch: pg.Client, count: number) {
+  await expect
+    .poll(async () => Number((await watch.query("SELECT COUNT(*) AS n FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'")).rows[0].n), { timeout: 60000 })
+    .toBeGreaterThanOrEqual(count)
+}
+
+const storedService = async (request: APIRequestContext, id: number) => (await request.get(`/api/services/${id}?depth=0`)).json()
+
+test('die Vergabe überschreibt keinen Ausfall, der währenddessen gemeldet wird', { tag: ['@dienste', '@api'] }, async ({ request }) => {
+  const lock = await connect()
+  const watch = await connect()
+  test.skip(!lock || !watch, 'Datenbank nicht erreichbar (E2E_DATABASE_URL)')
+  try {
+    const service = await createService(request, await createGroup(request))
+    const code = newCode()
+    await lock!.query('BEGIN')
+    await lock!.query('SELECT id FROM services WHERE id = $1 FOR UPDATE', [service])
+    const assigned = assign(request, service, code)
+    await waitForBlocked(watch!, 1)
+    await lock!.query("UPDATE services SET status = 'major' WHERE id = $1", [service])
+    await lock!.query('COMMIT')
+    expect((await assigned).status()).toBe(200)
+    expect(await storedService(request, service)).toMatchObject({ status: 'major', shortCode: code })
+  } finally {
+    await lock?.end()
+    await watch?.end()
+  }
+})
+
+test('ein gleichzeitiges Speichern des Dienstes löscht das Kürzel nicht', { tag: ['@dienste', '@api'] }, async ({ request }) => {
+  const lock = await connect()
+  const watch = await connect()
+  test.skip(!lock || !watch, 'Datenbank nicht erreichbar (E2E_DATABASE_URL)')
+  try {
+    const service = await createService(request, await createGroup(request))
+    const code = newCode()
+    // Die Sperre der Einstellungen (Zeitzone der Laufzeit) hält das Speichern zwischen Lesen und Schreiben des Dienstes an
+    await lock!.query('BEGIN')
+    await lock!.query('LOCK TABLE settings IN ACCESS EXCLUSIVE MODE')
+    const saved = request.patch(`/api/services/${service}?depth=0`, { data: { description: 'neu' } })
+    await waitForBlocked(watch!, 1)
+    const assigned = assign(request, service, code)
+    await Promise.race([assigned, new Promise((resolve) => setTimeout(resolve, 5000))])
+    await lock!.query('COMMIT')
+    expect((await saved).status()).toBe(200)
+    expect((await assigned).status()).toBe(200)
+    expect(await storedService(request, service)).toMatchObject({ description: 'neu', shortCode: code })
+  } finally {
+    await lock?.end()
+    await watch?.end()
+  }
 })
 
 test('Produktmanager ändern nur das Kürzel in den eigenen Gruppen', { tag: ['@dienste', '@admin'] }, async ({ request, playwright }) => {

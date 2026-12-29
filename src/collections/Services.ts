@@ -5,6 +5,7 @@ import { ta } from '@/lib/i18n/admin'
 import { invalidateLagebild } from '@/lib/lagebild-invalidate'
 import { localizedDateAdmin } from '@/lib/localizedDateAdmin'
 import { resolveDateTimeConfig } from '@/lib/datetime'
+import { lockServiceWrites } from '@/lib/short-code-lock'
 import { writeShortCodeEntry } from '@/lib/short-code-store'
 import { canDeleteService, dayBoundary, endsAtBeforeStart } from '@/lib/service-lifecycle'
 
@@ -46,6 +47,13 @@ export const Services: CollectionConfig = {
     delete: rightAccess('services.write'),
   },
   hooks: {
+    beforeOperation: [
+      // Vor dem Lesen des Dienstes, sonst schreibt das Speichern ein veraltetes Kürzel zurück (Issue #421)
+      async ({ args, operation, req }) => {
+        if (operation === 'update') await lockServiceWrites(req, 'shared')
+        return args
+      },
+    ],
     afterChange: [
       async ({ doc, previousDoc, operation, req }) => {
         // Zustandsänderung ins Statusprotokoll schreiben (Grundlage des Lagebilds)

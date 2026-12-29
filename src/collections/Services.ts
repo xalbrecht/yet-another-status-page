@@ -5,6 +5,7 @@ import { ta } from '@/lib/i18n/admin'
 import { invalidateLagebild } from '@/lib/lagebild-invalidate'
 import { localizedDateAdmin } from '@/lib/localizedDateAdmin'
 import { resolveDateTimeConfig } from '@/lib/datetime'
+import { writeShortCodeEntry } from '@/lib/short-code-store'
 import { canDeleteService, dayBoundary, endsAtBeforeStart } from '@/lib/service-lifecycle'
 
 export const serviceStatusOptions = [
@@ -73,6 +74,10 @@ export const Services: CollectionConfig = {
               : ta('The end date of the service has not passed yet. Delete it after the end'),
           )
         }
+        // Das Kürzel bleibt gesperrt, das Protokoll nennt den Zeitpunkt (Issue #421)
+        if (service.shortCode) {
+          await writeShortCodeEntry(req, { code: service.shortCode, service: service.id, serviceName: service.name, action: 'removed' })
+        }
         await req.payload.delete({
           collection: 'service-status-events',
           where: { service: { equals: id } },
@@ -125,6 +130,17 @@ export const Services: CollectionConfig = {
           },
         ],
       },
+    },
+    {
+      // Stabile Kennung für externe Systeme (Issue #421). Geschrieben wird nur über `short-code-store.ts`: Das Feldrecht
+      // sperrt Admin-Formular, REST und GraphQL.
+      name: 'shortCode',
+      type: 'text',
+      unique: true,
+      label: ta('Short code'),
+      access: { create: () => false, update: () => false },
+      hooks: { beforeDuplicate: [() => null] },
+      admin: { readOnly: true },
     },
     {
       name: 'description',

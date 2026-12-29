@@ -70,6 +70,7 @@ export interface Config {
     'service-groups': ServiceGroup;
     services: Service;
     'service-status-events': ServiceStatusEvent;
+    'short-code-entries': ShortCodeEntry;
     incidents: Incident;
     maintenances: Maintenance;
     'message-templates': MessageTemplate;
@@ -95,6 +96,7 @@ export interface Config {
     'service-groups': ServiceGroupsSelect<false> | ServiceGroupsSelect<true>;
     services: ServicesSelect<false> | ServicesSelect<true>;
     'service-status-events': ServiceStatusEventsSelect<false> | ServiceStatusEventsSelect<true>;
+    'short-code-entries': ShortCodeEntriesSelect<false> | ShortCodeEntriesSelect<true>;
     incidents: IncidentsSelect<false> | IncidentsSelect<true>;
     maintenances: MaintenancesSelect<false> | MaintenancesSelect<true>;
     'message-templates': MessageTemplatesSelect<false> | MessageTemplatesSelect<true>;
@@ -251,6 +253,7 @@ export interface Service {
    * URL-friendly identifier (e.g., "api-gateway")
    */
   slug: string;
+  shortCode?: string | null;
   /**
    * Optional description for this service
    */
@@ -291,6 +294,21 @@ export interface ServiceStatusEvent {
   status: 'operational' | 'degraded' | 'partial' | 'major' | 'maintenance';
   changedAt: string;
   source: 'operation' | 'reconstructed';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "short-code-entries".
+ */
+export interface ShortCodeEntry {
+  id: number;
+  code: string;
+  service?: number | null;
+  serviceName?: string | null;
+  action: 'assigned' | 'removed' | 'released';
+  userId?: number | null;
+  userName?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -911,6 +929,10 @@ export interface PayloadLockedDocument {
         value: number | ServiceStatusEvent;
       } | null)
     | ({
+        relationTo: 'short-code-entries';
+        value: number | ShortCodeEntry;
+      } | null)
+    | ({
         relationTo: 'incidents';
         value: number | Incident;
       } | null)
@@ -1014,6 +1036,7 @@ export interface ServicesSelect<T extends boolean = true> {
   _order?: T;
   name?: T;
   slug?: T;
+  shortCode?: T;
   description?: T;
   group?: T;
   status?: T;
@@ -1033,6 +1056,20 @@ export interface ServiceStatusEventsSelect<T extends boolean = true> {
   status?: T;
   changedAt?: T;
   source?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "short-code-entries_select".
+ */
+export interface ShortCodeEntriesSelect<T extends boolean = true> {
+  code?: T;
+  service?: T;
+  serviceName?: T;
+  action?: T;
+  userId?: T;
+  userName?: T;
   updatedAt?: T;
   createdAt?: T;
 }

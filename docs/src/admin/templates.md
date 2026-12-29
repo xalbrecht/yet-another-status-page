@@ -20,6 +20,11 @@ Go to **Status → Templates** (Status → Vorlagen).
 | Text | Text | Text for the status page and the email |
 | SMS text | SMS-Text | Optional, up to 320 characters (longer texts are rejected when saving) |
 | ntfy text | ntfy-Text | Optional, up to 500 characters |
+| Notify | Benachrichtigen | **All subscribers** (default) or **Selected groups and subscribers** (see [Choosing who is notified](./notifications.md#choosing-who-is-notified)) |
+| Subscriber groups | Abonnentengruppen | Only with a selection |
+| Individual subscribers | Einzelne Abonnenten | Only with a selection and the right **Subscribers** |
+
+A selection in the template preselects the step **Notify** of the guided page. It does not change the choice of an existing incident or maintenance when you insert the template into an update.
 
 There can be any number of templates for one status. For an incident that is being investigated you might keep one for a partial outage and one for a full outage.
 

@@ -59,6 +59,7 @@ import * as migration_20261229_100000_subscribers_service_groups from './2026122
 import * as migration_20261229_200000_subscriber_groups from './20261229_200000_subscriber_groups';
 import * as migration_20261229_300000_notification_audience from './20261229_300000_notification_audience';
 import * as migration_20261229_400000_incident_maintenance_audience from './20261229_400000_incident_maintenance_audience';
+import * as migration_20261229_500000_template_audience from './20261229_500000_template_audience';
 
 export const migrations = [
   {
@@ -365,5 +366,10 @@ export const migrations = [
     up: migration_20261229_400000_incident_maintenance_audience.up,
     down: migration_20261229_400000_incident_maintenance_audience.down,
     name: '20261229_400000_incident_maintenance_audience',
+  },
+  {
+    up: migration_20261229_500000_template_audience.up,
+    down: migration_20261229_500000_template_audience.down,
+    name: '20261229_500000_template_audience',
   },
 ];

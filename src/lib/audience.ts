@@ -35,3 +35,45 @@ export function sameAudience(a: Audience | null | undefined, b: Audience | null 
   }
   return key(a) === key(b)
 }
+
+/** Vorlage mit Auswahl ersetzt die ganze Wahl, „alle“ in der Vorlage lässt eine schon getroffene Wahl stehen (#443). */
+export function applyTemplateAudience(current: Audience, template: Audience): Audience {
+  return template.audience === 'selected' ? resolveAudience(template) : current
+}
+
+const AUDIENCE_IDS_MAX = 1000
+
+export type AudienceInput = { audience?: 'selected'; audienceGroups?: number[]; audienceSubscribers?: number[]; templateId?: number }
+
+const isId = (value: unknown): value is number => Number.isInteger(value) && (value as number) > 0
+
+/**
+ * Empfängerwahl aus dem Anfragekörper der geführten Seiten. Fehlerhafte Felder kommen in `errors`. Mit `templateId` darf
+ * die Auswahl leer ankommen: Einzelne aus der Vorlage kennt die Seite ohne Recht auf Abonnenten nicht.
+ */
+export function checkAudienceInput(body: Record<string, unknown>, errors: string[]): AudienceInput {
+  const result: AudienceInput = {}
+  const templateId = body.templateId
+  if (templateId !== undefined && templateId !== null) {
+    if (isId(templateId)) result.templateId = templateId
+    else errors.push('templateId')
+  }
+  const audience = body.audience
+  if (audience === undefined || audience === null || audience === 'all') return result
+  if (audience !== 'selected') {
+    errors.push('audience')
+    return result
+  }
+  result.audience = 'selected'
+  let invalid = false
+  for (const key of ['audienceGroups', 'audienceSubscribers'] as const) {
+    const value = body[key] ?? []
+    if (Array.isArray(value) && value.length <= AUDIENCE_IDS_MAX && value.every(isId)) result[key] = [...new Set(value)]
+    else {
+      errors.push(key)
+      invalid = true
+    }
+  }
+  if (!invalid && result.templateId === undefined && audienceIsEmpty(result)) errors.push('audienceGroups')
+  return result
+}

@@ -176,3 +176,5 @@
 @media (max-width: 760px) {
   .iw .iw-tpl label { grid-template-columns: 1.4rem minmax(0, 1fr); > span:last-child { grid-column: 2; } }
 }
+
+.iw .iw-people { max-height: 16rem; overflow-y: auto; }

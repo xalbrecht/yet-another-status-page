@@ -92,6 +92,8 @@ export function maintenanceMissingLabel(field: MissingMaintenanceField, ta: Admi
       return ta('title')
     case 'body':
       return ta('text')
+    case 'audience':
+      return ta('recipients')
     case 'sms-too-long':
       return ta('a shorter SMS text')
     default:
@@ -111,6 +113,7 @@ export function MaintenancePreview({
   onPublish,
   busy,
   error,
+  notified,
 }: {
   texts: DraftTexts
   services: WizardService[]
@@ -123,6 +126,8 @@ export function MaintenancePreview({
   onPublish: () => void
   busy: boolean
   error: string | null
+  /** Wer benachrichtigt wird, in Worten */
+  notified?: string
 }) {
   const ta = useAdminText()
   return (
@@ -155,6 +160,7 @@ export function MaintenancePreview({
         <li>{ta('The maintenance appears on the status page immediately, with the start, the end and the announcement as the first update.')}</li>
         {startInPast && <li>{ta('The start is in the past: the maintenance changes its status right away.')}</li>}
         <li>{createDraft ? ta('A notification draft is created. Nothing is sent automatically: you review and send it under Notifications.') : ta('No notification draft is created.')}</li>
+        {notified && <li data-testid="notified"><b>{(createDraft ? ta('Notified: {who}') : ta('Would be notified by later messages: {who}')).replace('{who}', notified)}</b></li>}
         <li>{ta('At the start the timer sets "In Progress" and notifies the subscribers right away, at the end "Completed" (automatic start and completion stay switched on, as in the form).')}</li>
         <li>{ta('The state of the services does not change.')}</li>
       </ul>

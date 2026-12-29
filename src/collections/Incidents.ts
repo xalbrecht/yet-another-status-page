@@ -10,7 +10,7 @@ import { ta } from '@/lib/i18n/admin'
 import { affectedServicesFilterOptions, validateAffectedServices } from '@/lib/affected-services'
 import { syncServiceStatusesFromIncidents, uniqueServiceIds } from '@/lib/service-status-sync'
 import { draftAudience } from '@/lib/draft-audience'
-import { audienceFields, markIndividuals } from './fields/audience'
+import { addTemplateIndividuals, audienceFields, keepIndividualsOnDuplicate, markIndividuals } from './fields/audience'
 
 const incidentFieldAccess = rightFieldAccess('incidents.write')
 
@@ -423,6 +423,8 @@ export const Incidents: CollectionConfig = {
         
         return data
       },
+      addTemplateIndividuals,
+      keepIndividualsOnDuplicate,
     ],
     afterChange: [
       // Titel und Verknüpfung stehen im zwischengespeicherten Lagebild

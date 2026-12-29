@@ -1,6 +1,7 @@
 import React from 'react'
 import { useAdminText, type AdminText } from '@/lib/i18n/admin-client'
 import { IMPACTS, type DraftTexts, type Impact, type MissingField, type ServiceNaming } from '@/lib/incident-draft'
+import type { Audience } from '@/lib/audience'
 import { NTFY_TEXT_MAX_LENGTH, SMS_TEXT_MAX_LENGTH } from '@/lib/template-text'
 
 /**
@@ -10,7 +11,7 @@ import { NTFY_TEXT_MAX_LENGTH, SMS_TEXT_MAX_LENGTH } from '@/lib/template-text'
 export type ServiceState = 'operational' | 'degraded' | 'partial' | 'major' | 'maintenance'
 export type WizardService = { id: number; name: string; status: ServiceState; openIncident: boolean }
 export type WizardGroup = { id: number; name: string; services: WizardService[] }
-export type WizardTemplate = { id: number; name: string; impact: Impact | null; title: string; body: string; smsBody: string | null; ntfyBody: string | null }
+export type WizardTemplate = { id: number; name: string; impact: Impact | null; title: string; body: string; smsBody: string | null; ntfyBody: string | null; audience?: Audience; hasIndividuals?: boolean }
 
 export const stateLabel = (state: string, ta: AdminText): string => {
   switch (state) {
@@ -236,6 +237,8 @@ export function missingLabel(field: MissingField, ta: AdminText): string {
       return ta('title')
     case 'body':
       return ta('text')
+    case 'audience':
+      return ta('recipients')
     case 'sms-too-long':
       return ta('a shorter SMS text')
     default:
@@ -253,6 +256,7 @@ export function PreviewView({
   onPublish,
   busy,
   error,
+  notified,
 }: {
   texts: DraftTexts
   impact: Impact
@@ -263,6 +267,8 @@ export function PreviewView({
   onPublish: () => void
   busy: boolean
   error: string | null
+  /** Wer benachrichtigt wird, in Worten */
+  notified?: string
 }) {
   const ta = useAdminText()
   return (
@@ -303,6 +309,7 @@ export function PreviewView({
         </li>
         <li>{ta('One entry per service is written to the status log.')}</li>
         <li>{createDraft ? ta('A notification draft is created. Nothing is sent automatically: you review and send it under Notifications.') : ta('No notification draft is created.')}</li>
+        {notified && <li data-testid="notified"><b>{(createDraft ? ta('Notified: {who}') : ta('Would be notified by later messages: {who}')).replace('{who}', notified)}</b></li>}
       </ul>
 
       <label className="iw-label" htmlFor="iw-create-draft">

@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { estimateRecipients } from '@/lib/recipient-count'
-import { audienceFields, markIndividuals } from './fields/audience'
+import { audienceFields, keepIndividualsOnDuplicate, markIndividuals } from './fields/audience'
 import { localizedDateAdmin } from '@/lib/localizedDateAdmin'
 import { ta } from '@/lib/i18n/admin'
 import { notificationScopedCreate, notificationScopedRead, notificationScopedWrite } from '@/lib/access'
@@ -39,6 +39,7 @@ export const Notifications: CollectionConfig = {
   },
   hooks: {
     beforeRead: [markIndividuals],
+    beforeChange: [keepIndividualsOnDuplicate],
     afterRead: [
       async ({ doc, req }) => {
         // Entwürfe und geplante Meldungen: geschätzte Empfängerzahl (je Anfrage nur einmal gezählt, s. recipient-count.ts)

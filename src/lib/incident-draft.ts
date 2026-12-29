@@ -5,6 +5,7 @@
  */
 // Aus `template-text.ts`, nicht aus `message-templates.ts`: Diese Datei läuft auch im Browser, `message-templates.ts` zieht die Collections nach.
 import { formatServiceList, NTFY_TEXT_MAX_LENGTH, renderTemplate, SMS_TEXT_MAX_LENGTH } from '@/lib/template-text'
+import { checkAudienceInput, type AudienceInput } from '@/lib/audience'
 
 export type Impact = 'degraded' | 'partial' | 'major'
 export const IMPACTS: readonly Impact[] = ['degraded', 'partial', 'major']
@@ -40,7 +41,7 @@ export function fillTemplate(template: TemplateTexts, values: { services: string
   return { title: fill(template.title), body: fill(template.body), smsBody: fill(template.smsBody), ntfyBody: fill(template.ntfyBody) }
 }
 
-export type MissingField = 'group' | 'services' | 'template' | 'impact' | 'title' | 'body' | 'sms-too-long' | 'ntfy-too-long'
+export type MissingField = 'group' | 'services' | 'template' | 'impact' | 'title' | 'body' | 'sms-too-long' | 'ntfy-too-long' | 'audience'
 
 /** Was noch fehlt, bevor die Vorschau möglich ist. Leer: alles da. */
 export function missingFields(draft: {
@@ -49,6 +50,8 @@ export function missingFields(draft: {
   templateChoice: string | null
   impact: Impact | null
   texts: DraftTexts
+  /** Auswahl ohne Gruppe und ohne Abonnent */
+  audienceMissing?: boolean
 }): MissingField[] {
   const missing: MissingField[] = []
   if (!draft.groupId) missing.push('group')
@@ -59,12 +62,13 @@ export function missingFields(draft: {
     if (draft.texts.title.trim() === '') missing.push('title')
     if (draft.texts.body.trim() === '') missing.push('body')
   }
+  if (draft.audienceMissing) missing.push('audience')
   if (draft.texts.smsBody.length > SMS_TEXT_MAX_LENGTH) missing.push('sms-too-long')
   if (draft.texts.ntfyBody.length > NTFY_TEXT_MAX_LENGTH) missing.push('ntfy-too-long')
   return missing
 }
 
-export type IncidentFromTemplateInput = {
+export type IncidentFromTemplateInput = AudienceInput & {
   title: string
   message: string
   impact: Impact
@@ -107,6 +111,7 @@ export function checkIncidentInput(raw: unknown): InputCheck {
       ? Array.from(new Set(ids as number[]))
       : null
   if (!serviceIds) errors.push('serviceIds')
+  const audience = checkAudienceInput(body, errors)
   if (errors.length > 0 || !title || !message || !impact || !serviceIds) return { ok: false, errors }
-  return { ok: true, value: { title, message, impact, ...(createNotificationDraft === false ? { createNotificationDraft: false as const } : {}), serviceIds, ...(smsBody ? { smsBody } : {}), ...(ntfyBody ? { ntfyBody } : {}) } }
+  return { ok: true, value: { title, message, impact, ...(createNotificationDraft === false ? { createNotificationDraft: false as const } : {}), serviceIds, ...(smsBody ? { smsBody } : {}), ...(ntfyBody ? { ntfyBody } : {}), ...audience } }
 }

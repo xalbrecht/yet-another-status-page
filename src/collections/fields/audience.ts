@@ -1,8 +1,9 @@
-import type { CollectionBeforeReadHook, Field, FieldAccess, Validate } from 'payload'
+import type { CollectionBeforeChangeHook, CollectionBeforeReadHook, Field, FieldAccess, Validate } from 'payload'
 import { allowRequest, rightFieldAccess } from '@/lib/access'
 import { audienceIsEmpty, resolveAudience, type Audience } from '@/lib/audience'
 import { ta } from '@/lib/i18n/admin'
 import { can, matrixOfUser } from '@/lib/rights'
+import { matrixFor } from '@/lib/rights-store'
 import { rolesOf, type RoleUser } from '@/lib/roles'
 
 /** Die Wahl selbst liest und setzt, wer eine Rolle hat. Besucher erfahren nicht, wer benachrichtigt wird. */
@@ -32,6 +33,27 @@ export const markIndividuals: CollectionBeforeReadHook = ({ doc }) => ({
   ...doc,
   audienceHasIndividuals: resolveAudience(doc as Audience).audienceSubscribers.length > 0,
 })
+
+/**
+ * Einzelne aus der Vorlage, die der Benutzer selbst nicht setzen darf (#443): Die Route der geführten Seiten legt sie in
+ * `req.context`, weil das Feldrecht sie aus der Eingabe entfernen würde. Nur beim Anlegen.
+ */
+export const addTemplateIndividuals: CollectionBeforeChangeHook = ({ data, operation, req }) => {
+  const added = req.context?.templateAudienceSubscribers as number[] | undefined
+  if (operation !== 'create' || !added?.length || data.audience !== 'selected') return data
+  return { ...data, audienceSubscribers: [...new Set([...resolveAudience(data as Audience).audienceSubscribers, ...added])] }
+}
+
+/**
+ * Beim Duplizieren entfernt das Feldrecht die einzeln Gewählten aus der Kopie (#443). `originalDoc` ist dann die Vorlage
+ * der Kopie, mit vollen Rechten gelesen. Ohne Recht auf Abonnenten werden sie von dort übernommen.
+ */
+export const keepIndividualsOnDuplicate: CollectionBeforeChangeHook = async ({ data, operation, originalDoc, req }) => {
+  if (operation !== 'create' || data.audience !== 'selected') return data
+  const source = (originalDoc as Audience | undefined)?.audienceSubscribers
+  if (!source?.length || allowRequest(req.user) || can(req.user as RoleUser, 'subscribers.manage', await matrixFor(req))) return data
+  return { ...data, audienceSubscribers: resolveAudience({ audience: 'selected', audienceSubscribers: source }).audienceSubscribers }
+}
 
 const isSelected = (data: unknown) => (data as Audience | undefined)?.audience === 'selected'
 

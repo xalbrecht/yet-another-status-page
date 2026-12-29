@@ -17,6 +17,7 @@ import {
   type WizardTemplate,
 } from './IncidentWizardParts'
 import { MaintenanceDone, MaintenancePreview, maintenanceMissingLabel, PeriodStep } from './MaintenanceWizardParts'
+import { applyChoice, AudienceSection, audienceMissing, audienceSummary, choiceBody, NO_CHOICE, type AudienceGroup, type AudiencePerson } from './AudienceSection'
 import './incident-wizard.scss'
 
 const LIST_URL = '/admin/collections/maintenances'
@@ -31,8 +32,9 @@ type Done = { id: number; title: string; services: WizardGroup['services']; crea
  * Die Eingaben für Beginn und Ende gelten in der Zeitzone der Installation, nicht des Browsers. Die Ankündigung wird die erste
  * Aktualisierung der Wartung mit dem Status „Geplant“.
  */
-export const MaintenanceWizard: React.FC<{ groups: WizardGroup[]; templates: WizardTemplate[]; locale: string; timeZone: string }> = ({ groups, templates, locale, timeZone }) => {
+export const MaintenanceWizard: React.FC<{ groups: WizardGroup[]; templates: WizardTemplate[]; locale: string; timeZone: string; audienceGroups: AudienceGroup[]; subscribers: AudiencePerson[]; canPickSubscribers: boolean }> = ({ groups, templates, locale, timeZone, audienceGroups, subscribers, canPickSubscribers }) => {
   const ta = useAdminText()
+  const [audience, setAudience] = useState(NO_CHOICE)
   const [view, setView] = useState<'edit' | 'preview' | 'done'>('edit')
   const [groupId, setGroupId] = useState('')
   const [serviceIds, setServiceIds] = useState<number[]>([])
@@ -128,11 +130,12 @@ export const MaintenanceWizard: React.FC<{ groups: WizardGroup[]; templates: Wiz
   function chooseTemplate(choice: string) {
     const chosen = templates.find((candidate) => String(candidate.id) === choice) ?? null
     setTemplateChoice(choice)
+    setAudience((current) => applyChoice(current, chosen, canPickSubscribers))
     if (chosen) refill({ ...current, chosen })
     else setTexts(EMPTY_TEXTS)
   }
 
-  const missing = missingMaintenanceFields({ maintenanceKind: maintenanceKind || null, groupId, serviceIds: serviceIds.map(String), startUtc, endUtc, endGiven, templateChoice, texts })
+  const missing = missingMaintenanceFields({ maintenanceKind: maintenanceKind || null, groupId, serviceIds: serviceIds.map(String), startUtc, endUtc, endGiven, templateChoice, texts, audienceMissing: audienceMissing(audience) })
   const missingText = missing.map((field) => maintenanceMissingLabel(field, ta)).join(', ')
 
   function go(next: 'edit' | 'preview' | 'done') {
@@ -156,6 +159,7 @@ export const MaintenanceWizard: React.FC<{ groups: WizardGroup[]; templates: Wiz
           ...(affectsService ? { affectsService: true } : {}),
           ...(createDraft ? {} : { createNotificationDraft: false }),
           serviceIds,
+          ...choiceBody(audience, canPickSubscribers),
           start: startUtc,
           ...(endUtc ? { end: endUtc } : {}),
           ...(texts.smsBody.trim() ? { smsBody: texts.smsBody } : {}),
@@ -175,6 +179,7 @@ export const MaintenanceWizard: React.FC<{ groups: WizardGroup[]; templates: Wiz
 
   function reset() {
     selectGroup('')
+    setAudience(NO_CHOICE)
     setMaintenanceKind('')
     setCreateDraft(true)
     setStart('')
@@ -205,7 +210,7 @@ export const MaintenanceWizard: React.FC<{ groups: WizardGroup[]; templates: Wiz
   if (view === 'preview' && startUtc) {
     return (
       <div className="iw">
-        <MaintenancePreview texts={texts} services={selected} startLabel={startLabel} endLabel={endLabel} startInPast={pastStart} createDraft={createDraft} onCreateDraft={setCreateDraft} onBack={() => go('edit')} onPublish={publish} busy={busy} error={error} />
+        <MaintenancePreview texts={texts} services={selected} startLabel={startLabel} endLabel={endLabel} startInPast={pastStart} createDraft={createDraft} onCreateDraft={setCreateDraft} onBack={() => go('edit')} onPublish={publish} busy={busy} error={error} notified={audienceSummary(audience, audienceGroups, ta)} />
       </div>
     )
   }
@@ -255,7 +260,15 @@ export const MaintenanceWizard: React.FC<{ groups: WizardGroup[]; templates: Wiz
         {hasPeriod ? <TemplateStep templates={templates} choice={templateChoice} onChoose={chooseTemplate} kind="maintenance" /> : <p className="iw-hint">{ta('Enter the period first.')}</p>}
       </Step>
 
-      <Step number={5} title={ta('Check and adjust')} locked={!hasTemplate}>
+      <Step number={5} title={ta('Notify')} summary={hasTemplate ? audienceSummary(audience, audienceGroups, ta) : undefined} done={hasTemplate && !audienceMissing(audience)} locked={!hasTemplate}>
+        {hasTemplate ? (
+          <AudienceSection value={audience.value} onChange={(value) => setAudience((current) => ({ ...current, value }))} hasHiddenIndividuals={audience.hidden} canPickSubscribers={canPickSubscribers} groups={audienceGroups} subscribers={subscribers} />
+        ) : (
+          <p className="iw-hint">{ta('Choose a template first (or "Without a template").')}</p>
+        )}
+      </Step>
+
+      <Step number={6} title={ta('Check and adjust')} locked={!hasTemplate}>
         {hasTemplate ? <TextsStep texts={texts} tab={tab} onTab={setTab} onChange={(key, value) => setTexts((previous) => ({ ...previous, [key]: value }))} /> : <p className="iw-hint">{ta('Title and texts appear here with the placeholders filled in.')}</p>}
       </Step>
 

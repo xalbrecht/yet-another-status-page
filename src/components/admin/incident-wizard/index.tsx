@@ -9,6 +9,8 @@ import { TemplateWizard } from './TemplateWizard'
 import { activeServiceWhereNow } from '@/lib/service-lifecycle'
 import { areasFor } from '@/lib/areas-store'
 import { matrixFor } from '@/lib/rights-store'
+import { can } from '@/lib/rights'
+import { resolveAudience, type Audience } from '@/lib/audience'
 import type { RoleUser } from '@/lib/roles'
 import { wizardAccess, wizardKind } from '@/lib/wizard-access'
 import type { WizardGroup, WizardTemplate, ServiceState } from './IncidentWizardParts'
@@ -28,6 +30,8 @@ export async function IncidentFromTemplateView({ initPageResult, params, searchP
   const access = wizardAccess(user as RoleUser, await matrixFor(initPageResult.req), await areasFor(initPageResult.req))
   if (access.kinds.length === 0) notFound()
   const payload = initPageResult.req.payload
+  // Einzelne Abonnenten sind Adressen: Ohne das Recht gehen weder ihre Liste noch ihre Kennungen an den Browser
+  const canPickSubscribers = can(user as RoleUser, 'subscribers.manage', await matrixFor(initPageResult.req))
   // ServiceDesk und Produktmanager wählen nur Dienste und Gruppen ihres Bereichs, der Server prüft es beim Speichern ebenfalls.
   // Je Art gilt ein eigener Bereich (ein Konto mit beiden Rollen legt Störungen nur im Bereich des ServiceDesk an).
   const { incidentScope, maintenanceScope } = access
@@ -57,6 +61,17 @@ export async function IncidentFromTemplateView({ initPageResult, params, searchP
     payload.find({ collection: 'incidents', where: { status: { not_equals: 'resolved' } }, pagination: false, depth: 0 }),
     payload.findGlobal({ slug: 'settings' }),
   ])
+
+  const [groupList, subscriberList] = await Promise.all([
+    payload.find({ collection: 'subscriber-groups', sort: 'name', pagination: false, depth: 0, select: { name: true } }),
+    canPickSubscribers ? payload.find({ collection: 'subscribers', sort: 'email', pagination: false, depth: 0, select: { email: true, phone: true, groups: true } }) : null,
+  ])
+  const audienceGroups = groupList.docs.map((group) => ({
+    id: Number(group.id),
+    name: group.name,
+    ...(subscriberList ? { members: subscriberList.docs.filter((subscriber) => (subscriber.groups ?? []).some((member) => idOf(member) === Number(group.id))).length } : {}),
+  }))
+  const subscribers = (subscriberList?.docs ?? []).map((subscriber) => ({ id: Number(subscriber.id), label: subscriber.email || subscriber.phone || `#${subscriber.id}` }))
 
   const withOpenIncident = new Set<number>()
   for (const incident of openIncidents.docs) {
@@ -91,7 +106,12 @@ export async function IncidentFromTemplateView({ initPageResult, params, searchP
     body: template.body,
     smsBody: template.smsBody ?? null,
     ntfyBody: template.ntfyBody ?? null,
+    ...templateAudience(template as Audience),
   })
+  function templateAudience(template: Audience) {
+    const chosen = resolveAudience(template)
+    return { hasIndividuals: chosen.audienceSubscribers.length > 0, audience: canPickSubscribers ? chosen : { ...chosen, audienceSubscribers: [] } }
+  }
   const incidentTemplates = templatesResult.docs.map(toWizardTemplate)
   const maintenanceTemplates = maintenanceTemplatesResult.docs.map(toWizardTemplate)
 
@@ -114,7 +134,7 @@ export async function IncidentFromTemplateView({ initPageResult, params, searchP
       visibleEntities={initPageResult.visibleEntities}
     >
       <Gutter>
-        <TemplateWizard kinds={access.kinds} groups={groups} maintenanceGroups={maintenanceGroups} incidentTemplates={incidentTemplates} maintenanceTemplates={maintenanceTemplates} locale={locale} timeZone={timeZone} initialKind={initialKind} />
+        <TemplateWizard kinds={access.kinds} groups={groups} maintenanceGroups={maintenanceGroups} incidentTemplates={incidentTemplates} maintenanceTemplates={maintenanceTemplates} locale={locale} timeZone={timeZone} initialKind={initialKind} audienceGroups={audienceGroups} subscribers={subscribers} canPickSubscribers={canPickSubscribers} />
       </Gutter>
     </DefaultTemplate>
   )

@@ -57,7 +57,7 @@ export function fillMaintenanceTemplate(
   return { title: fill(template.title), body: fill(template.body), smsBody: fill(template.smsBody), ntfyBody: fill(template.ntfyBody) }
 }
 
-export type MissingMaintenanceField = 'maintenance-kind' | 'group' | 'services' | 'start' | 'end-before-start' | 'template' | 'title' | 'body' | 'sms-too-long' | 'ntfy-too-long'
+export type MissingMaintenanceField = 'maintenance-kind' | 'group' | 'services' | 'start' | 'end-before-start' | 'template' | 'title' | 'body' | 'sms-too-long' | 'ntfy-too-long' | 'audience'
 
 /** Was noch fehlt, bevor die Vorschau möglich ist. Leer: alles da. Das Ende ist optional, es darf nur nicht vor dem Beginn liegen. */
 export function missingMaintenanceFields(draft: {
@@ -70,6 +70,8 @@ export function missingMaintenanceFields(draft: {
   endGiven: boolean
   templateChoice: string | null
   texts: DraftTexts
+  /** Auswahl ohne Gruppe und ohne Abonnent */
+  audienceMissing?: boolean
 }): MissingMaintenanceField[] {
   const missing: MissingMaintenanceField[] = []
   if (!isMaintenanceKind(draft.maintenanceKind)) missing.push('maintenance-kind')
@@ -82,6 +84,7 @@ export function missingMaintenanceFields(draft: {
     if (draft.texts.title.trim() === '') missing.push('title')
     if (draft.texts.body.trim() === '') missing.push('body')
   }
+  if (draft.audienceMissing) missing.push('audience')
   if (draft.texts.smsBody.length > SMS_TEXT_MAX_LENGTH) missing.push('sms-too-long')
   if (draft.texts.ntfyBody.length > NTFY_TEXT_MAX_LENGTH) missing.push('ntfy-too-long')
   return missing

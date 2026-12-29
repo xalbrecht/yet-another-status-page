@@ -21,6 +21,7 @@ import {
   type WizardService,
   type WizardTemplate,
 } from './IncidentWizardParts'
+import { applyChoice, AudienceSection, audienceMissing, audienceSummary, choiceBody, NO_CHOICE, type AudienceGroup, type AudiencePerson } from './AudienceSection'
 import './incident-wizard.scss'
 
 const LIST_URL = '/admin/collections/incidents'
@@ -29,8 +30,9 @@ const EMPTY_TEXTS: DraftTexts = { title: '', body: '', smsBody: '', ntfyBody: ''
 type Done = { id: number; title: string; impact: Impact; services: WizardService[]; createDraft: boolean }
 
 /** Seite „Neu erstellen mit Vorlage“: Gruppe, Dienste, Vorlage, Auswirkung, Prüfen, Vorschau mit Bestätigung. Legt die Störung erst nach der Bestätigung an. */
-export const IncidentWizard: React.FC<{ groups: WizardGroup[]; templates: WizardTemplate[]; locale: string }> = ({ groups, templates, locale }) => {
+export const IncidentWizard: React.FC<{ groups: WizardGroup[]; templates: WizardTemplate[]; locale: string; audienceGroups: AudienceGroup[]; subscribers: AudiencePerson[]; canPickSubscribers: boolean }> = ({ groups, templates, locale, audienceGroups, subscribers, canPickSubscribers }) => {
   const ta = useAdminText()
+  const [audience, setAudience] = useState(NO_CHOICE)
   const [view, setView] = useState<'edit' | 'preview' | 'done'>('edit')
   const [groupId, setGroupId] = useState('')
   const [serviceIds, setServiceIds] = useState<number[]>([])
@@ -99,6 +101,7 @@ export const IncidentWizard: React.FC<{ groups: WizardGroup[]; templates: Wizard
   function chooseTemplate(choice: string) {
     const chosen = templates.find((candidate) => String(candidate.id) === choice) ?? null
     setTemplateChoice(choice)
+    setAudience((current) => applyChoice(current, chosen, canPickSubscribers))
     setImpact(chosen?.impact ?? null)
     if (chosen) refill({ ids: serviceIds, mode: naming, chosen, impact: chosen.impact })
     else setTexts(EMPTY_TEXTS)
@@ -111,7 +114,7 @@ export const IncidentWizard: React.FC<{ groups: WizardGroup[]; templates: Wizard
     if (template && usesImpact) refill({ ids: serviceIds, mode: naming, chosen: template, impact: next })
   }
 
-  const missing = missingFields({ groupId, serviceIds: serviceIds.map(String), templateChoice, impact, texts })
+  const missing = missingFields({ groupId, serviceIds: serviceIds.map(String), templateChoice, impact, texts, audienceMissing: audienceMissing(audience) })
   const missingText = missing.map((field) => missingLabel(field, ta)).join(', ')
 
   function go(next: 'edit' | 'preview' | 'done') {
@@ -134,6 +137,7 @@ export const IncidentWizard: React.FC<{ groups: WizardGroup[]; templates: Wizard
           impact,
           ...(createDraft ? {} : { createNotificationDraft: false }),
           serviceIds,
+          ...choiceBody(audience, canPickSubscribers),
           ...(texts.smsBody.trim() ? { smsBody: texts.smsBody } : {}),
           ...(texts.ntfyBody.trim() ? { ntfyBody: texts.ntfyBody } : {}),
         }),
@@ -151,6 +155,7 @@ export const IncidentWizard: React.FC<{ groups: WizardGroup[]; templates: Wizard
 
   function reset() {
     selectGroup('')
+    setAudience(NO_CHOICE)
     setCreateDraft(true)
     setError(null)
     setDone(null)
@@ -181,7 +186,7 @@ export const IncidentWizard: React.FC<{ groups: WizardGroup[]; templates: Wizard
         <div className="iw-crumb">
           <Link href="/admin">{ta('Dashboard')}</Link> / <Link href={LIST_URL}>{ta('Incidents')}</Link> / {ta('New with template')} / {ta('Preview')}
         </div>
-        <PreviewView texts={texts} impact={impact} services={selected} createDraft={createDraft} onCreateDraft={setCreateDraft} onBack={() => go('edit')} onPublish={publish} busy={busy} error={error} />
+        <PreviewView texts={texts} impact={impact} services={selected} createDraft={createDraft} onCreateDraft={setCreateDraft} onBack={() => go('edit')} onPublish={publish} busy={busy} error={error} notified={audienceSummary(audience, audienceGroups, ta)} />
       </div>
     )
   }
@@ -229,7 +234,15 @@ export const IncidentWizard: React.FC<{ groups: WizardGroup[]; templates: Wizard
         {hasTemplate ? <ImpactStep impact={impact} presetFromTemplate={template?.impact != null} onChoose={chooseImpact} /> : <p className="iw-hint">{ta('Choose a template first (or "Without a template").')}</p>}
       </Step>
 
-      <Step number={5} title={ta('Check and adjust')} locked={!hasTemplate || impact === null}>
+      <Step number={5} title={ta('Notify')} summary={hasTemplate && impact !== null ? audienceSummary(audience, audienceGroups, ta) : undefined} done={hasTemplate && impact !== null && !audienceMissing(audience)} locked={!hasTemplate || impact === null}>
+        {hasTemplate && impact !== null ? (
+          <AudienceSection value={audience.value} onChange={(value) => setAudience((current) => ({ ...current, value }))} hasHiddenIndividuals={audience.hidden} canPickSubscribers={canPickSubscribers} groups={audienceGroups} subscribers={subscribers} />
+        ) : (
+          <p className="iw-hint">{ta('Choose a template first (or "Without a template").')}</p>
+        )}
+      </Step>
+
+      <Step number={6} title={ta('Check and adjust')} locked={!hasTemplate || impact === null}>
         {hasTemplate && impact !== null ? <TextsStep texts={texts} tab={tab} onTab={setTab} onChange={(key, value) => setTexts((current) => ({ ...current, [key]: value }))} /> : <p className="iw-hint">{ta('Title and texts appear here with the placeholders filled in.')}</p>}
       </Step>
 

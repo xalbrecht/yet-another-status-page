@@ -7,6 +7,7 @@ import { MaintenanceWizard } from './MaintenanceWizard'
 import type { WizardGroup, WizardTemplate } from './IncidentWizardParts'
 import type { WizardKind } from '@/lib/wizard-access'
 import './incident-wizard.scss'
+import type { AudienceGroup, AudiencePerson } from './AudienceSection'
 
 export type MessageKind = WizardKind
 
@@ -25,7 +26,11 @@ export const TemplateWizard: React.FC<{
   locale: string
   timeZone: string
   initialKind: MessageKind
-}> = ({ kinds, groups, maintenanceGroups, incidentTemplates, maintenanceTemplates, locale, timeZone, initialKind }) => {
+  audienceGroups: AudienceGroup[]
+  subscribers: AudiencePerson[]
+  canPickSubscribers: boolean
+}> = ({ kinds, groups, maintenanceGroups, incidentTemplates, maintenanceTemplates, locale, timeZone, initialKind, audienceGroups, subscribers, canPickSubscribers }) => {
+  const audienceProps = { audienceGroups, subscribers, canPickSubscribers }
   const ta = useAdminText()
   const [kind, setKind] = useState<MessageKind>(initialKind)
   const options = ([
@@ -49,10 +54,11 @@ export const TemplateWizard: React.FC<{
       </div>
       )}
       {kind === 'incident' ? (
-        <IncidentWizard key="incident" groups={groups} templates={incidentTemplates} locale={locale} />
+        <IncidentWizard key="incident" {...audienceProps} groups={groups} templates={incidentTemplates} locale={locale} />
       ) : (
         <MaintenanceWizard
           key="maintenance"
+          {...audienceProps}
           groups={maintenanceGroups.map((group) => ({ ...group, services: group.services.map((service) => ({ ...service, openIncident: false })) }))}
           templates={maintenanceTemplates}
           locale={locale}

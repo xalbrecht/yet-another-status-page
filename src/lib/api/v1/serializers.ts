@@ -8,11 +8,11 @@ import type { PublicAvailability, PublicGroup, PublicIncident, PublicMaintenance
 
 type Populated<T> = Exclude<T, number>
 
-function serviceRefs(services: Incident['affectedServices']): Array<{ slug: string; name: string }> {
+function serviceRefs(services: Incident['affectedServices']): Array<{ slug: string; name: string; shortCode: string | null }> {
   // Relationship fields must be fetched with depth >= 1; unpopulated ids carry no slug.
   return (services ?? [])
     .filter((s): s is Populated<typeof s> => typeof s === 'object' && s !== null)
-    .map((s) => ({ slug: s.slug, name: s.name }))
+    .map((s) => ({ slug: s.slug, name: s.name, shortCode: s.shortCode ?? null }))
 }
 
 function newestFirst<T extends { createdAt: string }>(updates: T[] | null | undefined): T[] {
@@ -67,6 +67,7 @@ function serviceBase(doc: Service, inMaintenance: boolean): Omit<PublicService, 
   return {
     slug: doc.slug,
     name: doc.name,
+    shortCode: doc.shortCode ?? null,
     description: doc.description ?? null,
     status: doc.status,
     maintenance: inMaintenance,

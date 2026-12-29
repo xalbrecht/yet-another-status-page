@@ -4,6 +4,7 @@ import type { ReactElement } from 'react'
 import { renderToStaticMarkup as renderPlain } from 'react-dom/server'
 import { withAdminText } from './i18n-helpers'
 import { codeOverview, historyLines, type HistoryEntry } from '@/lib/short-code-history'
+import clientKeys from '@/lib/i18n/admin-client-keys.json'
 import { ShortCodeFieldView } from '@/components/admin/short-code/ShortCodeFieldView'
 import { ShortCodeListView } from '@/components/admin/short-code/ShortCodeListView'
 
@@ -90,4 +91,9 @@ test('Liste: je Kürzel „Vergeben“ und „Entfernt“, nie ein „(leer)“ 
   assert.ok(markup.includes('Entfernt'))
   assert.ok(markup.includes('Vergeben'))
   assert.ok(!markup.includes('(leer)'))
+})
+
+test('Liste: die Wörter des Verlaufs werden an den Browser ausgeliefert', () => {
+  const keys = JSON.stringify(clientKeys)
+  for (const key of ['Assigned', 'Removed', 'Released']) assert.ok(keys.includes(`"${key}"`), key)
 })

@@ -13,7 +13,8 @@ export function ShortCodeHistory(props: { lines: HistoryLine[]; formatTime: (iso
   if (props.lines.length === 0) return null
   const change = (line: HistoryLine) => {
     if (line.released) return `${line.from} · ${ta('Released')}`
-    if (props.perCode) return ta(line.to ? 'Assigned' : 'Removed')
+    // Wörtliche Aufrufe: nur sie landen im Wörterbuch des Browsers (`scripts/admin-client-keys.ts`)
+    if (props.perCode) return line.to ? ta('Assigned') : ta('Removed')
     return `${line.from ?? ta('(empty)')} → ${line.to ?? ta('(empty)')}`
   }
   return (

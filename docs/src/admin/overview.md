@@ -74,6 +74,7 @@ The admin panel uses the interface language of the server (`DEFAULT_LANGUAGE`, d
 | Status | Status |
 | Service Groups | Dienstgruppen |
 | Services | Dienste |
+| Short codes | Kürzel |
 | Incidents | Störungen |
 | Maintenances | Wartungen |
 | Templates | Vorlagen |

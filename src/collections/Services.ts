@@ -32,7 +32,7 @@ export const Services: CollectionConfig = {
   labels: { singular: ta('Service'), plural: ta('Services') },
   admin: {
     useAsTitle: 'name',
-    defaultColumns: ['name', 'group', 'status', 'startsAt', 'endsAt', 'updatedAt'],
+    defaultColumns: ['name', 'shortCode', 'group', 'status', 'startsAt', 'endsAt', 'updatedAt'],
     group: ta('Status'),
     components: {
       beforeListTable: ['@/components/admin/ServiceStateFilter#ServiceStateFilter'],
@@ -140,7 +140,10 @@ export const Services: CollectionConfig = {
       label: ta('Short code'),
       access: { create: () => false, update: () => false },
       hooks: { beforeDuplicate: [() => null] },
-      admin: { readOnly: true },
+      admin: {
+        disableBulkEdit: true,
+        components: { Field: '@/components/admin/short-code/ShortCodeField#ShortCodeField' },
+      },
     },
     {
       name: 'description',

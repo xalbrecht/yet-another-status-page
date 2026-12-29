@@ -17,6 +17,8 @@ export const ShortCodeEntries: CollectionConfig = {
     defaultColumns: ['code', 'serviceName', 'action', 'userName', 'createdAt'],
     group: ta('Status'),
     hidden: ({ user }) => !hasRole(user as RoleUser, ROLE_ADMIN),
+    // Die Listenansicht zeigt je Kürzel Träger, Verlauf und Freigabe
+    components: { views: { list: { Component: '@/components/admin/short-code#ShortCodeListAdminView' } } },
   },
   access: { read: adminOnly, create: never, update: never, delete: never },
   fields: [

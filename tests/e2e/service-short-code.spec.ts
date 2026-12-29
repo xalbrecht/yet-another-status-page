@@ -2,7 +2,7 @@ import { expect, type APIRequestContext, type PlaywrightWorkerArgs } from '@play
 import { test } from '../utils/test'
 import { withResetRetry } from '../utils/api-retry'
 import { createArea } from '../utils/areas'
-import { ADMIN_STORAGE_STATE } from '../utils/admin-auth'
+import { ADMIN_STORAGE_STATE, warmUpAdmin } from '../utils/admin-auth'
 
 /**
  * Kürzel am Dienst (Issue #421): Vergeben, Sperren, Freigeben und Rechte über die eigenen Routen.
@@ -165,4 +165,59 @@ test('Produktmanager ändern nur das Kürzel in den eigenen Gruppen', { tag: ['@
     await request.delete(`/api/users/${(await user.json()).doc.id}`)
     await request.delete(`/api/areas/${area}`)
   }
+})
+
+test.describe('Oberfläche', { tag: ['@dienste', '@admin'] }, () => {
+  test.beforeAll(async ({ browser }) => {
+    test.setTimeout(240000)
+    const context = await browser.newContext({ storageState: ADMIN_STORAGE_STATE, baseURL: ORIGIN })
+    await warmUpAdmin(await context.newPage())
+    await context.close()
+  })
+
+  test('Kürzel am Dienst speichern, belegtes melden und über die Liste freigeben', async ({ page, request }) => {
+    const group = await createGroup(request)
+    const first = await createService(request, group)
+    const second = await createService(request, group)
+    const code = newCode()
+    const next = newCode()
+    const field = page.locator('.short-code')
+    const input = field.locator('#short-code-input')
+    const save = field.getByRole('button', { name: /Save short code|Kürzel speichern/ })
+    const confirm = field.getByRole('button', { name: /^(Confirm|Bestätigen)$/ })
+
+    await page.goto(`/admin/collections/services/${first}`)
+    await input.fill(code)
+    await save.click()
+    await expect(field.getByRole('alertdialog')).toContainText(/External systems|Externe Systeme/)
+    await confirm.click()
+    await expect(field.locator('.short-code__history li')).toHaveCount(1)
+    await input.fill(next)
+    await save.click()
+    await confirm.click()
+    await expect(field.locator('.short-code__history li').first()).toContainText(`${code} → ${next}`)
+    expect(await storedCode(request, first)).toBe(next)
+
+    // Das Speichern des Formulars danach lässt das Kürzel stehen
+    await page.locator('#field-name').fill(`Umbenannt ${unique()}`)
+    await page.locator('#action-save').click()
+    await expect(page.locator('.payload-toast-container')).toContainText(/successfully|erfolgreich/i)
+    expect(await storedCode(request, first)).toBe(next)
+
+    await page.goto(`/admin/collections/services/${second}`)
+    await input.fill(code)
+    await save.click()
+    await confirm.click()
+    await expect(field.locator('.short-code__error')).toContainText(/taken|vergeben/)
+
+    await page.goto('/admin/collections/short-code-entries')
+    const item = page.getByTestId(`short-code-${code}`)
+    await item.getByRole('button', { name: /^(Release|Freigeben)$/ }).click()
+    const now = item.getByTestId('short-code-release-confirm')
+    await expect(now).toBeDisabled()
+    await item.locator('input').fill(code)
+    await now.click()
+    await expect(item).toContainText(/Released|Freigegeben/)
+    expect((await assign(request, second, code)).status()).toBe(200)
+  })
 })

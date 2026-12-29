@@ -22,6 +22,7 @@
     "src/collections/Services.ts": ["@dienste", "@statusseite", "@lagebild", "@bericht"],
     "src/collections/ShortCodeEntries.ts": ["@dienste", "@admin"],
     "src/app/api/short-codes/**": ["@dienste"],
+    "src/components/admin/short-code/**": ["@dienste", "@admin"],
     "src/lib/short-code*.ts": ["@dienste", "@schnittstelle"],
     "src/collections/ServiceStatusEvents.ts": ["@statusprotokoll", "@bericht", "@lagebild"],
     "src/collections/Subscribers.ts": ["@abonnenten", "@system"],

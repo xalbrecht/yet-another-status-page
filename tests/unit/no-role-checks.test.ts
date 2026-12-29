@@ -17,6 +17,7 @@ const ADMIN_SHORTCUT_FILES: Record<string, string> = {
   'src/collections/Users.ts': 'Schutz des letzten Admins und der Admin-Konten',
   'src/collections/Roles.ts': 'Rollen definiert nur der Admin',
   'src/collections/Areas.ts': 'Bereiche pflegt nur der Admin',
+  'src/components/admin/short-code/index.tsx': 'Liste der Kürzel mit Freigabe: nur Admin',
   'src/collections/ShortCodeEntries.ts': 'Protokoll der Kürzel liest nur der Admin',
   'src/lib/short-code-store.ts': 'Ein gesperrtes Kürzel gibt nur der Admin frei',
   'src/app/api/short-codes/history/route.ts': 'Verlauf eines Kürzels über alle Dienste nur für Admin',

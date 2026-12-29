@@ -1,5 +1,6 @@
 import type { Payload, Where } from 'payload'
 import { translatorsFor } from '@/lib/i18n/translators'
+import { resolveAudience, type Audience } from '@/lib/audience'
 import { acquireSendLock, type SendLock } from '@/lib/report/export/send-lock'
 import { sendNotificationDraft } from '@/lib/notifications/send-draft'
 import { createMaintenanceNotification, formatScheduleTime, type DeferredNotification } from './notification'
@@ -103,6 +104,7 @@ export async function processDueMaintenances(
           endTimeStr: formatScheduleTime(doc.scheduledEndAt, settings),
           duration: doc.duration ?? undefined,
           message,
+          audience: resolveAudience(doc as Audience),
         })
         const sent = (await deps.sendDraft(payload, notification.id)) as { ok?: boolean } | undefined
         // Abgelehnt (etwa leere Empfängerwahl): Der Entwurf bleibt, die Wartung kommt in die Fehlerliste

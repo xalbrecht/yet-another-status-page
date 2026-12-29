@@ -2,6 +2,8 @@ import type { Payload, PayloadRequest } from 'payload'
 import { translatorsFor } from '@/lib/i18n/translators'
 import { getServerUrl } from '@/lib/utils'
 import { formatNotificationDateTime, resolveDateTimeConfig } from '@/lib/datetime'
+import { draftAudience } from '@/lib/draft-audience'
+import type { ResolvedAudience } from '@/lib/audience'
 
 export function formatScheduleTime(
   date: string | null | undefined,
@@ -26,6 +28,8 @@ export interface DeferredNotification {
   /** Eigener SMS- und ntfy-Text der Aktualisierung (aus einer Vorlage), ersetzt den allgemeinen SMS-Text */
   smsBody?: string
   ntfyBody?: string
+  /** Empfängerwahl der Wartung, falls der Aufrufer sie schon gelesen hat */
+  audience?: ResolvedAudience
 }
 
 // Helper to interpolate template placeholders
@@ -93,9 +97,14 @@ export async function createMaintenanceNotification(payload: Payload, data: Defe
         `${data.message}\n\n${t('notif.maintStart')}: ${data.startTimeStr || t('notif.maintTbd')}\n${data.endTimeStr ? `${t('notif.maintEnd')}: ${data.endTimeStr}\n` : ''}${data.duration ? `${t('notif.maintDuration')}: ${data.duration}\n` : ''}\n${t('notif.viewDetails')}: ${url}`
       : `${t('notif.maintScheduled')}\n\n${t('notif.maintStart')}: ${data.startTimeStr || t('notif.maintTbd')}\n${data.endTimeStr ? `${t('notif.maintEnd')}: ${data.endTimeStr}\n` : ''}${data.duration ? `${t('notif.maintDuration')}: ${data.duration}\n` : ''}\n${t('notif.maintNotify')}\n\n${t('notif.viewDetails')}: ${url}`
 
+  const audience = data.audience ?? (await draftAudience(payload, 'maintenances', data.docId, req))
+
   const notification = await payload.create({
     collection: 'notifications',
     req,
+    // Ohne `req` kommt der Entwurf aus der automatischen Umstellung: Auch mit leer gewordener Auswahl (letzte Gruppe
+    // gelöscht) soll er entstehen. Der Versand lehnt ihn ab.
+    ...(req ? {} : { context: { skipNotificationCreation: true } }),
     data: {
       title: data.isUpdate ? `[${t('notif.maintTag')} ${data.statusLabel}] ${data.title}` : `[${t('notif.maintScheduledTag')}] ${data.title}`,
       relatedMaintenance: typeof data.docId === 'string' ? parseInt(data.docId, 10) : data.docId,
@@ -106,6 +115,7 @@ export async function createMaintenanceNotification(payload: Payload, data: Defe
       emailBody,
       smsBody: data.smsBody?.trim() || smsBody,
       ...(data.ntfyBody?.trim() ? { ntfyBody: data.ntfyBody.trim() } : {}),
+      ...audience,
     },
   })
   return notification

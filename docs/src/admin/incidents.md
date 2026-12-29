@@ -82,6 +82,10 @@ As the incident progresses, add updates to the timeline:
 
 A new notification draft is automatically created for each update.
 
+## Who is notified
+
+Set **Notify** on the incident to choose all subscribers (default) or selected groups and subscribers, see [Choosing who is notified](notifications.md#choosing-who-is-notified). Every notification draft of the incident starts with this setting and can be changed per draft. A later change on the incident applies to new drafts only.
+
 ## Resolving an Incident
 
 1. Open the incident

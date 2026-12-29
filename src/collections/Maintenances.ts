@@ -11,6 +11,8 @@ import { invalidateLagebild } from '@/lib/lagebild-invalidate'
 import { resolveScheduledStatus } from '@/lib/maintenance/schedule'
 import { createMaintenanceNotification, formatScheduleTime, type DeferredNotification } from '@/lib/maintenance/notification'
 
+import { audienceFields, markIndividuals } from './fields/audience'
+
 import type { MaintenanceStatus } from '@/lib/maintenance/schedule'
 export type { MaintenanceStatus }
 
@@ -228,6 +230,7 @@ export const Maintenances: CollectionConfig = {
         },
       ],
     },
+    ...audienceFields(),
     {
       name: 'updates',
       type: 'array',
@@ -303,6 +306,7 @@ export const Maintenances: CollectionConfig = {
     },
   ],
   hooks: {
+    beforeRead: [markIndividuals],
     beforeChange: [
       ({ data, operation, originalDoc, req }) => {
         data = data || {}

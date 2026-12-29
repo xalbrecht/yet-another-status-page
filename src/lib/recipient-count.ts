@@ -1,7 +1,8 @@
-import type { Payload, PayloadRequest } from 'payload'
-import { deliverableSubscribersWhere, groupsForDelivery } from '@/lib/subscriber-filter'
+import type { Payload, PayloadRequest, Where } from 'payload'
+import { resolveAudience, type Audience } from '@/lib/audience'
+import { deliverableSubscribersWhere, groupsForDelivery, notificationRecipientsWhere } from '@/lib/subscriber-filter'
 
-type Draft = { channel?: string | null; relatedIncident?: unknown; relatedMaintenance?: unknown }
+type Draft = Audience & { id?: number | string; channel?: string | null; relatedIncident?: unknown; relatedMaintenance?: unknown }
 
 const idOf = (value: unknown): string => (value === null || value === undefined ? '' : String(typeof value === 'object' ? (value as { id: unknown }).id : value))
 
@@ -18,7 +19,15 @@ function once<T>(cache: Map<string, Promise<unknown>>, key: string, load: () => 
 }
 
 /**
- * Geschätzte Empfängerzahl eines Entwurfs: Abonnenten, deren Wahl zu den Dienstgruppen der Meldung passt.
+ * Die gespeicherte Empfängerwahl eines Entwurfs, an Feldrechten und Hooks vorbei: Wer einzelne Abonnenten nicht sehen
+ * darf, bekommt trotzdem die richtige Zahl. Nur aufrufen, wenn der Zugriff auf den Entwurf schon geprüft ist.
+ */
+export async function storedAudience(payload: Payload, id: number | string, req?: PayloadRequest): Promise<Audience> {
+  return ((await payload.db.findOne({ collection: 'notifications', where: { id: { equals: id } }, req })) ?? {}) as Audience
+}
+
+/**
+ * Geschätzte Empfängerzahl eines Entwurfs: die Abonnenten, die der Versand erreichen würde.
  *
  * Eine Liste mit mehreren Entwürfen ruft den Hook je Entwurf auf. Innerhalb einer Anfrage (`req.context`) wird deshalb
  * jedes Bezugsobjekt nur einmal gelesen und jede Kombination aus Kanal und Gruppenwahl nur einmal gezählt.
@@ -26,10 +35,22 @@ function once<T>(cache: Map<string, Promise<unknown>>, key: string, load: () => 
 export async function estimateRecipients(payload: Payload, draft: Draft, req: PayloadRequest): Promise<number> {
   const cache = memo(req)
   const channel = draft.channel || 'both'
-  const groups = await once(cache, `groups:${idOf(draft.relatedIncident)}:${idOf(draft.relatedMaintenance)}`, () => groupsForDelivery(payload, draft, req))
-  const key = [...new Set(groups)].sort((a, b) => a - b).join(',')
+  let where: (type: 'email' | 'sms') => Promise<Where | null>
+  let key: string
+  if (draft.audience === 'selected') {
+    const chosen = resolveAudience(draft.id === undefined ? draft : await storedAudience(payload, draft.id, req))
+    where = (type) => notificationRecipientsWhere(payload, chosen, type, req)
+    key = `selected:${[...chosen.audienceGroups].sort((a, b) => a - b).join(',')}|${[...chosen.audienceSubscribers].sort((a, b) => a - b).join(',')}`
+  } else {
+    const groups = await once(cache, `groups:${idOf(draft.relatedIncident)}:${idOf(draft.relatedMaintenance)}`, () => groupsForDelivery(payload, draft, req))
+    where = async (type) => deliverableSubscribersWhere(type, groups)
+    key = [...new Set(groups)].sort((a, b) => a - b).join(',')
+  }
   const countOf = async (type: 'email' | 'sms') =>
-    (await once(cache, `count:${type}:${key}`, () => payload.count({ collection: 'subscribers', where: deliverableSubscribersWhere(type, groups), req }))).totalDocs
+    once(cache, `count:${type}:${key}`, async () => {
+      const condition = await where(type)
+      return condition ? (await payload.count({ collection: 'subscribers', where: condition, req })).totalDocs : 0
+    })
   let count = 0
   if (channel === 'email' || channel === 'both') count += await countOf('email')
   if (channel === 'sms' || channel === 'both') count += await countOf('sms')

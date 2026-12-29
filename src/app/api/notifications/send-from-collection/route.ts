@@ -51,6 +51,9 @@ export async function POST(request: NextRequest) {
       if (result.reason === 'already-sent') {
         return NextResponse.json({ error: ta('Notification has already been sent') }, { status: 400 })
       }
+      if (result.reason === 'empty-audience') {
+        return NextResponse.json({ error: ta('Choose at least one group or subscriber, or notify all subscribers.') }, { status: 400 })
+      }
       return NextResponse.json({ error: ta('Notification is currently being processed') }, { status: 400 })
     }
 

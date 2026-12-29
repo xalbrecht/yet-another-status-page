@@ -529,6 +529,16 @@ export interface Notification {
   updateIndex?: number | null;
   channel: 'email' | 'sms' | 'both';
   status: 'draft' | 'scheduled' | 'sent' | 'failed';
+  audience?: ('all' | 'selected') | null;
+  /**
+   * Every subscriber in these groups who may receive notifications
+   */
+  audienceGroups?: (number | SubscriberGroup)[] | null;
+  /**
+   * In addition to the groups. A subscriber chosen twice gets one message
+   */
+  audienceSubscribers?: (number | Subscriber)[] | null;
+  audienceHasIndividuals?: boolean | null;
   /**
    * Subject line for email notifications
    */
@@ -1090,6 +1100,10 @@ export interface NotificationsSelect<T extends boolean = true> {
   updateIndex?: T;
   channel?: T;
   status?: T;
+  audience?: T;
+  audienceGroups?: T;
+  audienceSubscribers?: T;
+  audienceHasIndividuals?: T;
   subject?: T;
   emailBody?: T;
   smsBody?: T;

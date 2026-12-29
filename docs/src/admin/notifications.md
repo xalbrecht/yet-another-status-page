@@ -120,6 +120,19 @@ The field holds only the text. Title, urgency and tags of the push message are n
 
 [Templates](./templates.md) carry an ntfy text as well.
 
+## Choosing who is notified
+
+Every notification has a **Notify** setting:
+
+- **All subscribers** (default): every subscriber who may receive notifications and whose [service group choice](subscribers.md#service-group-choice) fits.
+- **Selected groups and subscribers**: the members of the chosen [subscriber groups](subscribers.md#subscriber-groups) and the subscribers picked one by one. This choice takes precedence over the service group choice. Approval, confirmation and **Active** still apply. A subscriber chosen twice gets one message.
+
+A selection needs at least one group or subscriber. If the last chosen group is deleted, the draft shows 0 recipients and cannot be sent. It is never sent to everyone instead.
+
+Picking individual subscribers needs the right **Subscribers** (`subscribers.manage`). Without it you see a note that individual subscribers are selected, and saving keeps them.
+
+Save a changed selection before sending. Visitors cannot see who is notified.
+
 ## Recipient Count
 
 The notification form shows the estimated recipient count based on:

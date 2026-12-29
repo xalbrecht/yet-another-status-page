@@ -125,7 +125,7 @@ Subscribers do not see these groups and cannot join them. This is different from
 
 Creating, changing and deleting groups needs the right **Subscriber groups** (`subscriber-groups.manage`, by default Admin and Service desk). Seeing and changing the members needs **Subscribers** (`subscribers.manage`, by default Admin only). Give a role both rights if it should fill the groups.
 
-Groups do not change who receives a notification yet.
+Choose a group under **Notify** in a notification, see [Choosing who is notified](notifications.md#choosing-who-is-notified). Deleting a group also removes it from its members and from drafts.
 
 The groups are at `/api/subscriber-groups`, not public.
 

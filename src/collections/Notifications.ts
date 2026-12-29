@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { estimateRecipients } from '@/lib/recipient-count'
+import { audienceFields, markIndividuals } from './fields/audience'
 import { localizedDateAdmin } from '@/lib/localizedDateAdmin'
 import { ta } from '@/lib/i18n/admin'
 import { notificationScopedCreate, notificationScopedRead, notificationScopedWrite } from '@/lib/access'
@@ -37,6 +38,7 @@ export const Notifications: CollectionConfig = {
     delete: notificationScopedWrite(),
   },
   hooks: {
+    beforeRead: [markIndividuals],
     afterRead: [
       async ({ doc, req }) => {
         // Entwürfe und geplante Meldungen: geschätzte Empfängerzahl (je Anfrage nur einmal gezählt, s. recipient-count.ts)
@@ -122,6 +124,7 @@ export const Notifications: CollectionConfig = {
         },
       ],
     },
+    ...audienceFields(),
     {
       name: 'subject',
       type: 'text',

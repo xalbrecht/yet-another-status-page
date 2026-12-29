@@ -1,0 +1,87 @@
+import type { CollectionBeforeReadHook, Field, FieldAccess, Validate } from 'payload'
+import { allowRequest, rightFieldAccess } from '@/lib/access'
+import { audienceIsEmpty, resolveAudience, type Audience } from '@/lib/audience'
+import { ta } from '@/lib/i18n/admin'
+import { can, matrixOfUser } from '@/lib/rights'
+import { rolesOf, type RoleUser } from '@/lib/roles'
+
+/** Die Wahl selbst liest und setzt, wer eine Rolle hat. Besucher erfahren nicht, wer benachrichtigt wird. */
+export const audienceFieldAccess: FieldAccess = ({ req: { user } }) => allowRequest(user) || rolesOf(user as RoleUser).length > 0
+
+/** Einzelne Abonnenten sind Adressen: nur mit dem Recht auf Abonnenten. */
+const individualsAccess = rightFieldAccess('subscribers.manage')
+
+/**
+ * Eine Auswahl braucht mindestens eine Gruppe oder einen Abonnenten. Eigene Umstellungen der Anwendung (Wartung nach
+ * Zeitplan) speichern trotzdem: Die Auswahl kann durch das Löschen der letzten Gruppe leer geworden sein, das darf den
+ * Zeitplan nicht anhalten. Der Versand lehnt sie dann getrennt ab.
+ */
+export const validateAudience: Validate = (value, { siblingData, req }) => {
+  const context = (req?.context ?? {}) as Record<string, unknown>
+  if (context.skipNotificationCreation || context.skipAutoStatusUpdate) return true
+  return audienceIsEmpty({ ...(siblingData as Audience), audience: value as Audience['audience'] })
+    ? ta('Choose at least one group or subscriber, or notify all subscribers.')
+    : true
+}
+
+/**
+ * Merkt vor dem Sperren der Felder, ob einzelne Abonnenten gewählt sind: Wer sie nicht sehen darf, soll wenigstens
+ * wissen, dass die Meldung zusätzlich an sie geht.
+ */
+export const markIndividuals: CollectionBeforeReadHook = ({ doc }) => ({
+  ...doc,
+  audienceHasIndividuals: resolveAudience(doc as Audience).audienceSubscribers.length > 0,
+})
+
+const isSelected = (data: unknown) => (data as Audience | undefined)?.audience === 'selected'
+
+/** „Benachrichtigen“: alle Abonnenten oder gewählte Gruppen und Einzelne. Dazu gehört `markIndividuals` als `beforeRead`. */
+export function audienceFields(): Field[] {
+  const access = { read: audienceFieldAccess, create: audienceFieldAccess, update: audienceFieldAccess }
+  return [
+    {
+      name: 'audience',
+      type: 'select',
+      defaultValue: 'all',
+      label: ta('Notify'),
+      options: [
+        { label: ta('All subscribers'), value: 'all' },
+        { label: ta('Selected groups and subscribers'), value: 'selected' },
+      ],
+      access,
+      validate: validateAudience,
+      admin: { isClearable: false },
+    },
+    {
+      name: 'audienceGroups',
+      type: 'relationship',
+      relationTo: 'subscriber-groups',
+      hasMany: true,
+      label: ta('Subscriber groups'),
+      access,
+      admin: { condition: isSelected, description: ta('Every subscriber in these groups who may receive notifications') },
+    },
+    {
+      name: 'audienceSubscribers',
+      type: 'relationship',
+      relationTo: 'subscribers',
+      hasMany: true,
+      label: ta('Individual subscribers'),
+      access: { read: individualsAccess, create: individualsAccess, update: individualsAccess },
+      admin: { condition: isSelected, description: ta('In addition to the groups. A subscriber chosen twice gets one message') },
+    },
+    {
+      name: 'audienceHasIndividuals',
+      type: 'checkbox',
+      virtual: true,
+      label: ta('Individual subscribers are also selected'),
+      access: { read: audienceFieldAccess },
+      admin: {
+        readOnly: true,
+        // Nur für alle, die die Einzelnen nicht sehen dürfen
+        condition: (data, _siblingData, { user }) =>
+          isSelected(data) && Boolean(data?.audienceHasIndividuals) && !can(user as RoleUser, 'subscribers.manage', matrixOfUser(user)),
+      },
+    },
+  ]
+}

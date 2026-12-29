@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { headers } from 'next/headers'
-import { getPayload } from 'payload'
+import { getPayload, type Where } from 'payload'
 import config from '@payload-config'
-import { deliverableSubscribersWhere, groupsForDelivery } from '@/lib/subscriber-filter'
+import { deliverableSubscribersWhere, notificationRecipientsWhere } from '@/lib/subscriber-filter'
+import { storedAudience } from '@/lib/recipient-count'
 import { requireRight } from '@/lib/route-auth'
 
 export async function GET(request: NextRequest) {
@@ -13,9 +14,9 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url)
     const channel = searchParams.get('channel') || 'both'
 
-    // Mit `notification`: nur Abonnenten, deren Wahl zu den Dienstgruppen dieser Benachrichtigung passt. Gelesen wird
-    // mit den Rechten des Benutzers, ein Entwurf fremder Dienstgruppen ergibt 404.
-    let groups: number[] = []
+    // Mit `notification`: die Abonnenten, die diese Benachrichtigung erreichen würde. Gelesen wird mit den Rechten des
+    // Benutzers, ein Entwurf fremder Dienstgruppen ergibt 404.
+    let where = async (type: 'email' | 'sms') => Promise.resolve<Where | null>(deliverableSubscribersWhere(type))
     const notificationId = searchParams.get('notification')
     if (notificationId) {
       // Kennungen sind ganze Zahlen; alles andere würde erst in der Datenbank scheitern (500)
@@ -31,25 +32,17 @@ export async function GET(request: NextRequest) {
         disableErrors: true,
       })
       if (!notification) return NextResponse.json({ error: 'Notification not found' }, { status: 404 })
-      groups = await groupsForDelivery(payload, notification)
+      // Erst nach der Zugriffsprüfung: die ganze Empfängerwahl, auch Einzelne, die der Benutzer nicht sieht
+      const audience = await storedAudience(payload, notification.id)
+      where = (type) =>
+        notificationRecipientsWhere(payload, { ...audience, relatedIncident: notification.relatedIncident, relatedMaintenance: notification.relatedMaintenance }, type)
     }
 
     let count = 0
-
-    if (channel === 'email' || channel === 'both') {
-      const emailCount = await payload.count({
-        collection: 'subscribers',
-        where: deliverableSubscribersWhere('email', groups),
-      })
-      count += emailCount.totalDocs
-    }
-
-    if (channel === 'sms' || channel === 'both') {
-      const smsCount = await payload.count({
-        collection: 'subscribers',
-        where: deliverableSubscribersWhere('sms', groups),
-      })
-      count += smsCount.totalDocs
+    for (const type of ['email', 'sms'] as const) {
+      if (channel !== type && channel !== 'both') continue
+      const condition = await where(type)
+      if (condition) count += (await payload.count({ collection: 'subscribers', where: condition })).totalDocs
     }
 
     return NextResponse.json({ count })

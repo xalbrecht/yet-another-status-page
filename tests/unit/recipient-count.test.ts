@@ -26,7 +26,14 @@ function fakePayload(groupOfIncident: (id: string) => number) {
       return { totalDocs: text.includes('"in":[7]') ? 7 : text.includes('"in":[8]') ? 8 : 1 }
     },
   }
-  return { payload: payload as unknown as Payload, calls }
+  // Gespeicherte Auswahl je Entwurf: Der Hook liest sie an den Feldrechten vorbei
+  const stored: Record<string, Record<string, unknown>> = {
+    '11': { audience: 'selected', audienceGroups: [7] },
+    '12': { audience: 'selected', audienceGroups: [8] },
+    '13': { audience: 'selected', audienceGroups: [] },
+  }
+  const db = { findOne: async ({ where }: { where: { id: { equals: unknown } } }) => stored[String(where.id.equals)] ?? null }
+  return { payload: { ...payload, db } as unknown as Payload, calls }
 }
 
 const request = (payload: Payload) => ({ payload, context: {} }) as unknown as PayloadRequest
@@ -64,4 +71,13 @@ test('eine neue Anfrage zählt neu', async () => {
   await estimateRecipients(payload, { channel: 'email', relatedIncident: 1 }, request(payload))
   await estimateRecipients(payload, { channel: 'email', relatedIncident: 1 }, request(payload))
   assert.equal(calls.count, 2)
+})
+
+test('mit Auswahl zählt die gespeicherte Wahl, auch wenn der Entwurf die Einzelabonnenten nicht zeigt', async () => {
+  const { payload } = fakePayload(() => 1)
+  const req = request(payload)
+  const of = (id: number) => estimateRecipients(payload, { id, channel: 'email', audience: 'selected', relatedIncident: 1 }, req)
+  assert.equal(await of(11), 7)
+  assert.equal(await of(12), 8)
+  assert.equal(await of(13), 0, 'leere Auswahl zählt niemanden')
 })

@@ -22,7 +22,7 @@ const doc = (extra: Doc = {}): Doc => ({
 })
 
 /** Payload-Attrappe: nur die Aufrufe, die die Umstellung braucht. */
-function setup(docs: Doc[], options: { failUpdateFor?: number; lockHeld?: boolean; failNotification?: boolean; failSend?: boolean } = {}) {
+function setup(docs: Doc[], options: { failUpdateFor?: number; lockHeld?: boolean; failNotification?: boolean; failSend?: boolean; refuseSend?: boolean } = {}) {
   const log: string[] = []
   const updates: Array<{ id: unknown; data: Record<string, unknown>; context: unknown }> = []
   const payload = {
@@ -56,6 +56,7 @@ function setup(docs: Doc[], options: { failUpdateFor?: number; lockHeld?: boolea
     },
     sendDraft: async (_payload, id) => {
       if (options.failSend) throw new Error('Versand fehlgeschlagen')
+      if (options.refuseSend) return { ok: false }
       sent.push(id)
     },
   }
@@ -170,4 +171,11 @@ test('Haken „Meldungsentwurf anlegen“ angehakt oder ohne Wert (ältere Wartu
     assert.equal(t.notifications.length, 1)
     assert.deepEqual(t.sent, [901])
   }
+})
+
+test('lehnt der Versand ab (leere Empfängerwahl), steht die Wartung in der Fehlerliste', async () => {
+  const t = setup([doc()], { refuseSend: true })
+  const result = await processDueMaintenances(t.payload, NOW, t.deps)
+  assert.deepEqual(result.transitioned, [{ id: 1, status: 'in_progress' }])
+  assert.deepEqual(result.notificationFailed, [1])
 })

@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import type { Payload } from 'payload'
-import { deliverableSubscribersWhere, groupsForDelivery, pendingSubscribersWhere } from '@/lib/subscriber-filter'
+import { deliverableSubscribersWhere, groupsForDelivery, notificationRecipientsWhere, pendingSubscribersWhere } from '@/lib/subscriber-filter'
 import { isSmsConfigured, smsSubscriptionProblem } from '@/lib/sms-configured'
 
 test('E-Mail-Abonnenten: aktiv, freigegeben und Adresse bestätigt', () => {
@@ -94,4 +94,19 @@ test('Gruppen der Meldung: Gruppen der Dienste, ohne Bezug leer, unklare Gruppe 
   assert.deepEqual(await groupsForDelivery(fakePayload, {}), [])
   assert.deepEqual(await groupsForDelivery(fakePayload, { relatedIncident: 2 }), [])
   assert.deepEqual(await groupsForDelivery(fakePayload, { relatedIncident: 99 }), [])
+})
+
+test('„alle“ nutzt die Dienstgruppen der Meldung wie bisher', async () => {
+  assert.deepEqual(await notificationRecipientsWhere(fakePayload, { audience: 'all', relatedMaintenance: 3 }, 'email'), deliverableSubscribersWhere('email', [1]))
+  assert.deepEqual(await notificationRecipientsWhere(fakePayload, {}, 'sms'), deliverableSubscribersWhere('sms'))
+})
+
+test('Auswahl hat Vorrang: keine Bedingung zu Dienstgruppen, Zustellbarkeit bleibt', async () => {
+  const where = await notificationRecipientsWhere(fakePayload, { audience: 'selected', audienceGroups: [7], audienceSubscribers: [{ id: 9 }], relatedMaintenance: 3 }, 'email')
+  const base = (deliverableSubscribersWhere('email') as { and: unknown[] }).and
+  assert.deepEqual(where, { and: [...base, { or: [{ groups: { in: [7] } }, { id: { in: [9] } }] }] })
+})
+
+test('leere Auswahl erreicht niemanden', async () => {
+  assert.equal(await notificationRecipientsWhere(fakePayload, { audience: 'selected', audienceGroups: [] }, 'sms'), null)
 })

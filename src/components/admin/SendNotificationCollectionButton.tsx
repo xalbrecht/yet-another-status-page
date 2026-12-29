@@ -3,6 +3,7 @@
 import React, { useState } from 'react'
 import { useDocumentInfo, useField } from '@payloadcms/ui'
 import { useAdminText } from '@/lib/i18n/admin-client'
+import { sameAudience } from '@/lib/audience'
 import './SendNotificationButton.scss'
 
 export const SendNotificationCollectionButton: React.FC = () => {
@@ -18,6 +19,19 @@ export const SendNotificationCollectionButton: React.FC = () => {
   const smsBodyField = useField<string>({ path: 'smsBody' })
 
   const errorMessageField = useField<string>({ path: 'errorMessage' })
+
+  // Gesendet wird der gespeicherte Stand. Eine geänderte, nicht gespeicherte Empfängerwahl sperrt deshalb den Knopf.
+  const audienceField = useField<'all' | 'selected'>({ path: 'audience' })
+  const groupsField = useField<unknown[]>({ path: 'audienceGroups' })
+  const subscribersField = useField<unknown[]>({ path: 'audienceSubscribers' })
+  const unsavedAudience = !sameAudience(
+    { audience: audienceField.value, audienceGroups: groupsField.value, audienceSubscribers: subscribersField.value },
+    {
+      audience: audienceField.initialValue as 'all' | 'selected' | undefined,
+      audienceGroups: groupsField.initialValue as unknown[] | undefined,
+      audienceSubscribers: subscribersField.initialValue as unknown[] | undefined,
+    },
+  )
 
   const status = statusField.value
   const channel = channelField.value
@@ -110,6 +124,10 @@ export const SendNotificationCollectionButton: React.FC = () => {
         </div>
       )}
 
+      {unsavedAudience && (
+        <div className="send-notification-button__warning">{ta('Save the changed recipients before sending.')}</div>
+      )}
+
       {result && (
         <div className={`send-notification-button__result ${result.success ? 'send-notification-button__result--success' : 'send-notification-button__result--error'}`}>
           {result.message}
@@ -120,7 +138,7 @@ export const SendNotificationCollectionButton: React.FC = () => {
         type="button"
         className="send-notification-button__button"
         onClick={handleSend}
-        disabled={sending || (!isDraft && !isFailed) || !hasContent}
+        disabled={sending || (!isDraft && !isFailed) || !hasContent || unsavedAudience}
       >
         {sending ? (
           <>

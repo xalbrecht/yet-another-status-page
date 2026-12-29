@@ -104,7 +104,9 @@ export async function processDueMaintenances(
           duration: doc.duration ?? undefined,
           message,
         })
-        await deps.sendDraft(payload, notification.id)
+        const sent = (await deps.sendDraft(payload, notification.id)) as { ok?: boolean } | undefined
+        // Abgelehnt (etwa leere Empfängerwahl): Der Entwurf bleibt, die Wartung kommt in die Fehlerliste
+        if (sent?.ok === false) result.notificationFailed.push(doc.id)
       } catch (error) {
         console.error(`[Maintenances] Meldung zur Wartung ${doc.id} fehlgeschlagen:`, error)
         result.notificationFailed.push(doc.id)

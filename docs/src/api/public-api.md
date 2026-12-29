@@ -43,7 +43,7 @@ curl https://your-status-page.com/api/v1/status?pretty
         "icon": "Server",
         "status": "degraded",
         "services": [
-          { "slug": "api", "name": "API", "description": null, "status": "degraded", "maintenance": false, "updatedAt": "2026-10-03T08:12:00.000Z" }
+          { "slug": "api", "name": "API", "shortCode": "API1", "description": null, "status": "degraded", "maintenance": false, "updatedAt": "2026-10-03T08:12:00.000Z" }
         ]
       }
     ],
@@ -57,12 +57,31 @@ curl https://your-status-page.com/api/v1/status?pretty
 
 The field `maintenance` of a service is `true` while a maintenance with the status `in_progress` names the service. The `status` of the service does not change because of it.
 
+### Searching services
+
+`/services` and `/status` accept these parameters. All given values must match.
+
+| Parameter | Description |
+|-----------|-------------|
+| `shortCode` | The service with this [short code](../admin/services.md#short-code), 4 characters `A–Z`, `0–9`. Other formats answer `400` |
+| `service` | The service with this slug |
+| `name` | The service with exactly this name |
+| `group` | Services of the group with this name or slug |
+
+```bash
+curl "https://your-status-page.com/api/v1/services?shortCode=MAIL"
+curl "https://your-status-page.com/api/v1/status?group=core"
+```
+
+On `/services` no match gives an empty list. On `/status` the answer keeps its structure and contains only the matching services and their incidents and maintenances; `status` is computed from these services (maintenance mode and `message` apply as always). No match on `/status` answers `404`, so a typo never looks like "operational".
+
 ### `GET /incidents`
 
 | Parameter | Values | Description |
 |-----------|--------|-------------|
 | `status` | `active`, `resolved`, `investigating`, `identified`, `monitoring` | `active` = everything except `resolved` |
 | `service` | service slug | Only incidents affecting this service |
+| `shortCode` | 4 characters `A–Z`, `0–9` | Only incidents affecting the service that carries this short code now |
 | `from`, `to` | ISO 8601 | Created within this window |
 | `page`, `limit` | integers, `page` ≥ 1, `limit` 1 to 100 | Pagination (defaults `1`, `25`). Other values answer `400` |
 
@@ -98,6 +117,7 @@ Incident shape:
 |-----------|--------|-------------|
 | `status` | `active`, `upcoming`, `in_progress`, `completed`, `cancelled` | `active` = `upcoming` + `in_progress` |
 | `service` | service slug | Only maintenances affecting this service |
+| `shortCode` | 4 characters `A–Z`, `0–9` | Only maintenances affecting the service that carries this short code now |
 | `from` | ISO 8601 | Maintenances that end (or start) at or after this time |
 | `to` | ISO 8601 | Maintenances that start at or before this time |
 | `page`, `limit` | integers, `page` ≥ 1, `limit` 1 to 100 | Pagination (defaults `1`, `25`). Other values answer `400` |
@@ -136,10 +156,12 @@ Maintenance shape:
 
 ### `GET /services`
 
+`shortCode` is `null` for a service without one. The entries of `affectedServices` in incidents and maintenances carry it too.
+
 ```json
 {
   "data": [
-    { "slug": "api", "name": "API", "description": null, "status": "operational", "maintenance": false, "group": { "slug": "core", "name": "Core" }, "updatedAt": "2026-10-03T08:12:00.000Z" }
+    { "slug": "api", "name": "API", "shortCode": "API1", "description": null, "status": "operational", "maintenance": false, "group": { "slug": "core", "name": "Core" }, "updatedAt": "2026-10-03T08:12:00.000Z" }
   ]
 }
 ```

@@ -67,6 +67,7 @@ Admins have no scope: the rules above never restrict them.
 | Status log (read) | `statuslog.read` | yes | no | yes, scope |
 | Services and service groups: read all (without the right, visitors read only active services and groups with an active service) | `services.read` | yes | yes | yes |
 | Services and service groups: change | `services.write` | yes | no | no |
+| Short code of services (see [Short Code](./services.md#short-code)) | `services.shortcode.write` | yes | no | yes, scope |
 | Subscribers | `subscribers.manage` | yes | no | no |
 | Subscriber groups: create, change, delete (members need `subscribers.manage`) | `subscriber-groups.manage` | yes | yes | no |
 | Users | `users.manage` | yes | own record only | own record only |

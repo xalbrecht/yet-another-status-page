@@ -25,7 +25,7 @@ async function create(request: APIRequestContext, path: string, data: Record<str
 const group = async (request: APIRequestContext) => (await create(request, '/api/subscriber-groups', { name: `Vorwahl ${unique()}` })).id
 
 const subscriber = async (request: APIRequestContext) =>
-  (await create(request, '/api/subscribers', { type: 'email', email: `vorwahl-${unique()}@example.test`, active: true, verified: true, addressConfirmed: true })).id
+  (await create(request, '/api/subscribers', { type: 'email', email: `vorwahl-${unique()}@example.test`, active: false })).id
 
 const template = async (request: APIRequestContext, kind: 'incident' | 'maintenance', audience: Record<string, unknown>) =>
   (await create(request, '/api/message-templates', {

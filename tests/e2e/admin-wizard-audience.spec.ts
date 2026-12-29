@@ -100,7 +100,7 @@ test.describe('Admin: Empfänger im Assistenten', { tag: ['@admin', '@stoerungen
     const serviceGroup = await createServiceGroup({ name: `Wahl D Gruppe ${id}`, icon: 'Server' })
     await createService({ name: `Wahl D Dienst ${id}`, group: serviceGroup.id })
     const address = `wahl-geheim-${id}@example.test`
-    const single = await create(request, '/api/subscribers', { type: 'email', email: address, active: true, verified: true, addressConfirmed: true })
+    const single = await create(request, '/api/subscribers', { type: 'email', email: address, active: false })
     const template = await create(request, '/api/message-templates', {
       name: `Wahl D Vorlage ${id}`, kind: 'incident', status: 'investigating', impact: 'partial', title: `Titel ${id}`, body: 'Text', audience: 'selected', audienceSubscribers: [single.id],
     })

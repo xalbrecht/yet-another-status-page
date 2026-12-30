@@ -42,6 +42,8 @@ If you keep ready-made texts as [templates](./templates.md), use the button **Cr
 
 Enable automatic status transitions:
 
+Both switches are in the section **More options** (Weitere Optionen) at the end of the form.
+
 - **Auto-start on schedule** - Automatically changes to "In Progress" when the scheduled start time is reached
 - **Auto-complete on schedule** - Automatically changes to "Completed" when the scheduled end time is reached
 
@@ -76,7 +78,7 @@ A new notification draft is automatically created for each update.
 
 ## Who is notified
 
-Set **Notify** on the maintenance to choose all subscribers (default) or selected groups and subscribers, see [Choosing who is notified](notifications.md#choosing-who-is-notified). Every notification draft of the maintenance starts with this setting, also the ones created when the schedule starts or completes it. A later change on the maintenance applies to new drafts only.
+Set **Notify** on the maintenance to choose all subscribers (default) or selected groups and subscribers, see [Choosing who is notified](notifications.md#choosing-who-is-notified). Every notification draft of the maintenance starts with this setting, also the ones created when the schedule starts or completes it. A later change on the maintenance applies to new drafts only. The field is in the section **More options** (Weitere Optionen) at the end of the form, whose header shows when a choice is set.
 
 If the last chosen group is deleted, the schedule still starts and completes the maintenance. The draft stays with 0 recipients and is not sent.
 

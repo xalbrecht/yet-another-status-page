@@ -12,6 +12,7 @@ import { affectedServicesFilterOptions, validateAffectedServices } from '@/lib/a
 import { syncServiceStatusesFromIncidents, uniqueServiceIds } from '@/lib/service-status-sync'
 import { draftAudience } from '@/lib/draft-audience'
 import { addTemplateIndividuals, audienceFields, keepIndividualsOnDuplicate, markIndividuals, rememberDuplicateSource } from './fields/audience'
+import { moreOptions } from './fields/moreOptions'
 
 const incidentFieldAccess = rightFieldAccess('incidents.write')
 
@@ -183,6 +184,7 @@ export const Incidents: CollectionConfig = {
       admin: {
         position: 'sidebar',
         description: ta('Auto-generated short ID for permalinks'),
+        condition: (data) => Boolean(data?.id),
         readOnly: true,
       },
     },
@@ -197,6 +199,7 @@ export const Incidents: CollectionConfig = {
       admin: {
         position: 'sidebar',
         description: ta('Automatically synced from the latest update'),
+        components: { Field: '@/components/admin/IncidentStatusField#IncidentStatusField' },
         readOnly: true,
       },
     },
@@ -208,6 +211,7 @@ export const Incidents: CollectionConfig = {
       admin: localizedDateAdmin({
         position: 'sidebar',
         description: ta('When the incident was resolved'),
+        condition: (data) => Boolean((data as { id?: number | string } | undefined)?.id),
         readOnly: true,
       }),
     },
@@ -258,7 +262,6 @@ export const Incidents: CollectionConfig = {
         ),
       },
     },
-    ...audienceFields(),
     {
       name: 'updates',
       type: 'array',
@@ -365,6 +368,7 @@ export const Incidents: CollectionConfig = {
         },
       ],
     },
+    moreOptions([...audienceFields()]),
   ],
   hooks: {
     beforeOperation: [rememberDuplicateSource],

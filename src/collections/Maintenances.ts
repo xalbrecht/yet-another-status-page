@@ -13,6 +13,7 @@ import { resolveScheduledStatus } from '@/lib/maintenance/schedule'
 import { createMaintenanceNotification, formatScheduleTime, type DeferredNotification } from '@/lib/maintenance/notification'
 
 import { addTemplateIndividuals, audienceFields, keepIndividualsOnDuplicate, markIndividuals, rememberDuplicateSource } from './fields/audience'
+import { moreOptions } from './fields/moreOptions'
 
 import type { MaintenanceStatus } from '@/lib/maintenance/schedule'
 export type { MaintenanceStatus }
@@ -80,6 +81,7 @@ export const Maintenances: CollectionConfig = {
       admin: {
         position: 'sidebar',
         description: ta('Auto-generated short ID for permalinks'),
+        condition: (data) => Boolean(data?.id),
         readOnly: true,
       },
     },
@@ -207,32 +209,6 @@ export const Maintenances: CollectionConfig = {
       },
     },
     {
-      type: 'row',
-      fields: [
-        {
-          name: 'autoStartOnSchedule',
-          type: 'checkbox',
-          defaultValue: true,
-          label: ta('Auto-start on schedule'),
-          admin: {
-            description: ta('Sets "In Progress" when the start time is reached and notifies the subscribers right away'),
-            width: '50%',
-          },
-        },
-        {
-          name: 'autoCompleteOnSchedule',
-          type: 'checkbox',
-          defaultValue: true,
-          label: ta('Auto-complete on schedule'),
-          admin: {
-            description: ta('Sets "Completed" when the end time is reached and notifies the subscribers right away'),
-            width: '50%',
-          },
-        },
-      ],
-    },
-    ...audienceFields(),
-    {
       name: 'updates',
       type: 'array',
       label: ta('Updates'),
@@ -305,6 +281,34 @@ export const Maintenances: CollectionConfig = {
         },
       ],
     },
+    moreOptions([
+      ...audienceFields(),
+      {
+        type: 'row',
+        fields: [
+          {
+            name: 'autoStartOnSchedule',
+            type: 'checkbox',
+            defaultValue: true,
+            label: ta('Auto-start on schedule'),
+            admin: {
+              description: ta('Sets "In Progress" when the start time is reached and notifies the subscribers right away'),
+              width: '50%',
+            },
+          },
+          {
+            name: 'autoCompleteOnSchedule',
+            type: 'checkbox',
+            defaultValue: true,
+            label: ta('Auto-complete on schedule'),
+            admin: {
+              description: ta('Sets "Completed" when the end time is reached and notifies the subscribers right away'),
+              width: '50%',
+            },
+          },
+        ],
+      },
+    ]),
   ],
   hooks: {
     beforeOperation: [rememberDuplicateSource],

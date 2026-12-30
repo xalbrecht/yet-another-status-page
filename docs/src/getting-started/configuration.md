@@ -216,7 +216,7 @@ Access **Configuration → Site Settings** (Konfiguration → Website-Einstellun
 
 **Accent Color** (Akzentfarbe) and **Accent Color (dark mode)** (Akzentfarbe, dunkles Design) set the color of links and buttons on the public pages, as a hex value such as `#2563eb`. Text on buttons turns black or white, whichever is readable. With the default values (`#2b303b` and `#eeeff1`) the page looks as before. The admin keeps its own colors.
 
-**Custom CSS** (Eigenes CSS) is added to every public page after the built-in styles. Colors are CSS variables, for example `:root { --status-operational: 160 84% 39%; }`. The demo mode ignores this field. Everyone with the right to manage the site settings can change what visitors see with it.
+**Custom CSS** (Eigenes CSS) is added to every public page after the built-in styles. Colors are CSS variables, for example `:root { --status-operational: 160 84% 39%; }`. A `:root` rule applies to both modes, add a `.dark { … }` rule for a separate dark value. `@import` only works with the default accent colors, because it has to precede all other rules. The demo mode ignores this field. Everyone with the right to manage the site settings can change what visitors see with it.
 
 #### Status message
 

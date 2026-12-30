@@ -35,6 +35,14 @@ test.describe('Akzentfarbe und eigenes CSS', { tag: ['@public', '@system'] }, ()
     expect(primary).toBe('221 83% 53%')
   })
 
+  test('auch die 404-Seite unbekannter Adressen bekommt Farbe und CSS', async ({ page }) => {
+    await updateSettings({ ...DEFAULTS, accentColor: '#2563eb', customCss: 'body{outline:3px solid rgb(1,2,3)}' })
+    const response = await page.goto('/gibt-es-nicht/auch-nicht')
+    expect(response?.status()).toBe(404)
+    await expect(page.locator('body')).toHaveCSS('outline-color', 'rgb(1, 2, 3)')
+    await expect.poll(() => page.locator('style#site-theme').innerHTML()).toContain('--primary:221 83% 53%')
+  })
+
   test('die helle Akzentfarbe ändert das dunkle Design nicht', async ({ page }) => {
     await updateSettings({ ...DEFAULTS, accentColor: '#2563eb' })
     await page.emulateMedia({ colorScheme: 'dark' })

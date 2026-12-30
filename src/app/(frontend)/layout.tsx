@@ -1,8 +1,7 @@
 import { ViewTransition } from 'react'
 import { inter } from '@/lib/fonts'
 import { getSettings } from '@/lib/payload'
-import { isDemoMode } from '@/lib/demo'
-import { buildThemeCss } from '@/lib/theme'
+import { SiteTheme } from '@/components/SiteTheme'
 import { getMediaUrl } from '@/lib/utils'
 import { indexingAllowed } from '@/lib/robots'
 import { ThemeProvider } from '@/components/theme-provider'
@@ -65,13 +64,11 @@ export default async function FrontendLayout({
 }) {
   const { lang, dictionary } = getTranslators()
   const settings = await getSettings()
-  // In der Demo kann sich jeder anmelden, eigenes CSS für Besucher wirkt dort deshalb nicht
-  const themeCss = buildThemeCss(isDemoMode() ? { ...settings, customCss: null } : settings)
   const helpAvailable = visiblePages(await loadHelpIndex(lang), 'public', { kind: 'anon' }).length > 0
   return (
     <html lang={lang} className={inter.variable} suppressHydrationWarning>
       <body>
-        {themeCss && <style id="site-theme" dangerouslySetInnerHTML={{ __html: themeCss }} />}
+        <SiteTheme settings={settings} />
         <I18nProvider dictionary={dictionary}>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
             <HelpAvailableProvider available={helpAvailable}>

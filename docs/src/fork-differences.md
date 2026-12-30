@@ -1,6 +1,6 @@
 # Fork und Original
 
-Stand 29.12.2026. Diese Seite beschreibt in großen Blöcken, was dieser Fork gegenüber dem Original
+Stand 30.12.2026. Diese Seite beschreibt in großen Blöcken, was dieser Fork gegenüber dem Original
 ([Hostzero-GmbH/yet-another-status-page](https://github.com/Hostzero-GmbH/yet-another-status-page))
 erweitert. Einzelheiten stehen in den Seiten des Admin-Handbuchs.
 
@@ -15,7 +15,7 @@ Rechtesystem sowie eine vollständig deutsche Oberfläche.
 | Merkmal | Original | Fork |
 |---|---|---|
 | Basis | Version 1.0.0 (20.12.2026) | abgezweigt von Version 0.6.0, die Änderungen aus 0.7.0 sind einzeln übernommen, zu 1.0.0 siehe unten |
-| Umfang der Änderungen | – | rund 760 Dateien, etwa 71.000 Zeilen hinzugefügt |
+| Umfang der Änderungen | – | rund 730 Dateien, etwa 61.500 Zeilen hinzugefügt (gemessen ab Version 0.6.0) |
 | Datenbankmigrationen | 12 | 63 |
 | Browser-Tests (E2E), Dateien | 16 | 75 |
 | Einheitstests, Dateien | 17 | 181 |
@@ -59,7 +59,7 @@ Im Original nicht vorhanden. Der Bericht beantwortet die Frage, wie verfügbar e
 - **Assistent für Störungen und Wartungen:** führt Schritt für Schritt durch die Meldung und bietet nur aktive Dienste an.
 - **Vorlagen für Meldungen:** Textbausteine für neue Meldungen und für Updates. Die Standardtexte sind als Vorlagen übernommen.
 - **Entwurf der Benachrichtigung:** Mit der Meldung entsteht auf Wunsch ein Entwurf für E-Mail, SMS und Push-Nachricht. Er ist im Formular sichtbar und lässt sich dort prüfen und senden.
-- **Wartung nach Zeitplan:** Wartungen wechseln ihren Zustand zum geplanten Zeitpunkt. Der Fork speichert die Art der Wartung.
+- **Art der Wartung:** Der Fork speichert die Art der Wartung. Den Zustandswechsel zum geplanten Zeitpunkt hat auch das Original.
 - **Zustand vor der Störung merken:** Bei der Behebung bietet das System an, den früheren Zustand wiederherzustellen.
 - **Grund bei abgelehntem Löschen:** Die Oberfläche nennt den Grund, zum Beispiel bei einer Gruppe mit Diensten.
 

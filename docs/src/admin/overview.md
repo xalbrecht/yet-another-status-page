@@ -56,7 +56,7 @@ The group is closed by default.
 
 ### Configuration
 
-- **Site Settings** - Tabs General (name, SEO), Start page (situation overview, boxes), Refresh, Appearance (logo, legend, accent color, custom CSS), Localization and Help (contacts)
+- **Site Settings** - Tabs General (name, SEO), Start page (situation overview, boxes), Refresh, Appearance (logo, legend, accent color, custom CSS, status labels), Localization and Help (contacts)
 - **Email Settings** - SMTP configuration and email subscriptions
 - **SMS Settings** - Twilio configuration, SMS subscriptions, and message templates
 - **Ticker** - Moving text band and environment label, see [Ticker and Environment Label](./ticker.md)

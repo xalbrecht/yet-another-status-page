@@ -31,6 +31,8 @@ export const GET = handle(async (request) => {
     period,
     parseBarHours(settings.lagebildBarHours),
     cacheMinutesSetting(settings),
+    // Gehören zum Schlüssel des Zwischenspeichers, die Antwort enthält keine Statusnamen
+    settings.statusLabels,
   )
   const { groups, services } = await findServicesAndGroups()
   return json(request, { data: serializeAvailability(loaded.data, loaded.computedAt, groups, services) })

@@ -1,4 +1,5 @@
 import type { Payload, Where } from 'payload'
+import { applyStatusLabels } from '@/core/labels'
 import { translatorsFor } from '@/lib/i18n/translators'
 import { resolveAudience, type Audience } from '@/lib/audience'
 import { acquireSendLock, type SendLock } from '@/lib/report/export/send-lock'
@@ -71,8 +72,8 @@ export async function processDueMaintenances(
       pagination: false,
       context: CONTEXT,
     })
-    const { t } = translatorsFor()
     const settings = await payload.findGlobal({ slug: 'settings' })
+    const { t } = applyStatusLabels(translatorsFor(), settings.statusLabels)
 
     for (const doc of candidates.docs) {
       // Der Zustand wurde eben frisch gelesen: gilt der Übergang noch?

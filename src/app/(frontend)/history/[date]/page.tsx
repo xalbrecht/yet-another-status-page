@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { TickerBar } from '@/components/ticker/TickerBar'
-import { getTranslators } from '@/lib/i18n/server'
+import { getPublicTranslators } from '@/lib/i18n/public'
 import { notFound, redirect } from 'next/navigation'
 import Link from 'next/link'
 import { ChevronLeft, ChevronRight, Calendar } from 'lucide-react'
@@ -37,7 +37,7 @@ interface PageProps {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { t } = getTranslators()
+  const { t } = await getPublicTranslators()
   const { date: dateSlug } = await params
   const settings = await getSettings()
   const dt = resolveDateTimeConfig(settings)
@@ -159,7 +159,7 @@ async function getWeekData(dateSlug: string) {
 }
 
 export default async function WeekPage({ params }: PageProps) {
-  const { t, tf } = getTranslators()
+  const { t, tf } = await getPublicTranslators()
   const { date: dateSlug } = await params
   const data = await getWeekData(dateSlug)
 

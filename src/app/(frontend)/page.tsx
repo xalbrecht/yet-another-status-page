@@ -9,6 +9,7 @@ import { cn, getMediaUrl } from '@/lib/utils'
 import { Header } from '@/components/status/Header'
 import { Footer } from '@/components/status/Footer'
 import { translatorsFor } from '@/lib/i18n/server'
+import { getPublicTranslators } from '@/lib/i18n/public'
 import { countMaintenanceServices, maintenanceBarText, maintenanceNoticeTextFor, noticeMaintenanceWhere, toNoticeMaintenance } from '@/lib/maintenance-notice'
 import { Subscribe } from '@/components/status/SubscribeDialog'
 import { LoginButton } from '@/components/status/LoginButton'
@@ -70,7 +71,7 @@ export async function generateMetadata(): Promise<Metadata> {
 async function getStatusData(requestedPeriod: unknown, requestedBar: unknown) {
   const payload = await getCachedPayload()
   const [settings, statusMessage] = await Promise.all([getSettings(), getStatusMessage()])
-  const { t, tf, lang } = translatorsFor()
+  const { t, tf, lang } = await getPublicTranslators()
   const dt = resolveDateTimeConfig(settings)
 
   const serviceGroups = await payload.find({
@@ -242,7 +243,7 @@ async function getStatusData(requestedPeriod: unknown, requestedBar: unknown) {
   // Zeitraum des Balkens: Vorgabe aus den Einstellungen, der Besucher überschreibt sie mit ?balken=<Stunden>
   const defaultBarHours = parseBarHours(settings.lagebildBarHours)
   const barHours: BarHours = parseBarHours(requestedBar, defaultBarHours)
-  const loaded = lagebildVariant === 'off' ? null : await loadLagebildCached(lang, dt, periodDays, barHours, cacheMinutesSetting(settings))
+  const loaded = lagebildVariant === 'off' ? null : await loadLagebildCached(lang, dt, periodDays, barHours, cacheMinutesSetting(settings), settings.statusLabels)
   const lagebild = loaded?.data ?? null
   // Stand der Seite: Beginn der Berechnung des Lagebilds, ohne Lagebild der Aufruf. Banner, Dienste und Meldungen werden bei
   // jedem Aufruf frisch gelesen: gleich alt oder neuer, bis auf die Dauer des Aufrufs (Millisekunden bis wenige Sekunden).
@@ -325,7 +326,7 @@ export default async function StatusPage({
     defaultPeriodDays,
     defaultBarHours,
   } = await getStatusData(rueckschau, balken)
-  const { t, tf } = translatorsFor()
+  const { t, tf } = await getPublicTranslators()
   const initialGroup = typeof gruppe === 'string' ? gruppe : null
   // Die rechte Spalte gibt es nur mit Lagebild und Boxen (Issue #349)
   const legendVariant = legendFor(settings, 'home', Boolean(boxes))

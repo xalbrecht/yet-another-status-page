@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { applyStatusLabels } from '@/core/labels'
 import { translatorsFor } from '@/lib/i18n/translators'
 import { generateShortId } from '@/lib/shortId'
 import { groupScopedRead, groupScopedWrite, rightAccess, rightFieldAccess } from '@/lib/access'
@@ -397,7 +398,7 @@ export const Maintenances: CollectionConfig = {
         }
 
         const settings = await req.payload.findGlobal({ slug: 'settings' })
-        const { t } = translatorsFor()
+        const { t } = applyStatusLabels(translatorsFor(), settings.statusLabels)
         const statusLabels: Record<string, string> = {
           upcoming: t('maintenance.upcoming'),
           in_progress: t('maintenance.in_progress'),

@@ -1480,6 +1480,31 @@ export interface Setting {
    */
   customCss?: string | null;
   /**
+   * Own names for the states on public pages and in notifications. Leave a field empty to use the text of the language file. Sentences such as the banner keep their own text.
+   */
+  statusLabels?: {
+    service?: {
+      operational?: string | null;
+      degraded?: string | null;
+      partial?: string | null;
+      major?: string | null;
+      maintenance?: string | null;
+    };
+    incident?: {
+      investigating?: string | null;
+      identified?: string | null;
+      monitoring?: string | null;
+      resolved?: string | null;
+      ongoing?: string | null;
+    };
+    maintenance?: {
+      upcoming?: string | null;
+      in_progress?: string | null;
+      completed?: string | null;
+      cancelled?: string | null;
+    };
+  };
+  /**
    * The legend explains the levels of a disruption. "Card below the banner" shows all levels with their explanation. "Names visible, explanation collapsible" needs little space and opens the explanation with a button. "Box in the right column" only exists on the start page with a situation overview. Everywhere else the card is shown.
    */
   legendPlacement?: ('card' | 'compact' | 'side') | null;
@@ -1827,6 +1852,36 @@ export interface SettingsSelect<T extends boolean = true> {
   accentColor?: T;
   accentColorDark?: T;
   customCss?: T;
+  statusLabels?:
+    | T
+    | {
+        service?:
+          | T
+          | {
+              operational?: T;
+              degraded?: T;
+              partial?: T;
+              major?: T;
+              maintenance?: T;
+            };
+        incident?:
+          | T
+          | {
+              investigating?: T;
+              identified?: T;
+              monitoring?: T;
+              resolved?: T;
+              ongoing?: T;
+            };
+        maintenance?:
+          | T
+          | {
+              upcoming?: T;
+              in_progress?: T;
+              completed?: T;
+              cancelled?: T;
+            };
+      };
   legendPlacement?: T;
   legendOnHome?: T;
   legendOnIncident?: T;

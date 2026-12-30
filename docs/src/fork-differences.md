@@ -133,6 +133,7 @@ Verglichen am 28.12.2026.
 | Schalter für die Indexierung durch Suchmaschinen | übernommen, `robots.txt` sperrt im Fork das Abrufen nicht |
 | Empfänger je Meldung wählen (Abonnentengruppen) | eigene Lösung nach dem Vorbild des Originals. Die Dienstgruppenwahl der Abonnenten heißt im Fork `serviceGroups` |
 | Akzentfarbe und eigenes CSS | übernommen, das CSS in einem Textfeld statt im Code-Editor, der von einem fremden Server geladen würde. Die helle Akzentfarbe gilt nur im hellen Design, im Original auch im dunklen |
+| Statusnamen umbenennen („Status Labels“) | übernommen. Im Fork haben die Felder keinen Vorgabewert, ein leeres Feld zeigt den Text der Sprachdatei |
 | Öffentliche Seiten aus Blöcken | fehlt |
 | Vereinfachte Formulare für Störung und Wartung | nicht übernommen, der Fork hat den Assistenten |
 

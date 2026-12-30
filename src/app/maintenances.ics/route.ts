@@ -2,7 +2,7 @@ import { getCachedPayload, getSettings } from '@/lib/payload'
 import { ACTIVE_MAINTENANCE_WHERE } from '@/delivery/api/v1/queries'
 import { renderIcs } from '@/delivery/feeds/ical'
 import { handle, text } from '@/delivery/api/v1/respond'
-import { getTranslators } from '@/lib/i18n/server'
+import { getPublicTranslators } from '@/lib/i18n/public'
 import { robotsHeaders } from '@/lib/robots'
 
 export const dynamic = 'force-dynamic'
@@ -24,6 +24,6 @@ export const GET = handle(async (request) => {
     }),
   ])
 
-  const { t } = getTranslators()
+  const { t } = await getPublicTranslators()
   return text(request, renderIcs(settings.siteName, maintenances.docs, t), 'text/calendar; charset=utf-8', 'public, max-age=300', robotsHeaders(settings))
 })

@@ -62,6 +62,7 @@ import * as migration_20261229_400000_incident_maintenance_audience from './2026
 import * as migration_20261229_500000_template_audience from './20261229_500000_template_audience';
 import * as migration_20261229_600000_service_short_code from './20261229_600000_service_short_code';
 import * as migration_20261230_100000_settings_theme from './20261230_100000_settings_theme';
+import * as migration_20261230_200000_settings_status_labels from './20261230_200000_settings_status_labels';
 
 export const migrations = [
   {
@@ -383,5 +384,10 @@ export const migrations = [
     up: migration_20261230_100000_settings_theme.up,
     down: migration_20261230_100000_settings_theme.down,
     name: '20261230_100000_settings_theme',
+  },
+  {
+    up: migration_20261230_200000_settings_status_labels.up,
+    down: migration_20261230_200000_settings_status_labels.down,
+    name: '20261230_200000_settings_status_labels',
   },
 ];

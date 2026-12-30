@@ -135,7 +135,12 @@ test.describe('Subscriber approval and confirmation', { tag: ['@admin', '@abonne
     const before = await (await request.get(`/api/subscribers/${subscriber.id}`)).json()
     expect(before.addressConfirmed).toBe(false)
 
-    await page.getByRole('button', { name: /^(Confirm|Bestätigen)$/ }).click()
+    // Erst klicken, wenn React den Knopf übernommen hat: Vorher geht der Klick verloren (Issue #462)
+    const confirm = page.getByRole('button', { name: /^(Confirm|Bestätigen)$/ })
+    await expect
+      .poll(() => confirm.evaluate((node) => Object.keys(node).some((key) => key.startsWith('__reactProps'))), { timeout: 60_000 })
+      .toBe(true)
+    await confirm.click()
     await expect(page.getByRole('heading', { name: /Address confirmed|Adresse bestätigt/ })).toBeVisible({ timeout: 30_000 })
 
     await page.goto(`/confirm/${subscriber.verificationToken}`)

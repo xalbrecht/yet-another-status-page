@@ -212,6 +212,9 @@ test.describe('Laufband auf der Statusseite', { tag: ['@public', '@laufband'] },
   test('Kennzeichnung steht über dem Laufband', async ({ page }) => {
     await updateTicker(on({ environment: 'test' }))
     await page.goto('/')
+    // Bis die Seite den Ladeplatzhalter ersetzt hat, steht das Laufband unsichtbar im Dokument (Issue #462)
+    await expect(env(page)).toBeVisible()
+    await expect(ticker(page)).toBeVisible()
     const envBox = await env(page).boundingBox()
     const tickerBox = await ticker(page).boundingBox()
     expect(envBox && tickerBox && envBox.y + envBox.height <= tickerBox.y + 1).toBe(true)

@@ -86,7 +86,7 @@ test('preferencesUrl erzeugt den Link „Auswahl ändern“, ohne die Option feh
 
 test('der Link „Auswahl ändern“ erscheint auf Deutsch in der Mail', () => {
   const html = generateEmailHtml({ ...base, preferencesUrl: 'https://status.example/subscription/abc', language: 'de' })
-  assert.ok(html.includes('>Auswahl der Dienstgruppen ändern</a>'))
+  assert.ok(html.includes('>Auswahl der Servicegruppen ändern</a>'))
 })
 
 test('der Text-Teil ohne eigenen Text enthält kein CSS, aber den lesbaren Inhalt', () => {

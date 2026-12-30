@@ -14,7 +14,7 @@ Prüfen Sie den Spam-Ordner und die Schreibweise der Adresse. Melden Sie sich da
 
 ## Kann ich nur Meldungen zu bestimmten Diensten bekommen?
 
-Ja. Beim Anmelden und später über den Link „Auswahl ändern“ in jeder Mail lassen sich einzelne Dienstgruppen wählen.
+Ja. Beim Anmelden und später über den Link „Auswahl ändern“ in jeder Mail lassen sich einzelne Servicegruppen wählen.
 
 ## Wie melde ich mich ab?
 

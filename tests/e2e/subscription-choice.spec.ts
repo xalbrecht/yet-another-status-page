@@ -119,7 +119,7 @@ test.describe('Seite „Auswahl ändern“', { tag: ['@public', '@abonnenten'] }
   test('zeigt „alle Dienstgruppen“, speichert die Auswahl und bestätigt', async ({ page, request }) => {
     const sub = await fresh()
     await page.goto(`/subscription/${sub.unsubscribeToken}`)
-    const all = page.getByLabel(/All service groups|Alle Dienstgruppen/i)
+    const all = page.getByLabel(/All service groups|Alle Servicegruppen/i)
     await expect(all).toBeChecked()
     // Hydrierung abwarten, sonst löst das Umschalten nichts aus
     await page.waitForFunction(() => Object.keys(document.querySelector('input[type="checkbox"]') ?? {}).some((k) => k.startsWith('__reactProps')))
@@ -142,7 +142,7 @@ test.describe('Seite „Auswahl ändern“', { tag: ['@public', '@abonnenten'] }
     const sub = await fresh()
     expect((await request.put(`/api/subscription/${sub.unsubscribeToken}`, { data: { allGroups: false, groups: [groupB] } })).status()).toBe(200)
     await page.goto(`/subscription/${sub.unsubscribeToken}`)
-    await expect(page.getByLabel(/All service groups|Alle Dienstgruppen/i)).not.toBeChecked()
+    await expect(page.getByLabel(/All service groups|Alle Servicegruppen/i)).not.toBeChecked()
     await expect(page.getByLabel(nameB)).toBeChecked()
     await expect(page.getByLabel(nameA)).not.toBeChecked()
   })
@@ -159,6 +159,6 @@ test.describe('Seite „Auswahl ändern“', { tag: ['@public', '@abonnenten'] }
     await page.goto(`/subscription/${sub.unsubscribeToken}`)
     await expect(page.getByRole('heading', { name: /Unsubscribed|Abgemeldet/i })).toBeVisible()
     await expect(page.getByRole('button', { name: /Save selection|Auswahl speichern/i })).toHaveCount(0)
-    await expect(page.getByLabel(/All service groups|Alle Dienstgruppen/i)).toHaveCount(0)
+    await expect(page.getByLabel(/All service groups|Alle Servicegruppen/i)).toHaveCount(0)
   })
 })

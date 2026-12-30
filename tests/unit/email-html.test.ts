@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { buildMailMessage, buildSubscriptionRequestMail, generateEmailHtml } from '@/lib/email'
+import { buildMailMessage, buildSubscriptionRequestMail, generateEmailHtml } from '@/delivery/email'
 import type { EmailSetting } from '@/payload-types'
 
 const hostile = '<script>alert(1)</script> & "x"'

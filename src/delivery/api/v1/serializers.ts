@@ -1,7 +1,7 @@
 import type { Incident, Maintenance, Service, ServiceGroup } from '@/payload-types'
 import { lexicalToHtml, lexicalToText } from '@/lib/lexical'
 import { getServerUrl } from '@/lib/utils'
-import { computeOverallStatus } from '@/lib/status-data'
+import { computeOverallStatus } from '@/core/status'
 import type { LagebildData } from '@/lib/lagebild'
 import { DEFAULT_GROUP_ICON } from '@/lib/group-icons'
 import type { PublicAvailability, PublicGroup, PublicIncident, PublicMaintenance, PublicService, PublicServiceGroup } from './schemas'

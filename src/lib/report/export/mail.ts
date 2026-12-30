@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { zipSync } from 'fflate'
 import { ta } from '@/lib/i18n/admin'
-import type { EmailAttachment, EmailOptions, EmailResult } from '@/lib/email'
+import type { EmailAttachment, EmailOptions, EmailResult } from '@/delivery/email'
 import type { ReportContext } from '@/lib/report/load'
 import { exportFiles, type ExportFile } from './files'
 import { MAIL_PART_LIMIT_BYTES } from './mail-limit'

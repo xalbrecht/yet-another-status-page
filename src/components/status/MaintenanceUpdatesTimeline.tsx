@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 import type { Translate } from '@/lib/i18n/core'
-import { maintenanceStatusConfig, type MaintenanceUpdateStatus } from "@/lib/status-config";
+import { maintenanceStatusConfig, type MaintenanceUpdateStatus } from "@/components/status/statusStyles";
 
 interface MaintenanceUpdate {
   id: string;

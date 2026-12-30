@@ -37,7 +37,7 @@ import {
 import { AvailabilityReportSettings, EmailSettings, Settings, SmsSettings, StatusMessage, Ticker } from '@/globals'
 
 // Tasks
-import { sendNotificationFromCollectionHandler } from '@/tasks/sendNotificationFromCollection'
+import { sendNotificationFromCollectionHandler } from '@/delivery/sendNotification'
 
 // Migrations
 import { migrations } from '@/migrations'

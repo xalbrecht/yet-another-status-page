@@ -6,7 +6,7 @@ import type { TranslationKey } from '@/lib/i18n'
 import { Wrench, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { RichText } from "@/components/RichText";
-import { maintenanceStatusConfig, type MaintenanceUpdateStatus } from "@/lib/status-config";
+import { maintenanceStatusConfig, type MaintenanceUpdateStatus } from "@/components/status/statusStyles";
 
 export type MaintenanceItemStatus = "upcoming" | "in_progress" | "completed" | "cancelled";
 

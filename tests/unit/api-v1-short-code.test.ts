@@ -1,10 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import type { Incident, Service, ServiceGroup } from '@/payload-types'
-import { filterServices, hasServiceFilter } from '@/lib/api/v1/service-filter'
-import { serializeIncident, serializeService } from '@/lib/api/v1/serializers'
-import { incidentListQuerySchema, maintenanceListQuerySchema, serviceFilterQuerySchema, serviceSchema } from '@/lib/api/v1/schemas'
-import { buildOpenApiDocument } from '@/lib/api/v1/openapi'
+import { filterServices, hasServiceFilter } from '@/delivery/api/v1/service-filter'
+import { serializeIncident, serializeService } from '@/delivery/api/v1/serializers'
+import { incidentListQuerySchema, maintenanceListQuerySchema, serviceFilterQuerySchema, serviceSchema } from '@/delivery/api/v1/schemas'
+import { buildOpenApiDocument } from '@/delivery/api/v1/openapi'
 
 // Kürzel in der öffentlichen Schnittstelle (Issue #421)
 const gruppe = (id: number, slug: string, name: string) => ({ id, slug, name }) as unknown as ServiceGroup

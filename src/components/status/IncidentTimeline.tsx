@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useTranslation } from '@/lib/i18n/client'
 import { cn } from "@/lib/utils";
-import { incidentStatusConfig, type IncidentUpdateStatus } from "@/lib/status-config";
+import { incidentStatusConfig, type IncidentUpdateStatus } from "@/components/status/statusStyles";
 import type { ServiceStatus } from "./StatusIndicator";
 
 export interface IncidentUpdate {

@@ -1,9 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import type { Service, ServiceGroup } from '@/payload-types'
-import { serializeGroupList, serializeServiceGroups } from '@/lib/api/v1/serializers'
-import { groupSchema, serviceGroupSchema } from '@/lib/api/v1/schemas'
-import { buildOpenApiDocument } from '@/lib/api/v1/openapi'
+import { serializeGroupList, serializeServiceGroups } from '@/delivery/api/v1/serializers'
+import { groupSchema, serviceGroupSchema } from '@/delivery/api/v1/schemas'
+import { buildOpenApiDocument } from '@/delivery/api/v1/openapi'
 
 const gruppe = (id: number, slug: string, extra: Partial<ServiceGroup> = {}) =>
   ({ id, name: `Gruppe ${slug}`, slug, icon: 'Server', updatedAt: '', createdAt: '', ...extra }) as unknown as ServiceGroup

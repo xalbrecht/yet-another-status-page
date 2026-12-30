@@ -4,13 +4,13 @@ import { translatorsFor } from '@/lib/i18n/translators'
 import { loadLagebildCached } from '@/lib/lagebild-cache'
 import { parseBarHours } from '@/lib/lagebild'
 import { getSettings } from '@/lib/payload'
-import { findServicesAndGroups } from '@/lib/api/v1/queries'
-import { availabilityQuerySchema } from '@/lib/api/v1/schemas'
-import { serializeAvailability } from '@/lib/api/v1/serializers'
-import { handle, json, parseQuery, ProblemError } from '@/lib/api/v1/respond'
+import { findServicesAndGroups } from '@/delivery/api/v1/queries'
+import { availabilityQuerySchema } from '@/delivery/api/v1/schemas'
+import { serializeAvailability } from '@/delivery/api/v1/serializers'
+import { handle, json, parseQuery, ProblemError } from '@/delivery/api/v1/respond'
 
 export const dynamic = 'force-dynamic'
-export { OPTIONS } from '@/lib/api/v1/respond'
+export { OPTIONS } from '@/delivery/api/v1/respond'
 
 /**
  * Verfügbarkeit je Gruppe und Dienst. Gerechnet und zwischengespeichert wird sie vom Lagebild der Startseite:

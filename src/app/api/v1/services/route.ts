@@ -1,11 +1,11 @@
-import { findMaintenanceServiceIds, findServicesAndGroups } from '@/lib/api/v1/queries'
-import { serializeService } from '@/lib/api/v1/serializers'
-import { handle, json, parseQuery } from '@/lib/api/v1/respond'
-import { serviceFilterQuerySchema } from '@/lib/api/v1/schemas'
-import { filterServices } from '@/lib/api/v1/service-filter'
+import { findMaintenanceServiceIds, findServicesAndGroups } from '@/delivery/api/v1/queries'
+import { serializeService } from '@/delivery/api/v1/serializers'
+import { handle, json, parseQuery } from '@/delivery/api/v1/respond'
+import { serviceFilterQuerySchema } from '@/delivery/api/v1/schemas'
+import { filterServices } from '@/delivery/api/v1/service-filter'
 
 export const dynamic = 'force-dynamic'
-export { OPTIONS } from '@/lib/api/v1/respond'
+export { OPTIONS } from '@/delivery/api/v1/respond'
 
 export const GET = handle(async (request) => {
   const filter = parseQuery(request, serviceFilterQuerySchema)

@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import nodemailer from 'nodemailer'
-import { buildMailMessage } from '@/lib/email'
+import { buildMailMessage } from '@/delivery/email'
 import type { EmailSetting } from '@/payload-types'
 
 const settings = { smtpHost: 'smtp.example', smtpFromAddress: 'status@example.de', smtpFromName: 'YASP Status' } as EmailSetting
@@ -34,12 +34,12 @@ test('der Anhang steht mit seinem Dateinamen in der fertigen Nachricht', async (
 })
 
 test('verifySmtp meldet Erfolg, wenn der Handshake gelingt', async () => {
-  const { verifySmtp } = await import('@/lib/email')
+  const { verifySmtp } = await import('@/delivery/email')
   assert.deepEqual(await verifySmtp(settings, async () => ({ verify: async () => true })), { ok: true })
 })
 
 test('verifySmtp meldet den Fehler des Servers, statt zu werfen', async () => {
-  const { verifySmtp } = await import('@/lib/email')
+  const { verifySmtp } = await import('@/delivery/email')
   const result = await verifySmtp(settings, async () => ({ verify: async () => { throw new Error('connect ECONNREFUSED') } }))
   assert.deepEqual(result, { ok: false, error: 'connect ECONNREFUSED' })
 })

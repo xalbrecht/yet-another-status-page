@@ -17,3 +17,11 @@ test('gesetzte Angaben stehen in der Kopfzeile', () => {
 test('die Vorgaben gelten nicht als gesetzt', () => {
   assert.deepEqual(moreOptionsSummary({ audience: 'all', autoStart: true, autoComplete: true }, 'maintenances').inUse, [])
 })
+
+// Zeitplan und Zeitgeber behandeln null wie abgewählt, die Kopfzeile muss das nennen
+test('ein Schalter ohne Wert aus der Datenbank gilt als abgeschaltet', () => {
+  assert.deepEqual(moreOptionsSummary({ autoStart: null, autoComplete: null }, 'maintenances').inUse, [
+    'No automatic start',
+    'No automatic completion',
+  ])
+})

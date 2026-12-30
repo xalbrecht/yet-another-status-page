@@ -42,12 +42,10 @@ If you keep ready-made texts as [templates](./templates.md), use the button **Cr
 
 Enable automatic status transitions:
 
-Both switches are in the section **More options** (Weitere Optionen) at the end of the form.
-
 - **Auto-start on schedule** - Automatically changes to "In Progress" when the scheduled start time is reached
 - **Auto-complete on schedule** - Automatically changes to "Completed" when the scheduled end time is reached
 
-These can be enabled/disabled per maintenance. Both are on by default.
+These can be enabled/disabled per maintenance. Both are on by default. Both switches are in the section **More options** (Weitere Optionen) at the end of the form, whose header shows when one of them is off.
 
 **What happens at the switch.** A timer in the server checks every minute for maintenances whose start or end has been reached. It does not depend on anyone opening the page. For each switch it
 

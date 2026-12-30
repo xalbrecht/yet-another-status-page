@@ -58,6 +58,19 @@ test.describe('Formulare: weitere Optionen', { tag: ['@admin', '@stoerungen', '@
     await update.locator('.rs__control').click()
     await update.locator('.rs__option', { hasText: /^(Resolved|Behoben)$/ }).click()
     await expect(sidebar).toContainText(/Resolved|Behoben/)
+
+    // Eine neue Zeile ohne Status leert die Anzeige nicht, mit Status gilt sie, nach dem Löschen wieder die erste
+    await page.locator('#field-updates button.array-field__add-row').click()
+    const second = page.locator('#field-updates__1__status')
+    await expect(second).toBeVisible()
+    await expect(sidebar).toContainText(/Resolved|Behoben/)
+    await second.locator('.rs__control').click()
+    await second.locator('.rs__option', { hasText: /^(Monitoring|Wird beobachtet)$/ }).click()
+    await expect(sidebar).toContainText(/Monitoring|Wird beobachtet/)
+    await page.locator('#updates-row-1 .array-actions__button').click()
+    await page.locator('.popup__content .array-actions__remove:visible').click()
+    await expect(second).toHaveCount(0)
+    await expect(sidebar).toContainText(/Resolved|Behoben/)
     // Speichern: Nach dem Neuladen zeigt die Seitenleiste denselben Status, und es bleibt keine Dokumentsperre
     const saved = page.waitForResponse((r) => r.request().method() === 'PATCH' && r.url().includes(`/api/incidents/${incident.id}`))
     await page.locator('#action-save').click()

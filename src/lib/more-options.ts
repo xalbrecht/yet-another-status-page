@@ -13,8 +13,9 @@ export type MoreOptionsText =
 export function moreOptionsSummary(values: MoreOptionsValues, collectionSlug: string): { inUse: MoreOptionsText[]; offers: MoreOptionsText[] } {
   const inUse: MoreOptionsText[] = []
   if (values.audience === 'selected') inUse.push('Notifies a chosen audience')
-  if (values.autoStart === false) inUse.push('No automatic start')
-  if (values.autoComplete === false) inUse.push('No automatic completion')
+  // null: per Schnittstelle gespeichert, der Zeitplan behandelt es wie abgewählt. undefined: Feld gibt es nicht
+  if (values.autoStart === false || values.autoStart === null) inUse.push('No automatic start')
+  if (values.autoComplete === false || values.autoComplete === null) inUse.push('No automatic completion')
 
   const offers: MoreOptionsText[] = ['who is notified']
   if (collectionSlug === 'maintenances') offers.push('automatic start and completion')

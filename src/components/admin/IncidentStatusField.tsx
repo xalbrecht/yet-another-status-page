@@ -9,8 +9,12 @@ import type { SelectFieldClientProps } from 'payload'
  */
 export function IncidentStatusField({ field }: SelectFieldClientProps) {
   const status = useFormFields(([fields]) => {
-    const rows = fields.updates?.rows?.length ?? 0
-    return rows > 0 ? fields[`updates.${rows - 1}.status`]?.value : fields.status?.value
+    // Eine neue Zeile hat noch keinen Status: Dann gilt die letzte Zeile mit Status, die Anzeige bleibt nie leer
+    for (let row = (fields.updates?.rows?.length ?? 0) - 1; row >= 0; row--) {
+      const value = fields[`updates.${row}.status`]?.value
+      if (value) return value
+    }
+    return fields.status?.value
   })
 
   return (

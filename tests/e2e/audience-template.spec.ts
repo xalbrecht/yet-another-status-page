@@ -134,10 +134,11 @@ test.describe('Empfängerwahl aus Vorlagen', { tag: ['@api', '@vorlagen', '@stoe
     const desk = withResetRetry(await playwright.request.newContext({ baseURL: ORIGIN, extraHTTPHeaders: { Origin: ORIGIN } }))
     const incident = await create(request, '/api/incidents', { title: `Vorwahl ${unique()}`, impact: 'partial', audience: 'selected', audienceSubscribers: [single], updates: [{ status: 'investigating', message: 'Text', createdAt: new Date().toISOString() }] })
     const notification = await create(request, '/api/notifications', { title: `Vorwahl ${unique()}`, channel: 'email', subject: 'S', emailBody: 'B', audience: 'selected', audienceSubscribers: [single] })
+    const maintenance = await create(request, '/api/maintenances', { title: `Vorwahl ${unique()}`, maintenanceKind: 'sla', status: 'upcoming', scheduledStartAt: new Date(Date.now() + 86_400_000).toISOString(), scheduledEndAt: new Date(Date.now() + 90_000_000).toISOString(), affectedServices: [await service()], audience: 'selected', audienceSubscribers: [single] })
     const copies: Array<[string, number]> = []
     try {
       expect((await desk.post('/api/users/login', { data: { email, password: PASSWORD } })).status()).toBe(200)
-      const sources: Array<[string, number]> = [...originals.map((id): [string, number] => ['message-templates', id]), ['incidents', incident.id], ['notifications', notification.id]]
+      const sources: Array<[string, number]> = [...originals.map((id): [string, number] => ['message-templates', id]), ['incidents', incident.id], ['maintenances', maintenance.id], ['notifications', notification.id]]
       for (const [collection, id] of sources) {
         const response = await desk.post(`/api/${collection}/${id}/duplicate`, { data: collection === 'message-templates' ? { name: `Kopie ${unique()}` } : {} })
         expect(response.status(), await response.text()).toBe(200)

@@ -1,4 +1,4 @@
-import type { CollectionBeforeChangeHook, CollectionBeforeReadHook, Field, FieldAccess, Validate } from 'payload'
+import type { CollectionBeforeChangeHook, CollectionBeforeOperationHook, CollectionBeforeReadHook, Field, FieldAccess, Validate } from 'payload'
 import { allowRequest, rightFieldAccess } from '@/lib/access'
 import { audienceIsEmpty, resolveAudience, type Audience } from '@/lib/audience'
 import { ta } from '@/lib/i18n/admin'
@@ -44,15 +44,28 @@ export const addTemplateIndividuals: CollectionBeforeChangeHook = ({ data, opera
   return { ...data, audienceSubscribers: [...new Set([...resolveAudience(data as Audience).audienceSubscribers, ...added])] }
 }
 
+const duplicateSourceKey = (slug: string) => `duplicateSource:${slug}`
+
 /**
- * Beim Duplizieren entfernt das Feldrecht die einzeln Gewählten aus der Kopie (#443). `originalDoc` ist dann die Vorlage
- * der Kopie, mit vollen Rechten gelesen. Ohne Recht auf Abonnenten werden sie von dort übernommen.
+ * Merkt beim Duplizieren die ID der Vorlage: Seit Payload 3.97 fehlen in `originalDoc` die ID und alle Felder, die der
+ * Benutzer nicht lesen darf. Jedes Anlegen überschreibt den Wert, damit ein späteres im selben Request ihn nicht erbt.
  */
-export const keepIndividualsOnDuplicate: CollectionBeforeChangeHook = async ({ data, operation, originalDoc, req }) => {
-  if (operation !== 'create' || data.audience !== 'selected') return data
-  const source = (originalDoc as Audience | undefined)?.audienceSubscribers
-  if (!source?.length || allowRequest(req.user) || can(req.user as RoleUser, 'subscribers.manage', await matrixFor(req))) return data
-  return { ...data, audienceSubscribers: resolveAudience({ audience: 'selected', audienceSubscribers: source }).audienceSubscribers }
+export const rememberDuplicateSource: CollectionBeforeOperationHook = ({ args, collection, operation, req }) => {
+  if (operation === 'create') req.context[duplicateSourceKey(collection.slug)] = (args as { duplicateFromID?: number | string }).duplicateFromID
+  return args
+}
+
+/**
+ * Beim Duplizieren entfernt das Feldrecht die einzeln Gewählten aus der Kopie (#443). Ohne Recht auf Abonnenten werden
+ * sie mit vollen Rechten aus der Vorlage gelesen. Ob der Benutzer die Vorlage lesen darf, hat Payload davor geprüft.
+ */
+export const keepIndividualsOnDuplicate: CollectionBeforeChangeHook = async ({ collection, data, operation, req }) => {
+  const sourceId = req.context[duplicateSourceKey(collection.slug)] as number | string | undefined
+  if (operation !== 'create' || data.audience !== 'selected' || sourceId === undefined) return data
+  if (allowRequest(req.user) || can(req.user as RoleUser, 'subscribers.manage', await matrixFor(req))) return data
+  const source = await req.payload.findByID({ collection: collection.slug, id: sourceId, depth: 0, overrideAccess: true, req })
+  const individuals = resolveAudience(source as Audience).audienceSubscribers
+  return individuals.length ? { ...data, audienceSubscribers: individuals } : data
 }
 
 const isSelected = (data: unknown) => (data as Audience | undefined)?.audience === 'selected'

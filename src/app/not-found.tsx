@@ -9,6 +9,7 @@ import { inter } from '@/lib/fonts'
 import { getMediaUrl } from '@/lib/utils'
 import { getTranslators } from '@/lib/i18n/server'
 import { I18nProvider } from '@/lib/i18n/client'
+import { SiteTheme } from '@/components/SiteTheme'
 
 export const dynamic = 'force-dynamic'
 
@@ -19,10 +20,12 @@ export default async function NotFound() {
   let timezone: string | undefined
   let logoLightUrl: string | undefined
   let logoDarkUrl: string | undefined
+  let theme: Parameters<typeof SiteTheme>[0]['settings'] = {}
 
   try {
     const settings = await getSettings()
 
+    theme = settings
     siteName = settings.siteName || 'Status'
     footerText = settings.footerText
     timezone = settings.timezone ?? undefined
@@ -35,6 +38,7 @@ export default async function NotFound() {
   return (
     <html lang={lang} className={inter.variable} suppressHydrationWarning>
       <body className="bg-background text-foreground antialiased">
+        <SiteTheme settings={theme} />
         <I18nProvider dictionary={dictionary}>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
             <div className="flex min-h-screen flex-col">

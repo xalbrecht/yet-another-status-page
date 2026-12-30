@@ -1,10 +1,26 @@
-import type { GlobalConfig } from 'payload'
+import type { Field, GlobalConfig } from 'payload'
 import { rightAccess } from '@/lib/access'
 import { TIMEZONE_OPTIONS } from '@/lib/datetime'
 import { ta } from '@/lib/i18n/admin'
 import { hiddenWithoutRight } from '@/lib/admin-menu'
 import { translatorsFor } from '@/lib/i18n/translators'
 import { rolesOf, type RoleUser } from '@/lib/roles'
+import { isHexColor, themeDefaults } from '@/lib/theme'
+
+// Felder, Spalten und Vorgaben wie im Original v1.0.0 (Issue #456)
+const colorField = (name: string, label: string, description: string, defaultValue: string): Field => ({
+  name,
+  type: 'text',
+  label,
+  required: true,
+  defaultValue,
+  validate: (value: unknown) => (typeof value === 'string' && isHexColor(value)) || ta('Use a hex color such as #2563eb'),
+  admin: {
+    width: '50%',
+    description,
+    components: { Field: '@/components/admin/ColorField#ColorField' },
+  },
+})
 
 export const Settings: GlobalConfig = {
   slug: 'settings',
@@ -291,6 +307,31 @@ export const Settings: GlobalConfig = {
               label: ta('Logo (Dark Theme)'),
               admin: {
                 description: ta('Logo to display on dark backgrounds (recommended: SVG or PNG with transparent background)'),
+              },
+            },
+            {
+              type: 'row',
+              fields: [
+                colorField('accentColor', ta('Accent Color'), ta('Color of links and buttons in light mode.'), themeDefaults.accentColor),
+                colorField(
+                  'accentColorDark',
+                  ta('Accent Color (dark mode)'),
+                  ta('Color of links and buttons in dark mode.'),
+                  themeDefaults.accentColorDark,
+                ),
+              ],
+            },
+            {
+              name: 'customCss',
+              // Textfeld statt Code-Editor wie im Original: der Editor käme von einem fremden Server (Issue #456)
+              type: 'textarea',
+              label: ta('Custom CSS'),
+              admin: {
+                rows: 10,
+                style: { fontFamily: 'var(--font-mono)' },
+                description: ta(
+                  'Added to every public page after the built-in styles. Colors are CSS variables, e.g. :root { --status-operational: 160 84% 39%; }',
+                ),
               },
             },
             {

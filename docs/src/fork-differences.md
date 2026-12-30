@@ -16,9 +16,9 @@ Rechtesystem sowie eine vollständig deutsche Oberfläche.
 |---|---|---|
 | Basis | Version 1.0.0 (20.12.2026) | abgezweigt von Version 0.6.0, die Änderungen aus 0.7.0 sind einzeln übernommen, zu 1.0.0 siehe unten |
 | Umfang der Änderungen | – | rund 730 Dateien, etwa 61.500 Zeilen hinzugefügt (gemessen ab Version 0.6.0) |
-| Datenbankmigrationen | 12 | 63 |
-| Browser-Tests (E2E), Dateien | 16 | 75 |
-| Einheitstests, Dateien | 17 | 181 |
+| Datenbankmigrationen | 12 | 64 |
+| Browser-Tests (E2E), Dateien | 16 | 76 |
+| Einheitstests, Dateien | 17 | 183 |
 | Rollen | feste Rolle „Admin“ und ein Redakteur | frei definierbare Rollen mit 22 einzeln vergebbaren Rechten |
 | Sprache | Englisch | Englisch als Vorgabe, Deutsch mitgeliefert, eigene Sprachen per Datei |
 | Hilfe | – | Kapitel und FAQ auf der Statusseite und im Admin, Texte aus einem Hilfeordner |
@@ -105,7 +105,7 @@ Der größte Umbau am Zugriffsmodell.
 
 ## 9. Qualität und Betrieb
 
-- **Tests:** 75 Dateien mit Browser-Tests (Original: 16), dazu 181 Dateien mit Einheitstests (Original: 17). Die CI wählt die Browser-Tests nach geänderten Pfaden und teilt sie auf zwei Läufe auf.
+- **Tests:** 76 Dateien mit Browser-Tests (Original: 16), dazu 183 Dateien mit Einheitstests (Original: 17). Die CI wählt die Browser-Tests nach geänderten Pfaden und teilt sie auf zwei Läufe auf.
 - **Prüfungen in der CI:** Typprüfung, Lint, Einheitstests, Prüfung jeder Migration gegen das Schema, Zugriffsschutz der Admin-Routen.
 - **Schrift Inter lokal** eingebunden, ohne Abruf bei einem Dritten.
 - **Abhängigkeiten angehoben:** Next.js 16.5, React 19.3, Payload 3.97, Tailwind 4.3.
@@ -132,7 +132,8 @@ Verglichen am 28.12.2026.
 | Abmeldelink je Abonnent oder global abschaltbar | übernommen, gilt im Fork auch für die Gruppenwahl |
 | Schalter für die Indexierung durch Suchmaschinen | übernommen, `robots.txt` sperrt im Fork das Abrufen nicht |
 | Empfänger je Meldung wählen (Abonnentengruppen) | eigene Lösung nach dem Vorbild des Originals. Die Dienstgruppenwahl der Abonnenten heißt im Fork `serviceGroups` |
-| Öffentliche Seiten aus Blöcken, Akzentfarbe, eigenes CSS | fehlt |
+| Akzentfarbe und eigenes CSS | übernommen, das CSS in einem Textfeld statt im Code-Editor, der von einem fremden Server geladen würde. Die helle Akzentfarbe gilt nur im hellen Design, im Original auch im dunklen |
+| Öffentliche Seiten aus Blöcken | fehlt |
 | Vereinfachte Formulare für Störung und Wartung | nicht übernommen, der Fork hat den Assistenten |
 
 Die Versionsnummer im Fork bleibt bei 0.6.0. Neue Änderungen des Originals kommen mit der nächsten Version hinzu und werden hier nachgeführt.

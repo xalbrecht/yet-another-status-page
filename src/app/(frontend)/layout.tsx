@@ -1,6 +1,7 @@
 import { ViewTransition } from 'react'
 import { inter } from '@/lib/fonts'
 import { getSettings } from '@/lib/payload'
+import { SiteTheme } from '@/components/SiteTheme'
 import { getMediaUrl } from '@/lib/utils'
 import { indexingAllowed } from '@/lib/robots'
 import { ThemeProvider } from '@/components/theme-provider'
@@ -62,10 +63,12 @@ export default async function FrontendLayout({
   children: React.ReactNode
 }) {
   const { lang, dictionary } = getTranslators()
+  const settings = await getSettings()
   const helpAvailable = visiblePages(await loadHelpIndex(lang), 'public', { kind: 'anon' }).length > 0
   return (
     <html lang={lang} className={inter.variable} suppressHydrationWarning>
       <body>
+        <SiteTheme settings={settings} />
         <I18nProvider dictionary={dictionary}>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
             <HelpAvailableProvider available={helpAvailable}>

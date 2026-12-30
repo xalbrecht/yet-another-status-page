@@ -1,7 +1,7 @@
 import { getCachedPayload, getSettings } from '@/lib/payload'
 import { incidentEntry, maintenanceEntry, renderAtom } from '@/delivery/feeds/atom'
 import { handle, text } from '@/delivery/api/v1/respond'
-import { getTranslators } from '@/lib/i18n/server'
+import { getPublicTranslators } from '@/lib/i18n/public'
 import { robotsHeaders } from '@/lib/robots'
 
 export const dynamic = 'force-dynamic'
@@ -14,7 +14,7 @@ export const GET = handle(async (request) => {
     payload.find({ collection: 'maintenances', sort: '-updatedAt', limit: 30, depth: 0 }),
   ])
 
-  const { t, tf, lang } = getTranslators()
+  const { t, tf, lang } = await getPublicTranslators()
   const entries = [...incidents.docs.map((doc) => incidentEntry(doc, t)), ...maintenances.docs.map((doc) => maintenanceEntry(doc, t))]
     .sort((a, b) => b.updated.localeCompare(a.updated))
     .slice(0, 50)

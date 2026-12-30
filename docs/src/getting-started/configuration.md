@@ -209,7 +209,7 @@ Access **Configuration → Site Settings** (Konfiguration → Website-Einstellun
   and **Allow search engines to index this site** (Suchmaschinen dürfen die Seite indexieren, on by default). When off, every public page carries `noindex, nofollow` and `/feed.atom` and `/maintenances.ics` send it as `X-Robots-Tag`. `robots.txt` keeps allowing crawling (except `/admin` and `/api`, where uploaded media and help images stay allowed), because a search engine only removes a page after reading its `noindex`. The site stays reachable for anyone with the address. The switch covers pages and feeds, not files that are linked directly, such as uploads or `/llms.txt`
 - **Start page** (Startseite): **Display** (List (original), Situation overview A, or Situation overview B), **Look-back period**, **Bar period**, **Entries per box**, **Content of the boxes**, **Boxes on narrow screens** and **Maintenance retention (hours)**. The fields for the situation overview are hidden for "List (original)" (see [Situation Overview](../admin/situation-overview.md))
 - **Refresh** (Aktualisierung): **Reload the page automatically**, **Name the interval in the display** and **Cache of the situation overview**
-- **Appearance** (Erscheinungsbild): **Favicon**, the light and dark theme **Logos**, the accent colors and **Custom CSS** (see below)
+- **Appearance** (Erscheinungsbild): **Favicon**, the light and dark theme **Logos**, the accent colors, **Custom CSS** and **Status Labels** (see below)
 - **Localization** (Lokalisierung): Timezone, locale, and week start (see below)
 
 #### Accent color and custom CSS
@@ -217,6 +217,10 @@ Access **Configuration → Site Settings** (Konfiguration → Website-Einstellun
 **Accent Color** (Akzentfarbe) and **Accent Color (dark mode)** (Akzentfarbe, dunkles Design) set the color of links and buttons on the public pages, as a hex value such as `#2563eb`. Text on buttons turns black or white, whichever is readable. With the default values (`#2b303b` and `#eeeff1`) the page looks as before. The admin keeps its own colors.
 
 **Custom CSS** (Eigenes CSS) is added to every public page after the built-in styles. Colors are CSS variables, for example `:root { --status-operational: 160 84% 39%; }`. A `:root` rule applies to both modes, add a `.dark { … }` rule for a separate dark value. `@import` only works with the default accent colors, because it has to precede all other rules. The demo mode ignores this field. Everyone with the right to manage the site settings can change what visitors see with it.
+
+#### Status labels
+
+**Status Labels** (Statusnamen) renames the states of services, incidents and maintenances, for example "Impairment" to "Slow". The names apply to the public pages, the situation overview, the legend, the feeds and the notification drafts. An empty field uses the text of the language file and shows it as a placeholder, so a change of `DEFAULT_LANGUAGE` still reaches every field you left empty. The admin, the availability report and the values of the API keep their own texts.
 
 #### Status message
 

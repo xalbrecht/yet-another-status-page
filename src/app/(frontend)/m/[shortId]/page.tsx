@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { TickerBar } from '@/components/ticker/TickerBar'
-import { getTranslators } from '@/lib/i18n/server'
+import { getPublicTranslators } from '@/lib/i18n/public'
 import type { Translate } from '@/lib/i18n/core'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
@@ -91,7 +91,7 @@ async function getMaintenanceData(shortId: string) {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { t, tf } = getTranslators()
+  const { t, tf } = await getPublicTranslators()
   const { shortId } = await params
   const data = await getMaintenanceData(shortId)
 
@@ -111,7 +111,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function MaintenancePage({ params }: PageProps) {
-  const { t } = getTranslators()
+  const { t } = await getPublicTranslators()
   const statusConfig = getStatusConfig(t)
   const { shortId } = await params
   const data = await getMaintenanceData(shortId)

@@ -1,3 +1,4 @@
+import { applyStatusLabels, type StoredStatusLabels } from '@/core/labels'
 import { translatorsFor } from '@/lib/i18n/translators'
 import type { DateTimeConfig } from '@/lib/datetime'
 import {
@@ -31,10 +32,13 @@ export async function loadLagebildCached(
   periodDays: PeriodDays = PERIOD_DAYS,
   barHours: BarHours = BAR_HOURS,
   cacheMinutesSetting?: unknown,
+  statusLabels?: StoredStatusLabels | null,
 ): Promise<{ data: LagebildData; computedAt: number }> {
   const seconds = cacheSecondsFromSetting(cacheMinutesSetting, envSeconds)
-  const compute = async () => loadLagebild(await getCachedPayload(), dt, translatorsFor(language), periodDays, barHours)
-  const key = JSON.stringify([...lagebildCacheKey(language), dt, periodDays, barHours])
+  const base = translatorsFor(language)
+  const translators = applyStatusLabels(base, statusLabels)
+  const compute = async () => loadLagebild(await getCachedPayload(), dt, translators, periodDays, barHours)
+  const key = JSON.stringify([...lagebildCacheKey(language), dt, periodDays, barHours, translators === base ? null : statusLabels])
   const entry = await lagebildMemoryCache().getEntry(key, seconds * 1000, compute)
   // `computedAt` ist der Stand der Seite: Kein Wert des Lagebilds ist älter (Issue #288)
   return { data: entry.value, computedAt: entry.at }

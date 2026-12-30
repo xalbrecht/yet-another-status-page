@@ -8,7 +8,7 @@ import { ThemeProvider } from '@/components/theme-provider'
 import type { Media } from '@/payload-types'
 import type { Metadata } from 'next'
 import './globals.css'
-import { getTranslators } from '@/lib/i18n/server'
+import { getPublicTranslators } from '@/lib/i18n/public'
 import { I18nProvider } from '@/lib/i18n/client'
 import { HelpAvailableProvider } from '@/components/help/HelpAvailable'
 import { loadHelpIndex, visiblePages } from '@/lib/help/store'
@@ -62,7 +62,8 @@ export default async function FrontendLayout({
 }: {
   children: React.ReactNode
 }) {
-  const { lang, dictionary } = getTranslators()
+  // Client-Komponenten bekommen ihre Texte von hier, deshalb mit den eigenen Statusnamen
+  const { lang, dictionary } = await getPublicTranslators()
   const settings = await getSettings()
   const helpAvailable = visiblePages(await loadHelpIndex(lang), 'public', { kind: 'anon' }).length > 0
   return (

@@ -1,4 +1,5 @@
 import type { Field, GlobalConfig } from 'payload'
+import { statusLabelKey, statusLabelKeys, type LabelGroup } from '@/core/labels'
 import { rightAccess } from '@/lib/access'
 import { TIMEZONE_OPTIONS } from '@/lib/datetime'
 import { ta } from '@/lib/i18n/admin'
@@ -20,6 +21,52 @@ const colorField = (name: string, label: string, description: string, defaultVal
     description,
     components: { Field: '@/components/admin/ColorField#ColorField' },
   },
+})
+
+// Eigene Statusnamen, Felder und Spalten wie im Original v1.0.0 (Issue #458). Ohne Vorgabewert: Ein leeres Feld zeigt
+// den Text der Sprachdatei, er steht als Platzhalter im Feld.
+const statusLabelTitles: Record<LabelGroup, { title: string; fields: Record<string, string> }> = {
+  service: {
+    title: ta('Service status'),
+    fields: {
+      operational: ta('Operational'),
+      degraded: ta('Degraded Performance'),
+      partial: ta('Partial Outage'),
+      major: ta('Major Outage'),
+      maintenance: ta('Maintenance'),
+    },
+  },
+  incident: {
+    title: ta('Incident state'),
+    fields: {
+      investigating: ta('Investigating'),
+      identified: ta('Identified'),
+      monitoring: ta('Monitoring'),
+      resolved: ta('Resolved'),
+      ongoing: ta('Ongoing'),
+    },
+  },
+  maintenance: {
+    title: ta('Maintenance state'),
+    fields: {
+      upcoming: ta('Scheduled'),
+      in_progress: ta('In Progress'),
+      completed: ta('Completed'),
+      cancelled: ta('Cancelled'),
+    },
+  },
+}
+
+const statusLabelGroup = <G extends LabelGroup>(group: G): Field => ({
+  name: group,
+  type: 'group',
+  label: statusLabelTitles[group].title,
+  fields: statusLabelKeys[group].map((key: (typeof statusLabelKeys)[G][number]) => ({
+    name: key,
+    type: 'text',
+    label: statusLabelTitles[group].fields[key],
+    admin: { placeholder: translatorsFor().t(statusLabelKey(group, key)) },
+  })),
 })
 
 export const Settings: GlobalConfig = {
@@ -333,6 +380,15 @@ export const Settings: GlobalConfig = {
                   'Added to every public page after the built-in styles. Colors are CSS variables, e.g. :root { --status-operational: 160 84% 39%; }',
                 ),
               },
+            },
+            {
+              name: 'statusLabels',
+              type: 'group',
+              label: ta('Status Labels'),
+              admin: {
+                description: ta('Own names for the states on public pages and in notifications. Leave a field empty to use the text of the language file.'),
+              },
+              fields: [statusLabelGroup('service'), statusLabelGroup('incident'), statusLabelGroup('maintenance')],
             },
             {
               name: 'legendPlacement',

@@ -1,4 +1,5 @@
 import type { CollectionConfig, Payload, PayloadRequest } from 'payload'
+import { applyStatusLabels } from '@/core/labels'
 import { translatorsFor } from '@/lib/i18n/translators'
 import { generateShortId } from '@/lib/shortId'
 import { groupScopedRead, groupScopedWrite, rightAccess, rightFieldAccess } from '@/lib/access'
@@ -456,7 +457,8 @@ export const Incidents: CollectionConfig = {
         }
 
         // Sprache der Einstellung (translators.ts, nicht server.ts: Letzteres importiert die Payload-Konfiguration)
-        const { t } = translatorsFor()
+        const settings = await req.payload.findGlobal({ slug: 'settings', req })
+        const { t } = applyStatusLabels(translatorsFor(), settings.statusLabels)
         const statusLabels: Record<string, string> = {
           investigating: t('incident.investigating'),
           identified: t('incident.identified'),

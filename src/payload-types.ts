@@ -346,16 +346,6 @@ export interface Incident {
    * Applies to the reconstruction of the availability history before the status log began. "Automatic" uses the rules in the site settings. Impairment: usable but noticeably slower. Partial Outage: usable, but individual functions or user groups are affected. Severe Outage: not usable for users.
    */
   availabilityClass?: ('auto' | 'none' | 'degraded' | 'partial' | 'major') | null;
-  audience?: ('all' | 'selected') | null;
-  /**
-   * Every subscriber in these groups who may receive notifications
-   */
-  audienceGroups?: (number | SubscriberGroup)[] | null;
-  /**
-   * In addition to the groups. A subscriber chosen twice gets one message
-   */
-  audienceSubscribers?: (number | Subscriber)[] | null;
-  audienceHasIndividuals?: boolean | null;
   /**
    * Timeline of updates for this incident. At least one update is required.
    */
@@ -387,6 +377,16 @@ export interface Incident {
         id?: string | null;
       }[]
     | null;
+  audience?: ('all' | 'selected') | null;
+  /**
+   * Every subscriber in these groups who may receive notifications
+   */
+  audienceGroups?: (number | SubscriberGroup)[] | null;
+  /**
+   * In addition to the groups. A subscriber chosen twice gets one message
+   */
+  audienceSubscribers?: (number | Subscriber)[] | null;
+  audienceHasIndividuals?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -546,24 +546,6 @@ export interface Maintenance {
    */
   status: 'upcoming' | 'in_progress' | 'completed' | 'cancelled';
   /**
-   * Sets "In Progress" when the start time is reached and notifies the subscribers right away
-   */
-  autoStartOnSchedule?: boolean | null;
-  /**
-   * Sets "Completed" when the end time is reached and notifies the subscribers right away
-   */
-  autoCompleteOnSchedule?: boolean | null;
-  audience?: ('all' | 'selected') | null;
-  /**
-   * Every subscriber in these groups who may receive notifications
-   */
-  audienceGroups?: (number | SubscriberGroup)[] | null;
-  /**
-   * In addition to the groups. A subscriber chosen twice gets one message
-   */
-  audienceSubscribers?: (number | Subscriber)[] | null;
-  audienceHasIndividuals?: boolean | null;
-  /**
    * Optional timeline of updates for this maintenance
    */
   updates?:
@@ -589,6 +571,24 @@ export interface Maintenance {
         id?: string | null;
       }[]
     | null;
+  audience?: ('all' | 'selected') | null;
+  /**
+   * Every subscriber in these groups who may receive notifications
+   */
+  audienceGroups?: (number | SubscriberGroup)[] | null;
+  /**
+   * In addition to the groups. A subscriber chosen twice gets one message
+   */
+  audienceSubscribers?: (number | Subscriber)[] | null;
+  audienceHasIndividuals?: boolean | null;
+  /**
+   * Sets "In Progress" when the start time is reached and notifies the subscribers right away
+   */
+  autoStartOnSchedule?: boolean | null;
+  /**
+   * Sets "Completed" when the end time is reached and notifies the subscribers right away
+   */
+  autoCompleteOnSchedule?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1085,10 +1085,6 @@ export interface IncidentsSelect<T extends boolean = true> {
   affectedServices?: T;
   impact?: T;
   availabilityClass?: T;
-  audience?: T;
-  audienceGroups?: T;
-  audienceSubscribers?: T;
-  audienceHasIndividuals?: T;
   updates?:
     | T
     | {
@@ -1107,6 +1103,10 @@ export interface IncidentsSelect<T extends boolean = true> {
         restore?: T;
         id?: T;
       };
+  audience?: T;
+  audienceGroups?: T;
+  audienceSubscribers?: T;
+  audienceHasIndividuals?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1128,12 +1128,6 @@ export interface MaintenancesSelect<T extends boolean = true> {
   createNotificationDraft?: T;
   duration?: T;
   status?: T;
-  autoStartOnSchedule?: T;
-  autoCompleteOnSchedule?: T;
-  audience?: T;
-  audienceGroups?: T;
-  audienceSubscribers?: T;
-  audienceHasIndividuals?: T;
   updates?:
     | T
     | {
@@ -1145,6 +1139,12 @@ export interface MaintenancesSelect<T extends boolean = true> {
         ntfyBody?: T;
         id?: T;
       };
+  audience?: T;
+  audienceGroups?: T;
+  audienceSubscribers?: T;
+  audienceHasIndividuals?: T;
+  autoStartOnSchedule?: T;
+  autoCompleteOnSchedule?: T;
   updatedAt?: T;
   createdAt?: T;
 }

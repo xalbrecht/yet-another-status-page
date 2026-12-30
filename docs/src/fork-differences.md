@@ -135,6 +135,6 @@ Verglichen am 28.12.2026.
 | Akzentfarbe und eigenes CSS | übernommen, das CSS in einem Textfeld statt im Code-Editor, der von einem fremden Server geladen würde. Die helle Akzentfarbe gilt nur im hellen Design, im Original auch im dunklen |
 | Statusnamen umbenennen („Status Labels“) | übernommen. Im Fork haben die Felder keinen Vorgabewert, ein leeres Feld zeigt den Text der Sprachdatei |
 | Öffentliche Seiten aus Blöcken | fehlt |
-| Vereinfachte Formulare für Störung und Wartung | nicht übernommen, der Fork hat den Assistenten |
+| Vereinfachte Formulare für Störung und Wartung („More options“) | übernommen. Der Assistent des Forks bleibt daneben bestehen |
 
 Die Versionsnummer im Fork bleibt bei 0.6.0. Neue Änderungen des Originals kommen mit der nächsten Version hinzu und werden hier nachgeführt.

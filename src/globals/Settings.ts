@@ -386,7 +386,7 @@ export const Settings: GlobalConfig = {
               type: 'group',
               label: ta('Status Labels'),
               admin: {
-                description: ta('Own names for the states on public pages and in notifications. Leave a field empty to use the text of the language file.'),
+                description: ta('Own names for the states on public pages and in notifications. Leave a field empty to use the text of the language file. Sentences such as the banner keep their own text.'),
               },
               fields: [statusLabelGroup('service'), statusLabelGroup('incident'), statusLabelGroup('maintenance')],
             },

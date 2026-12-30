@@ -34,6 +34,9 @@ export function applyStatusLabels(base: Translators, stored: StoredStatusLabels 
     }
   }
   if (Object.keys(own).length === 0) return base
+  // Das Schild einer geplanten Wartung hat einen eigenen Schlüssel
+  const upcoming = own['maintenance.upcoming']
+  if (upcoming) own['maintenance.badgeUpcoming'] = upcoming
   const dictionary = { ...base.dictionary, ...own }
   return { ...base, ...makeTranslators(dictionary), dictionary }
 }

@@ -186,3 +186,14 @@ test('Die automatische Umstellung gibt die Empfängerwahl der Wartung an den Ent
   await processDueMaintenances(t.payload, NOW, t.deps)
   assert.deepEqual(t.notifications[0].audience, { audience: 'selected', audienceGroups: [3], audienceSubscribers: [] })
 })
+
+test('Entwurf trägt den eigenen Statusnamen aus den Einstellungen', async () => {
+  const t = setup([doc()])
+  t.payload.findGlobal = (async () => ({
+    timezone: 'Europe/Berlin',
+    locale: 'de-DE',
+    statusLabels: { maintenance: { in_progress: 'Wird gebaut' } },
+  })) as unknown as Payload['findGlobal']
+  await processDueMaintenances(t.payload, NOW, t.deps)
+  assert.equal(t.notifications[0].statusLabel, 'Wird gebaut')
+})

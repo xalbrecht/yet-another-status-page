@@ -1480,7 +1480,7 @@ export interface Setting {
    */
   customCss?: string | null;
   /**
-   * Own names for the states on public pages and in notifications. Leave a field empty to use the text of the language file.
+   * Own names for the states on public pages and in notifications. Leave a field empty to use the text of the language file. Sentences such as the banner keep their own text.
    */
   statusLabels?: {
     service?: {

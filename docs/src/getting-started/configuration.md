@@ -220,7 +220,7 @@ Access **Configuration → Site Settings** (Konfiguration → Website-Einstellun
 
 #### Status labels
 
-**Status Labels** (Statusnamen) renames the states of services, incidents and maintenances, for example "Impairment" to "Slow". The names apply to the public pages, the situation overview, the legend, the feeds and the notification drafts. An empty field uses the text of the language file and shows it as a placeholder, so a change of `DEFAULT_LANGUAGE` still reaches every field you left empty. The admin, the availability report and the values of the API keep their own texts.
+**Status Labels** (Statusnamen) renames the states of services, incidents and maintenances, for example "Impairment" to "Slow". The names apply to the public pages, the situation overview, the legend, the feeds and the notification drafts. An empty field uses the text of the language file and shows it as a placeholder, so a change of `DEFAULT_LANGUAGE` still reaches every field you left empty. The admin, the availability report and the values of the API keep their own texts. Whole sentences, such as the banner or the maintenance notice at a service, also keep the text of the language file.
 
 #### Status message
 

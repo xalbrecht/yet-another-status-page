@@ -40,3 +40,14 @@ test('die Gruppe service gehört zu den Schlüsseln status.*', () => {
   assert.equal(statusLabelKey('service', 'major'), 'status.major')
   assert.equal(statusLabelKey('maintenance', 'cancelled'), 'maintenance.cancelled')
 })
+
+// Das Schild einer geplanten Wartung hat einen eigenen Schlüssel („Bevorstehend“)
+test('ein eigener Name für geplante Wartungen gilt auch für das Schild', () => {
+  const own = applyStatusLabels(base, { maintenance: { upcoming: 'Angekündigt' } })
+  assert.equal(own.t('maintenance.badgeUpcoming'), 'Angekündigt')
+})
+
+test('ohne eigenen Namen behält das Schild seinen Text', () => {
+  const own = applyStatusLabels(base, { maintenance: { completed: 'Fertig' } })
+  assert.equal(own.t('maintenance.badgeUpcoming'), base.t('maintenance.badgeUpcoming'))
+})

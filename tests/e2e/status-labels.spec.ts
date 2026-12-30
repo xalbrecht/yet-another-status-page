@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test'
 import { test } from '../utils/test'
 import { ADMIN_STORAGE_STATE, warmUpAdmin } from '../utils/admin-auth'
-import { createIncident, createService, createServiceGroup, updateService, updateSettings } from '../utils/payload-helpers'
+import { createIncident, createMaintenance, createService, createServiceGroup, updateService, updateSettings } from '../utils/payload-helpers'
 
 /**
  * Eigene Statusnamen aus den Einstellungen (Issue #458). Ein leeres Feld zeigt den Text der Sprachdatei.
@@ -70,6 +70,34 @@ test.describe('Eigene Statusnamen', { tag: ['@public', '@statusseite', '@lagebil
     await updateSettings({ statusLabels: { ...EMPTY, service: { degraded: 'E2E-Traege' } } })
     await page.goto('/')
     await expect(view.getByText(`E2E-Traege: ${groupName}`).first()).toBeVisible()
+  })
+
+  test('eine geplante Wartung zeigt den eigenen Namen im Schild', async ({ page, request }) => {
+    await updateSettings({ statusLabels: { ...EMPTY, maintenance: { upcoming: 'E2E-Geplant' } }, lagebildVariant: 'off' })
+    const maintenance = await createMaintenance({
+      title: `Namen Wartung ${id}`,
+      // Bald, damit sie unter den höchstens 10 Wartungen der Startseite steht
+      scheduledStartAt: new Date(Date.now() + 10 * 60_000).toISOString(),
+    })
+    await page.goto(`/m/${maintenance.shortId}`)
+    await expect(page.getByRole('main').getByText('E2E-Geplant').first()).toBeVisible()
+    await expect(page.getByRole('main').getByText(/^(Upcoming|Bevorstehend)$/)).toHaveCount(0)
+    await page.goto('/')
+    // Die Karte hat das Schild doppelt, je nach Breite ist eines ausgeblendet
+    const card = page.getByRole('main').locator('div.rounded-lg', { has: page.getByRole('link', { name: `Namen Wartung ${id}` }) })
+    await expect(card.getByText('E2E-Geplant').filter({ visible: true })).toBeVisible()
+    await request.delete(`/api/maintenances/${maintenance.id}`)
+  })
+
+  test('der Entwurf einer Meldung trägt den eigenen Namen', async ({ request }) => {
+    await updateSettings({ statusLabels: { ...EMPTY, incident: { identified: 'E2E-Gefunden' } } })
+    const incident = await createIncident({
+      title: `Namen Entwurf ${id}`,
+      updates: [{ status: 'identified', message: 'Ursache bekannt' }],
+    })
+    const response = await request.get(`/api/notifications?where[relatedIncident][equals]=${incident.id}`)
+    const body = await response.json()
+    expect(body.docs.map((doc: { subject?: string }) => doc.subject)).toContain(`[E2E-Gefunden] Namen Entwurf ${id}`)
   })
 
   test('die Schnittstelle liefert weiter die festen Werte', async ({ request }) => {

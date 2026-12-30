@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { estimateRecipients } from '@/lib/recipient-count'
-import { audienceFields, keepIndividualsOnDuplicate, markIndividuals } from './fields/audience'
+import { audienceFields, keepIndividualsOnDuplicate, markIndividuals, rememberDuplicateSource } from './fields/audience'
 import { localizedDateAdmin } from '@/lib/localizedDateAdmin'
 import { ta } from '@/lib/i18n/admin'
 import { notificationScopedCreate, notificationScopedRead, notificationScopedWrite } from '@/lib/access'
@@ -38,6 +38,7 @@ export const Notifications: CollectionConfig = {
     delete: notificationScopedWrite(),
   },
   hooks: {
+    beforeOperation: [rememberDuplicateSource],
     beforeRead: [markIndividuals],
     beforeChange: [keepIndividualsOnDuplicate],
     afterRead: [

@@ -32,7 +32,7 @@ Import `test` from `../utils/test`, not from `@playwright/test`. It is Playwrigh
 ### Prerequisites
 
 1. **Docker** - Required for the isolated test environment
-2. **Node.js 20+** - For running Playwright
+2. **Node.js 26+** - For running Playwright
 
 ### Setup
 

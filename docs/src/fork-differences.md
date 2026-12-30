@@ -108,7 +108,7 @@ Der größte Umbau am Zugriffsmodell.
 - **Tests:** 75 Dateien mit Browser-Tests (Original: 16), dazu 181 Dateien mit Einheitstests (Original: 17). Die CI wählt die Browser-Tests nach geänderten Pfaden und teilt sie auf zwei Läufe auf.
 - **Prüfungen in der CI:** Typprüfung, Lint, Einheitstests, Prüfung jeder Migration gegen das Schema, Zugriffsschutz der Admin-Routen.
 - **Schrift Inter lokal** eingebunden, ohne Abruf bei einem Dritten.
-- **Abhängigkeiten angehoben:** Next.js 16.5, React 19.3, Payload 3.94, Tailwind 4.3.
+- **Abhängigkeiten angehoben:** Next.js 16.5, React 19.3, Payload 3.97, Tailwind 4.3.
 - **Dokumentation:** neue Seiten zu Rollen, Hilfe, Lagebild, Verfügbarkeitsbericht, Vorlagen, Pflege des Statusprotokolls, Sprachen, Tests und Browser-Prüfliste.
 
 ## Stand der Übernahme aus Version 0.7.0
@@ -116,7 +116,7 @@ Der größte Umbau am Zugriffsmodell.
 Das Original hat seit dem Abzweig Version 0.7.0 veröffentlicht. Der Fork übernahm die Änderungen einzeln, weil die Historien nicht zusammenlaufen und ein `git merge` Dutzende Dateien in Konflikt bringt. Alle drei Änderungen sind übernommen:
 
 1. **Sicherheitskorrektur:** Der Start verlangt ein echtes `PAYLOAD_SECRET`. Ein unauthentifizierter API-Zugriff ist geschlossen. Im Fork waren die meisten Stellen über das Rechtesystem schon geschlossen. Offen waren das Secret und die SMS-Einstellungen, beide sind jetzt geschlossen.
-2. **Sicherheitsupdates** für Payload, Next.js und nodemailer. Der Fork liegt bei Payload 3.94.2, Next.js 16.5.1 und React 19.3.1. Das Original setzt React 19.2.9, der Fork bleibt auf der 19.3-Linie.
+2. **Sicherheitsupdates** für Payload, Next.js und nodemailer. Der Fork liegt bei Payload 3.97.0, Next.js 16.5.3 und React 19.3.1. Das Original setzt React 19.2.9, der Fork bleibt auf der 19.3-Linie.
 3. **SSO-Knopf** auf der Anmeldeseite des Admins, mit der Spalte `users.sub`. Die Texte folgen der gewählten Sprache.
 
 ## Stand gegenüber Version 1.0.0

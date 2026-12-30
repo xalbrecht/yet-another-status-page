@@ -11,7 +11,7 @@ import { invalidateLagebild } from '@/lib/lagebild-invalidate'
 import { resolveScheduledStatus } from '@/lib/maintenance/schedule'
 import { createMaintenanceNotification, formatScheduleTime, type DeferredNotification } from '@/lib/maintenance/notification'
 
-import { addTemplateIndividuals, audienceFields, keepIndividualsOnDuplicate, markIndividuals } from './fields/audience'
+import { addTemplateIndividuals, audienceFields, keepIndividualsOnDuplicate, markIndividuals, rememberDuplicateSource } from './fields/audience'
 
 import type { MaintenanceStatus } from '@/lib/maintenance/schedule'
 export type { MaintenanceStatus }
@@ -306,6 +306,7 @@ export const Maintenances: CollectionConfig = {
     },
   ],
   hooks: {
+    beforeOperation: [rememberDuplicateSource],
     beforeRead: [markIndividuals],
     beforeChange: [
       ({ data, operation, originalDoc, req }) => {

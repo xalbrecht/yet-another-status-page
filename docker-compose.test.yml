@@ -3,7 +3,7 @@
 
 services:
   app:
-    image: node:24-alpine
+    image: node:26-alpine
     ports:
       - "3001:3000"
     volumes:

@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { unzipSync } from 'fflate'
-import type { EmailOptions, EmailResult } from '@/lib/email'
+import type { EmailOptions, EmailResult } from '@/delivery/email'
 import type { ExportFile } from '@/lib/report/export/files'
 import { mailPartLimitBytes } from '@/lib/report/export/mail-limit'
 import { planReportMails, reportPlanId, ReportMailImageTooLargeError, ReportMailPlanChangedError, ReportMailResumeError, ReportMailTooLargeError, sendReportMail } from '@/lib/report/export/mail'

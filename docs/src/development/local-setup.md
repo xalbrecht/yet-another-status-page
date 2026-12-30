@@ -121,10 +121,11 @@ yet-another-status-page/
 │   ├── components/             # React components
 │   │   ├── admin/              # Admin panel components
 │   │   └── status/             # Status page components
+│   ├── core/                   # Status calculation
+│   ├── delivery/               # Email, SMS, feeds, public API
 │   ├── globals/                # Payload CMS globals
 │   ├── lib/                    # Utility functions
-│   ├── migrations/             # Database migrations
-│   └── tasks/                  # Background job handlers
+│   └── migrations/             # Database migrations
 ├── locales/                    # Language files
 ├── public/                     # Static assets
 ├── payload.config.ts           # Payload CMS configuration

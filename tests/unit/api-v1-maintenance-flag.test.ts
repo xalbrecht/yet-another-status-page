@@ -1,9 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import type { Service, ServiceGroup } from '@/payload-types'
-import { serializeService, serializeServiceGroups } from '@/lib/api/v1/serializers'
-import { serviceSchema } from '@/lib/api/v1/schemas'
-import { buildOpenApiDocument } from '@/lib/api/v1/openapi'
+import { serializeService, serializeServiceGroups } from '@/delivery/api/v1/serializers'
+import { serviceSchema } from '@/delivery/api/v1/schemas'
+import { buildOpenApiDocument } from '@/delivery/api/v1/openapi'
 
 const group = { id: 1, name: 'Gruppe', slug: 'gruppe', updatedAt: '', createdAt: '' } as unknown as ServiceGroup
 const service = (id: number, slug: string) =>

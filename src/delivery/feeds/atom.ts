@@ -1,7 +1,7 @@
 import type { Incident, Maintenance } from '@/payload-types'
 import type { TranslationKey } from '@/lib/i18n'
 import type { Translate, TranslateFormat } from '@/lib/i18n/core'
-import { incidentStatusConfig, maintenanceStatusConfig } from '@/lib/status-config'
+import { incidentStatusConfig, maintenanceStatusConfig } from '@/components/status/statusStyles'
 import { lexicalToHtml } from '@/lib/lexical'
 import { getServerUrl } from '@/lib/utils'
 

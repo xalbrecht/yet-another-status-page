@@ -1,13 +1,13 @@
 import { getSettings, getStatusMessage } from '@/lib/payload'
-import { computeOverallStatus } from '@/lib/status-data'
-import { findIncidents, findMaintenanceServiceIds, findMaintenances, findServicesAndGroups } from '@/lib/api/v1/queries'
-import { serializeIncident, serializeMaintenance, serializeServiceGroups } from '@/lib/api/v1/serializers'
-import { handle, json, parseQuery, ProblemError } from '@/lib/api/v1/respond'
-import { serviceFilterQuerySchema, type PublicStatus } from '@/lib/api/v1/schemas'
-import { filterServices, hasServiceFilter } from '@/lib/api/v1/service-filter'
+import { computeOverallStatus } from '@/core/status'
+import { findIncidents, findMaintenanceServiceIds, findMaintenances, findServicesAndGroups } from '@/delivery/api/v1/queries'
+import { serializeIncident, serializeMaintenance, serializeServiceGroups } from '@/delivery/api/v1/serializers'
+import { handle, json, parseQuery, ProblemError } from '@/delivery/api/v1/respond'
+import { serviceFilterQuerySchema, type PublicStatus } from '@/delivery/api/v1/schemas'
+import { filterServices, hasServiceFilter } from '@/delivery/api/v1/service-filter'
 
 export const dynamic = 'force-dynamic'
-export { OPTIONS } from '@/lib/api/v1/respond'
+export { OPTIONS } from '@/delivery/api/v1/respond'
 
 export const GET = handle(async (request) => {
   const filter = parseQuery(request, serviceFilterQuerySchema)

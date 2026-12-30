@@ -1,7 +1,7 @@
 import { test, mock } from 'node:test'
 import assert from 'node:assert/strict'
 import nodemailer from 'nodemailer'
-import { sendNotificationFromCollectionHandler } from '@/tasks/sendNotificationFromCollection'
+import { sendNotificationFromCollectionHandler } from '@/delivery/sendNotification'
 
 /** Die Versandaufgabe hält die Schalter ein (#435): Ein Verteiler bekommt keinen persönlichen Link und keinen Kopf. */
 type Sent = { to: string; html: string; headers?: Record<string, string> }

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { sendNotificationFromCollectionHandler } from '@/tasks/sendNotificationFromCollection'
+import { sendNotificationFromCollectionHandler } from '@/delivery/sendNotification'
 
 /**
  * Versandaufgabe (#275): Fehlt die Benachrichtigung, bricht die Aufgabe ab. Sie darf nicht still an alle Abonnenten gehen.

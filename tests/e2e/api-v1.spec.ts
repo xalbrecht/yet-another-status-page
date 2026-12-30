@@ -88,7 +88,7 @@ test.describe('GET /api/v1/incidents', { tag: ['@api', '@schnittstelle'] }, () =
     expect(found.status).toBe('identified')
     expect(found.url).toContain(`/i/${incident.shortId}`)
     expect(found.updates[0].status).toBe('identified') // newest first
-    expect(found.affectedServices).toEqual([{ slug: service.slug, name: service.name }])
+    expect(found.affectedServices).toEqual([{ slug: service.slug, name: service.name, shortCode: null }])
     expect(found).not.toHaveProperty('id')
 
     const byService = await request.get(`/api/v1/incidents?service=${service.slug}`)
@@ -141,7 +141,7 @@ test.describe('GET /api/v1/maintenances', { tag: ['@api', '@schnittstelle'] }, (
       completedAt: null,
       cancelledAt: null,
     })
-    expect(data[0].affectedServices).toEqual([{ slug: service.slug, name: service.name }])
+    expect(data[0].affectedServices).toEqual([{ slug: service.slug, name: service.name, shortCode: null }])
 
     const single = await request.get(`/api/v1/maintenances/${maintenance.shortId}`)
     expect((await single.json()).data.url).toContain(`/m/${maintenance.shortId}`)
@@ -375,5 +375,50 @@ test.describe('Feeds', { tag: ['@api', '@schnittstelle'] }, () => {
     await page.goto('/')
     await expect(page.locator('link[rel="alternate"][type="application/atom+xml"]')).toHaveAttribute('href', /feed\.atom/)
     await expect(page.locator('link[rel="alternate"][type="text/calendar"]')).toHaveAttribute('href', /maintenances\.ics/)
+  })
+})
+test.describe('Kürzel in der Schnittstelle (Issue #421)', { tag: ['@api', '@schnittstelle', '@dienste'] }, () => {
+  const newCode = () => Math.floor(Math.random() * 36 ** 4).toString(36).padStart(4, '0').toUpperCase()
+  type Named = { slug: string; shortCode: string | null }
+
+  test('sucht Dienste, Vorfälle, Wartungen und den Status über Kürzel, Name und Gruppe', async ({ request }) => {
+    const first = await seed()
+    const second = await seed()
+    await updateService(second.service.id, { status: 'major' })
+    const code = newCode()
+    const assigned = await request.post('/api/short-codes/assign', { data: { serviceId: first.service.id, code } })
+    expect(assigned.status(), await assigned.text()).toBe(200)
+
+    const get = async (path: string) => {
+      const response = await request.get(`/api/v1${path}`)
+      expect(response.status(), await response.text()).toBe(200)
+      return (await response.json()).data
+    }
+    const found = (await get(`/services?shortCode=${code}`)) as Named[]
+    expect(found.map((s) => [s.slug, s.shortCode])).toEqual([[first.service.slug, code]])
+    expect(await get(`/services?shortCode=${newCode()}`)).toEqual([])
+    expect((await request.get(`/api/v1/services?shortCode=${code.toLowerCase()}x`)).status()).toBe(400)
+    expect(((await get(`/services?name=${encodeURIComponent(first.service.name)}`)) as Named[]).map((s) => s.slug)).toEqual([first.service.slug])
+    expect(((await get(`/services?group=${first.group.slug}`)) as Named[]).map((s) => s.slug)).toEqual([first.service.slug])
+
+    const incidents = (await get(`/incidents?shortCode=${code}`)) as Array<{ shortId: string }>
+    expect(incidents.map((i) => i.shortId)).toEqual([first.incident.shortId])
+    const maintenances = (await get(`/maintenances?shortCode=${code}`)) as Array<{ shortId: string }>
+    expect(maintenances.map((m) => m.shortId)).toEqual([first.maintenance.shortId])
+
+    for (const query of [`shortCode=${code}`, `service=${first.service.slug}`, `group=${first.group.slug}`]) {
+      const status = await get(`/status?${query}`)
+      expect(status.serviceGroups.flatMap((g: { services: Named[] }) => g.services).map((s: Named) => s.slug), query).toEqual([first.service.slug])
+      expect(status.activeIncidents.map((i: { shortId: string }) => i.shortId), query).toEqual([first.incident.shortId])
+      expect(status.activeMaintenances.map((m: { shortId: string }) => m.shortId), query).toEqual([first.maintenance.shortId])
+    }
+    // Der Ausfall des anderen Dienstes zählt beim gesuchten nicht, in der ganzen Seite schon
+    const mine = await get(`/status?shortCode=${code}`)
+    expect(mine.status).not.toBe('major')
+    expect((await get('/status')).status).toBe('major')
+
+    expect((await request.get('/api/v1/status?name=Gibt-es-nicht')).status()).toBe(404)
+    expect((await request.get(`/api/v1/status?shortCode=${newCode()}`)).status()).toBe(404)
+    await updateService(second.service.id, { status: 'operational' })
   })
 })

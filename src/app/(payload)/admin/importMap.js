@@ -1,8 +1,10 @@
 import { GroupIconField as GroupIconField_b31528e95033385bdd37518aa039fe74 } from '@/components/admin/group-icon-field/GroupIconField'
 import { CancelButton as CancelButton_dcba502f3edb53b85cc67e09157c26cc } from '@/components/admin/CancelButton'
 import { ServiceDeleteNotice as ServiceDeleteNotice_b44acf9599e0763461dd09edaba54553 } from '@/components/admin/ServiceDeleteNotice'
+import { ShortCodeField as ShortCodeField_04f0212ff85f95851ec2e16819e74828 } from '@/components/admin/short-code/ShortCodeField'
 import { LocalizedDateField as LocalizedDateField_5565580924a7fcfc6f968cbe9a2ca4e8 } from '@/components/admin/LocalizedDateField'
 import { ServiceStateFilter as ServiceStateFilter_bae5af94238f689413b74e3c586adc4b } from '@/components/admin/ServiceStateFilter'
+import { ShortCodeListAdminView as ShortCodeListAdminView_4c33458b2a33127d57cd94708b2e458b } from '@/components/admin/short-code'
 import { DraftNotice as DraftNotice_4e775142332ab20740616cd6e1d3f41e } from '@/components/admin/DraftNotice'
 import { UpdateTemplatePicker as UpdateTemplatePicker_85194b4d1de7c3379b0a892b4903ac11 } from '@/components/admin/update-template/UpdateTemplatePicker'
 import { ServiceChoicesField as ServiceChoicesField_733f0c0f59eff127400222c4bbb066e7 } from '@/components/admin/ServiceChoicesField'
@@ -43,8 +45,10 @@ export const importMap = {
   "@/components/admin/group-icon-field/GroupIconField#GroupIconField": GroupIconField_b31528e95033385bdd37518aa039fe74,
   "@/components/admin/CancelButton#CancelButton": CancelButton_dcba502f3edb53b85cc67e09157c26cc,
   "@/components/admin/ServiceDeleteNotice#ServiceDeleteNotice": ServiceDeleteNotice_b44acf9599e0763461dd09edaba54553,
+  "@/components/admin/short-code/ShortCodeField#ShortCodeField": ShortCodeField_04f0212ff85f95851ec2e16819e74828,
   "@/components/admin/LocalizedDateField#LocalizedDateField": LocalizedDateField_5565580924a7fcfc6f968cbe9a2ca4e8,
   "@/components/admin/ServiceStateFilter#ServiceStateFilter": ServiceStateFilter_bae5af94238f689413b74e3c586adc4b,
+  "@/components/admin/short-code#ShortCodeListAdminView": ShortCodeListAdminView_4c33458b2a33127d57cd94708b2e458b,
   "@/components/admin/DraftNotice#DraftNotice": DraftNotice_4e775142332ab20740616cd6e1d3f41e,
   "@/components/admin/update-template/UpdateTemplatePicker#UpdateTemplatePicker": UpdateTemplatePicker_85194b4d1de7c3379b0a892b4903ac11,
   "@/components/admin/ServiceChoicesField#ServiceChoicesField": ServiceChoicesField_733f0c0f59eff127400222c4bbb066e7,

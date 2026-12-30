@@ -60,6 +60,7 @@ import * as migration_20261229_200000_subscriber_groups from './20261229_200000_
 import * as migration_20261229_300000_notification_audience from './20261229_300000_notification_audience';
 import * as migration_20261229_400000_incident_maintenance_audience from './20261229_400000_incident_maintenance_audience';
 import * as migration_20261229_500000_template_audience from './20261229_500000_template_audience';
+import * as migration_20261229_600000_service_short_code from './20261229_600000_service_short_code';
 
 export const migrations = [
   {
@@ -371,5 +372,10 @@ export const migrations = [
     up: migration_20261229_500000_template_audience.up,
     down: migration_20261229_500000_template_audience.down,
     name: '20261229_500000_template_audience',
+  },
+  {
+    up: migration_20261229_600000_service_short_code.up,
+    down: migration_20261229_600000_service_short_code.down,
+    name: '20261229_600000_service_short_code',
   },
 ];

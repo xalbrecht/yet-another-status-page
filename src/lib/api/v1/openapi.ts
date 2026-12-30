@@ -5,6 +5,7 @@ import {
   availabilityQuerySchema,
   availabilitySchema,
   incidentListQuerySchema,
+  serviceFilterQuerySchema,
   incidentSchema,
   incidentStatusSchema,
   incidentUpdateSchema,
@@ -170,8 +171,12 @@ export function buildOpenApiDocument(siteName: string) {
           operationId: 'getStatus',
           summary: 'Current overall status',
           description: 'Everything shown above the fold on the status page: overall indicator, services grouped by service group, unresolved incidents and upcoming or in-progress maintenances.',
-          parameters: [prettyParam],
-          responses: { '200': single('Status', 'Current status') },
+          parameters: [...queryParameters(serviceFilterQuerySchema), prettyParam],
+          responses: {
+            '200': single('Status', 'Current status'),
+            '400': problemResponse('Invalid query parameters'),
+            '404': problemResponse('No service matches the query'),
+          },
         },
       },
       '/incidents': {
@@ -230,8 +235,8 @@ export function buildOpenApiDocument(siteName: string) {
           operationId: 'listServices',
           summary: 'List services',
           description: 'All services with their current status and group, in display order.',
-          parameters: [prettyParam],
-          responses: { '200': list('Service', 'Services', false) },
+          parameters: [...queryParameters(serviceFilterQuerySchema), prettyParam],
+          responses: { '200': list('Service', 'Services', false), '400': problemResponse('Invalid query parameters') },
         },
       },
       '/groups': {

@@ -22,6 +22,7 @@ const TABLE: Record<Right, { admin: boolean; servicedesk: boolean; produktmanage
   'statuslog.read': { admin: true, servicedesk: false, produktmanager: true },
   'services.read': { admin: true, servicedesk: true, produktmanager: true },
   'services.write': { admin: true, servicedesk: false, produktmanager: false },
+  'services.shortcode.write': { admin: true, servicedesk: false, produktmanager: true },
   'subscribers.manage': { admin: true, servicedesk: false, produktmanager: false },
   'subscriber-groups.manage': { admin: true, servicedesk: true, produktmanager: false },
   'users.manage': { admin: true, servicedesk: false, produktmanager: false },
@@ -40,7 +41,7 @@ const deskGroups: RoleUser = { roles: ['servicedesk'], assignments: [{ role: 'se
 const pmGroups: RoleUser = { roles: ['produktmanager'], assignments: [{ role: 'produktmanager', areas: [{ id: 'g2' }] }] }
 const both: RoleUser = { roles: ['servicedesk', 'produktmanager'], assignments: [{ role: 'servicedesk', areas: ['g1'] }, { role: 'produktmanager', areas: ['g2'] }] }
 
-test('mayChangeAccount: ein Konto mit Admin-Rolle ändert nur ein Admin oder das Konto selbst, auch bei allen 21 Rechten', () => {
+test('mayChangeAccount: ein Konto mit Admin-Rolle ändert nur ein Admin oder das Konto selbst, auch bei allen 22 Rechten', () => {
   const matrix = { alles: [...RIGHTS] }
   const all: NonNullable<RoleUser> & { id: number } = { id: 1, roles: ['alles'], assignments: [{ role: 'alles', areas: ['all'] }] }
   const admin2: NonNullable<RoleUser> & { id: number } = { id: 2, roles: ['admin'] }
@@ -73,9 +74,9 @@ test('mayChangeAccount: auch der Gruppenbereich des Kontos darf den eigenen nich
   assert.equal(mayChangeAccount(desk(['all'], 1), desk(['all']), matrix, {}), true)
 })
 
-test('Katalog: 21 Rechte ohne Doppelte', () => {
-  assert.equal(RIGHTS.length, 21)
-  assert.equal(new Set(RIGHTS).size, 21)
+test('Katalog: 22 Rechte ohne Doppelte', () => {
+  assert.equal(RIGHTS.length, 22)
+  assert.equal(new Set(RIGHTS).size, 22)
   assert.deepEqual([...RIGHTS].sort(), Object.keys(TABLE).sort())
 })
 

@@ -16,10 +16,10 @@ Rechtesystem sowie eine vollständig deutsche Oberfläche.
 |---|---|---|
 | Basis | Version 1.0.0 (20.12.2026) | abgezweigt von Version 0.6.0, die Änderungen aus 0.7.0 sind einzeln übernommen, zu 1.0.0 siehe unten |
 | Umfang der Änderungen | – | rund 760 Dateien, etwa 71.000 Zeilen hinzugefügt |
-| Datenbankmigrationen | 12 | 61 |
-| Browser-Tests (E2E), Dateien | 16 | 74 |
-| Einheitstests, Dateien | 17 | 178 |
-| Rollen | feste Rolle „Admin“ und ein Redakteur | frei definierbare Rollen mit 20 einzeln vergebbaren Rechten |
+| Datenbankmigrationen | 12 | 63 |
+| Browser-Tests (E2E), Dateien | 16 | 75 |
+| Einheitstests, Dateien | 17 | 181 |
+| Rollen | feste Rolle „Admin“ und ein Redakteur | frei definierbare Rollen mit 22 einzeln vergebbaren Rechten |
 | Sprache | Englisch | Englisch als Vorgabe, Deutsch mitgeliefert, eigene Sprachen per Datei |
 | Hilfe | – | Kapitel und FAQ auf der Statusseite und im Admin, Texte aus einem Hilfeordner |
 
@@ -67,9 +67,10 @@ Im Original nicht vorhanden. Der Bericht beantwortet die Frage, wie verfügbar e
 
 Der größte Umbau am Zugriffsmodell.
 
-- **Rechtekatalog mit 20 Rechten.** Jeder Zugriff im Code prüft ein Recht, nie eine feste Rolle. Ein Codescan im Test stellt das sicher.
+- **Rechtekatalog mit 22 Rechten.** Jeder Zugriff im Code prüft ein Recht, nie eine feste Rolle. Ein Codescan im Test stellt das sicher.
 - **Rollen als Daten:** Der Admin legt eigene Rollen an. Ein Benutzer kann mehrere Rollen haben, die Rechte addieren sich. Mitgeliefert sind Admin, ServiceDesk und Produktmanager.
 - **Dialog „Rollen und Rechte“** als Matrix im Admin.
+- **Kürzel am Dienst:** stabile Kennung aus 4 Zeichen für externe Systeme, mit Protokoll, dauerhafter Sperre, Freigabe durch den Admin und Suche in der öffentlichen Schnittstelle.
 - **Bereiche:** Mehrere Dienstgruppen fassen sich zu einem Bereich zusammen. Ein Benutzer sieht und ändert nur Meldungen seiner Bereiche.
 - **Bereichsadmin:** Ein Benutzer mit dem Recht „Bereiche zuweisen“ vergibt Bereiche an andere, aber nur aus dem eigenen Bereich.
 - **Schutzregeln:** Ein Konto mit mehr Rechten lässt sich nicht von einem Konto mit weniger Rechten ändern. Der letzte Admin kann seine Rolle nicht verlieren.
@@ -103,7 +104,7 @@ Der größte Umbau am Zugriffsmodell.
 
 ## 9. Qualität und Betrieb
 
-- **Tests:** 67 Dateien mit Browser-Tests (Original: 16), dazu 171 Dateien mit Einheitstests (Original: 17). Die CI wählt die Browser-Tests nach geänderten Pfaden und teilt sie auf zwei Läufe auf.
+- **Tests:** 75 Dateien mit Browser-Tests (Original: 16), dazu 181 Dateien mit Einheitstests (Original: 17). Die CI wählt die Browser-Tests nach geänderten Pfaden und teilt sie auf zwei Läufe auf.
 - **Prüfungen in der CI:** Typprüfung, Lint, Einheitstests, Prüfung jeder Migration gegen das Schema, Zugriffsschutz der Admin-Routen.
 - **Schrift Inter lokal** eingebunden, ohne Abruf bei einem Dritten.
 - **Abhängigkeiten angehoben:** Next.js 16.5, React 19.3, Payload 3.94, Tailwind 4.3.

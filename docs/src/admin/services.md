@@ -36,6 +36,25 @@ Services are individual components within a group.
    - **End** - Last day the service is operated. Leave empty while the service is operated
 4. Click **Save**
 
+### Short Code
+
+A service can carry a **short code** (Kürzel): exactly 4 characters, `A–Z` and `0–9`, unique, optional. External systems such as monitoring or inventory can identify the service by it. The code does not change when the service is renamed.
+
+- Set it on the page of an **existing** service with **Save short code** (Kürzel speichern). It is saved on its own, not with the form, and cannot be written through Payload's REST or GraphQL API.
+- Changing it needs the right **Short code of services** (`services.shortcode.write`) for the group of the service. Admins and product managers have it by default. `services.write` alone is not enough, and the right alone allows no other change to the service.
+- A code that was saved once stays **blocked** for other services, also after it was changed or cleared, or the service was deleted. The same service can get it back. This applies to typos as well.
+- The history below the field shows time, person, old and new code. It is visible only with the right above.
+
+#### Releasing a Short Code
+
+Only admins can release a blocked code, under **Status → Short codes** (Status → Kürzel).
+
+1. No service may carry the code, not even an ended one. Change or clear it there first.
+2. Check the history: which services had the code, when and who set it.
+3. Click **Release** and type the code to confirm.
+
+The history is never deleted, the release is one more entry. External systems may still use a released code: if another service gets it, they assign their data to that service.
+
 ### Start, End and Deleting
 
 A service is **active** from the start day up to and including the end day. The start is the beginning of that day, the end is the end of that day, in the time zone of the installation. Nothing is stored for "active": it is calculated whenever a page or the report is read, so a service ends by itself on the day after its end date.

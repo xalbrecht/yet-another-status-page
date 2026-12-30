@@ -1,5 +1,6 @@
 export { ServiceGroups } from './ServiceGroups'
 export { Services } from './Services'
+export { ShortCodeEntries } from './ShortCodeEntries'
 export { ServiceStatusEvents } from './ServiceStatusEvents'
 export { Incidents } from './Incidents'
 export { Maintenances } from './Maintenances'

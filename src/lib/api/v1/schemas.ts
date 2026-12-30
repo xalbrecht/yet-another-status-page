@@ -3,6 +3,7 @@ import { incidentStatusOptions } from '@/collections/Incidents'
 import { maintenanceStatusOptions } from '@/collections/Maintenances'
 import { serviceStatusOptions } from '@/collections/Services'
 import { GROUP_ICON_NAMES } from '@/lib/group-icons'
+import { SHORT_CODE_PATTERN } from '@/lib/short-code'
 import { PERIOD_OPTIONS, type PeriodDays } from '@/lib/lagebild'
 
 const enumValues = <T extends readonly { value: string }[]>(options: T) =>
@@ -14,10 +15,13 @@ export const maintenanceStatusSchema = z.enum(enumValues(maintenanceStatusOption
 
 const dateTime = z.iso.datetime({ offset: true }).describe('ISO 8601 timestamp in UTC')
 
+const shortCodeValue = z.string().nullable().describe('Stable short code of the service (4 characters A–Z, 0–9), null if none is set')
+
 export const serviceRefSchema = z
   .object({
     slug: z.string(),
     name: z.string(),
+    shortCode: shortCodeValue,
   })
   .meta({ id: 'ServiceRef', description: 'Reference to a service' })
 
@@ -25,6 +29,7 @@ export const serviceSchema = z
   .object({
     slug: z.string(),
     name: z.string(),
+    shortCode: shortCodeValue,
     description: z.string().nullable(),
     status: serviceStatusSchema,
     group: z.object({ slug: z.string(), name: z.string() }),
@@ -167,8 +172,17 @@ export const problemSchema = z
 const page = z.coerce.number().int().min(1).default(1)
 const limit = z.coerce.number().int().min(1).max(100).default(25)
 const service = z.string().optional().describe('Only items affecting the service with this slug')
+const shortCode = z.string().regex(SHORT_CODE_PATTERN, 'Exactly 4 characters A–Z, 0–9').optional()
 const from = z.iso.datetime({ offset: true }).optional()
 const to = z.iso.datetime({ offset: true }).optional()
+
+/** Suche in `/services` und `/status` */
+export const serviceFilterQuerySchema = z.object({
+  shortCode: shortCode.describe('Only the service with this short code'),
+  service: z.string().optional().describe('Only the service with this slug'),
+  name: z.string().optional().describe('Only the service with exactly this name'),
+  group: z.string().optional().describe('Only services of the group with this name or slug'),
+})
 
 export const incidentListQuerySchema = z.object({
   status: z
@@ -176,6 +190,7 @@ export const incidentListQuerySchema = z.object({
     .optional()
     .describe('"active" matches every status except "resolved"'),
   service,
+  shortCode: shortCode.describe('Only items affecting the service with this short code'),
   from: from.describe('Only incidents created at or after this time'),
   to: to.describe('Only incidents created at or before this time'),
   page,
@@ -196,6 +211,7 @@ export const maintenanceListQuerySchema = z.object({
     .optional()
     .describe('"active" matches "upcoming" and "in_progress"'),
   service,
+  shortCode: shortCode.describe('Only items affecting the service with this short code'),
   from: from.describe('Only maintenances that end (or start) at or after this time'),
   to: to.describe('Only maintenances that start at or before this time'),
   page,

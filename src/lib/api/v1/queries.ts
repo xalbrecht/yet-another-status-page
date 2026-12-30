@@ -7,21 +7,25 @@ import type { IncidentListQuery, MaintenanceListQuery } from './schemas'
 export const ACTIVE_INCIDENT_WHERE: Where = { status: { not_equals: 'resolved' } }
 export const ACTIVE_MAINTENANCE_WHERE: Where = { status: { in: ['upcoming', 'in_progress'] } }
 
-function incidentWhere(query: Omit<IncidentListQuery, 'page' | 'limit'>): Where {
+function incidentWhere(query: Omit<IncidentListQuery, 'page' | 'limit'>, serviceIds?: number[]): Where {
   const and: Where[] = []
   if (query.status === 'active') and.push(ACTIVE_INCIDENT_WHERE)
   else if (query.status) and.push({ status: { equals: query.status } })
   if (query.service) and.push({ 'affectedServices.slug': { equals: query.service } })
+  if (query.shortCode) and.push({ 'affectedServices.shortCode': { equals: query.shortCode } })
+  if (serviceIds) and.push({ affectedServices: { in: serviceIds } })
   if (query.from) and.push({ createdAt: { greater_than_equal: query.from } })
   if (query.to) and.push({ createdAt: { less_than_equal: query.to } })
   return { and }
 }
 
-function maintenanceWhere(query: Omit<MaintenanceListQuery, 'page' | 'limit'>): Where {
+function maintenanceWhere(query: Omit<MaintenanceListQuery, 'page' | 'limit'>, serviceIds?: number[]): Where {
   const and: Where[] = []
   if (query.status === 'active') and.push(ACTIVE_MAINTENANCE_WHERE)
   else if (query.status) and.push({ status: { equals: query.status } })
   if (query.service) and.push({ 'affectedServices.slug': { equals: query.service } })
+  if (query.shortCode) and.push({ 'affectedServices.shortCode': { equals: query.shortCode } })
+  if (serviceIds) and.push({ affectedServices: { in: serviceIds } })
   if (query.from) {
     and.push({
       or: [
@@ -34,11 +38,11 @@ function maintenanceWhere(query: Omit<MaintenanceListQuery, 'page' | 'limit'>): 
   return { and }
 }
 
-export async function findIncidents(query: IncidentListQuery) {
+export async function findIncidents(query: IncidentListQuery, serviceIds?: number[]) {
   const payload = await getCachedPayload()
   return payload.find({
     collection: 'incidents',
-    where: incidentWhere(query),
+    where: incidentWhere(query, serviceIds),
     sort: '-createdAt',
     depth: 1,
     page: query.page,
@@ -57,11 +61,11 @@ export async function findIncident(shortId: string) {
   return result.docs[0] ?? null
 }
 
-export async function findMaintenances(query: MaintenanceListQuery) {
+export async function findMaintenances(query: MaintenanceListQuery, serviceIds?: number[]) {
   const payload = await getCachedPayload()
   return payload.find({
     collection: 'maintenances',
-    where: maintenanceWhere(query),
+    where: maintenanceWhere(query, serviceIds),
     // Active ones ascending by start makes the "what's next" read natural; everything else newest first.
     sort: query.status === 'active' || query.status === 'upcoming' ? 'scheduledStartAt' : '-scheduledStartAt',
     depth: 1,

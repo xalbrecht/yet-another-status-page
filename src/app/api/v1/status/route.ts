@@ -2,20 +2,31 @@ import { getSettings, getStatusMessage } from '@/lib/payload'
 import { computeOverallStatus } from '@/lib/status-data'
 import { findIncidents, findMaintenanceServiceIds, findMaintenances, findServicesAndGroups } from '@/lib/api/v1/queries'
 import { serializeIncident, serializeMaintenance, serializeServiceGroups } from '@/lib/api/v1/serializers'
-import { handle, json } from '@/lib/api/v1/respond'
-import type { PublicStatus } from '@/lib/api/v1/schemas'
+import { handle, json, parseQuery, ProblemError } from '@/lib/api/v1/respond'
+import { serviceFilterQuerySchema, type PublicStatus } from '@/lib/api/v1/schemas'
+import { filterServices, hasServiceFilter } from '@/lib/api/v1/service-filter'
 
 export const dynamic = 'force-dynamic'
 export { OPTIONS } from '@/lib/api/v1/respond'
 
 export const GET = handle(async (request) => {
-  const [settings, statusMessage, { groups, services }, incidents, maintenances, maintenanceServiceIds] = await Promise.all([
+  const filter = parseQuery(request, serviceFilterQuerySchema)
+  const [settings, statusMessage, { groups, services: allServices }, maintenanceServiceIds] = await Promise.all([
     getSettings(),
     getStatusMessage(),
     findServicesAndGroups(),
-    findIncidents({ status: 'active', page: 1, limit: 50 }),
-    findMaintenances({ status: 'active', page: 1, limit: 50 }),
     findMaintenanceServiceIds(),
+  ])
+
+  // Bei einer Suche (Issue #421) zählen nur die gefundenen Dienste. Kein Treffer ist ein Fehler, sonst sähe ein
+  // Tippfehler wie „in Betrieb“ aus.
+  const filtered = hasServiceFilter(filter)
+  const services = filtered ? filterServices(allServices, filter) : allServices
+  if (filtered && services.length === 0) throw new ProblemError(404, 'Not Found', 'No service matches the query')
+  const serviceIds = filtered ? services.map((service) => service.id) : undefined
+  const [incidents, maintenances] = await Promise.all([
+    findIncidents({ status: 'active', page: 1, limit: 50 }, serviceIds),
+    findMaintenances({ status: 'active', page: 1, limit: 50 }, serviceIds),
   ])
 
   const body: PublicStatus = {

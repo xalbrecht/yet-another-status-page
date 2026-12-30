@@ -380,16 +380,19 @@ test.describe('Kachel „Alle“', { tag: ['@public', '@statusseite'] }, () => {
     await waitForHydration(allButton(page))
   }
 
-  test('Variante A: „Alle“ ist vorgewählt, Variante B: nichts', async ({ page }) => {
-    await updateSettings({ lagebildVariant: 'a' })
-    await load(page)
-    await expect(allButton(page)).toHaveAttribute('aria-expanded', 'true')
-    await expect(page.getByTestId('lagebild-panel-all')).toBeVisible()
+  test('Variante A und B: die Statusübersicht ist beim Aufruf zugeklappt, auch nach dem Neuladen', async ({ page }) => {
+    for (const lagebildVariant of ['a', 'b'] as const) {
+      await updateSettings({ lagebildVariant })
+      await load(page)
+      await expect(allButton(page)).toHaveAttribute('aria-expanded', 'false')
+      await expect(page.getByTestId('lagebild-panel-all')).toHaveCount(0)
 
-    await updateSettings({ lagebildVariant: 'b' })
-    await load(page)
-    await expect(allButton(page)).toHaveAttribute('aria-expanded', 'false')
-    await expect(page.getByTestId('lagebild-panel-all')).toHaveCount(0)
+      await allButton(page).click()
+      await expect(page.getByTestId('lagebild-panel-all')).toBeVisible()
+      await page.reload()
+      await waitForHydration(allButton(page))
+      await expect(page.getByTestId('lagebild-panel-all')).toHaveCount(0)
+    }
   })
 
   test('Kachel „Alle“ trägt ein Symbol statt des Wortes', async ({ page }) => {
@@ -401,6 +404,7 @@ test.describe('Kachel „Alle“', { tag: ['@public', '@statusseite'] }, () => {
   test('Zeile wählt die Gruppe, „Alle“ nimmt `gruppe` wieder aus der Adresse', async ({ page }) => {
     await updateSettings({ lagebildVariant: 'a' })
     await load(page)
+    await allButton(page).click()
     await page.getByTestId('lagebild-panel-all').getByRole('button', { name: new RegExp(groupName) }).click()
     await expect(page.getByTestId(`lagebild-panel-${groupId}`)).toBeVisible()
     await expect(page).toHaveURL(new RegExp(`gruppe=${groupId}`))
@@ -423,7 +427,7 @@ test.describe('Kachel „Alle“', { tag: ['@public', '@statusseite'] }, () => {
         await load(page)
         const view = page.getByTestId(`lagebild-${variant}`)
         const grid = view.locator('[data-lagebild-grid]')
-        const heading = view.getByRole('heading', { name: /^(Gruppen|Groups)$/ })
+        const heading = view.getByRole('heading', { name: /^(Servicegruppen|Service groups)$/ })
         await expect(grid.getByTestId('lagebild-tile-all')).toHaveCount(0)
         await expect(grid.getByTestId(`lagebild-tile-${groupId}`)).toBeVisible()
 
@@ -472,10 +476,11 @@ test.describe('Kachel „Alle“', { tag: ['@public', '@statusseite'] }, () => {
     await load(page)
     const view = page.getByTestId('lagebild-a')
     const panel = page.getByTestId('lagebild-panel-all')
+    await allButton(page).click()
     await expect(panel).toBeVisible()
     const tile = (await allTile(page).boundingBox())!
     const area = (await panel.boundingBox())!
-    const line = (await view.getByRole('heading', { name: /^(Gruppen|Groups)$/ }).boundingBox())!
+    const line = (await view.getByRole('heading', { name: /^(Servicegruppen|Service groups)$/ }).boundingBox())!
     expect(area.y).toBeGreaterThanOrEqual(tile.y + tile.height)
     expect(area.y + area.height).toBeLessThanOrEqual(line.y)
     await expect(view.locator('[data-lagebild-grid]').getByTestId('lagebild-panel-all')).toHaveCount(0)

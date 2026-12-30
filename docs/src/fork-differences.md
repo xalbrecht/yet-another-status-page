@@ -28,6 +28,7 @@ Rechtesystem sowie eine vollständig deutsche Oberfläche.
 Das Original zeigt die Dienste als Liste je Gruppe. Der Fork stellt die Lage auf einen Blick dar.
 
 - **Kachel je Dienstgruppe** mit Symbol und Status. Ein Klick klappt die Dienste der Gruppe auf.
+- **Statusübersicht** über alle Gruppen. Sie ist beim Aufruf zugeklappt. Die deutsche Oberfläche der öffentlichen Seite nennt die Gruppen „Servicegruppen“.
 - **Balken der letzten 12 Stunden** je Gruppe und Dienst, als Striche mit Tooltip. Der Zeitraum ist wählbar.
 - **Rückschau auf die Störungen der letzten 14 Tage.**
 - **Kasten für laufende Störungen und Wartungen** neben dem Lagebild. Eine laufende Wartung erscheint in der Zeile des Dienstes.

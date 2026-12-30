@@ -103,13 +103,9 @@ function LagebildView({
     startBarTransition(() => router.replace(`${url.pathname}${url.search}`, { scroll: false }))
   }
 
-  // Ohne Gruppe in der Adresse ist in Variante A „Alle“ vorgewählt, in B nichts
+  // Ohne Gruppe in der Adresse ist nichts vorgewählt, die Statusübersicht startet zugeklappt (Issue #450)
   const [selected, setSelected] = useState<string | null>(
-    initialGroup && data.groups.some((group) => group.id === initialGroup)
-      ? initialGroup
-      : variant === 'a'
-        ? ALL_GROUPS
-        : null,
+    initialGroup && data.groups.some((group) => group.id === initialGroup) ? initialGroup : null,
   )
 
   const allTile: TileModel = {
@@ -707,7 +703,7 @@ function PeriodList({
 
       <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label={t('lagebild.filterLabel')}>
         <Chip active={selected === null} onClick={() => selected !== null && onSelect(selected)}>
-          {t('lagebild.allGroups')}
+          {t('lagebild.filterAll')}
         </Chip>
         {data.groups.map((group) => (
           <Chip key={group.id} active={selected === group.id} onClick={() => selected !== group.id && onSelect(group.id)}>

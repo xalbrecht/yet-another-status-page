@@ -123,7 +123,7 @@ test.describe('Anmeldung mit Gruppenwahl', { tag: ['@public', '@abonnenten'] }, 
   test('der Dialog bietet „alle Dienstgruppen“, eine suchbare Auswahl und sendet die Wahl', async ({ page, request }) => {
     await page.goto('/')
     await page.getByRole('button', { name: /Subscribe/i }).first().click()
-    const all = page.getByLabel(/All service groups|Alle Dienstgruppen/i)
+    const all = page.getByLabel(/All service groups|Alle Servicegruppen/i)
     await expect(all).toBeChecked()
     await expect(page.getByRole('searchbox')).toHaveCount(0)
 
@@ -161,7 +161,7 @@ test.describe('Anmeldung mit Gruppenwahl', { tag: ['@public', '@abonnenten'] }, 
     })
     await page.goto('/')
     await page.getByRole('button', { name: /Subscribe/i }).first().click()
-    const all = page.getByLabel(/All service groups|Alle Dienstgruppen/i)
+    const all = page.getByLabel(/All service groups|Alle Servicegruppen/i)
     await page.getByLabel(/Email Address|E-Mail-Adresse/i).fill(`enter-${unique()}@example.test`)
     await all.uncheck()
     await page.getByLabel(`Anmeldung A ${stampOfGroups}`).check()

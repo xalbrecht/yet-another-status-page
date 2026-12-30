@@ -12,6 +12,6 @@ Störungen und Wartungen erscheinen als Meldung mit einem Verlauf. Jeder Eintrag
 
 ## Meldungen abonnieren
 
-Wer bei jeder Änderung benachrichtigt werden möchte, wählt oben rechts „Abonnieren“. Nach der Anmeldung bestätigen Sie die Adresse über den Link in der Mail. Jede Mail enthält außerdem Links, um die Auswahl der Dienstgruppen zu ändern oder sich abzumelden.
+Wer bei jeder Änderung benachrichtigt werden möchte, wählt oben rechts „Abonnieren“. Nach der Anmeldung bestätigen Sie die Adresse über den Link in der Mail. Jede Mail enthält außerdem Links, um die Auswahl der Servicegruppen zu ändern oder sich abzumelden.
 
 <!-- kontakte -->

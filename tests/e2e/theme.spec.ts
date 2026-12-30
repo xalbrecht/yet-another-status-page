@@ -35,6 +35,17 @@ test.describe('Akzentfarbe und eigenes CSS', { tag: ['@public', '@system'] }, ()
     expect(primary).toBe('221 83% 53%')
   })
 
+  test('die helle Akzentfarbe ändert das dunkle Design nicht', async ({ page }) => {
+    await updateSettings({ ...DEFAULTS, accentColor: '#2563eb' })
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await page.goto('/')
+    await expect(page.locator('html')).toHaveClass(/(^| )dark( |$)/)
+    // Wert von --primary im dunklen Design aus globals.css
+    await expect
+      .poll(() => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--primary').trim()))
+      .toBe('220 10% 94%')
+  })
+
   test('eine ungültige Farbe wird abgelehnt', async ({ request }) => {
     const response = await request.post('/api/globals/settings', { data: { accentColor: 'rot' } })
     expect(response.status()).toBe(400)

@@ -66,7 +66,9 @@ export function buildThemeCss(theme: {
 }): string {
   const parts: string[] = []
 
-  const light = accentRule(':root', theme.accentColor, themeDefaults.accentColor)
+  // Abweichung vom Original: `.dark` steht auf demselben Element und ist gleich spezifisch wie `:root`, die helle Regel
+  // würde sonst auch im dunklen Design gelten. `:where` lässt die Spezifität gleich, eigenes CSS gewinnt weiterhin.
+  const light = accentRule(':root:where(:not(.dark))', theme.accentColor, themeDefaults.accentColor)
   const dark = accentRule('.dark', theme.accentColorDark, themeDefaults.accentColorDark)
   if (light) parts.push(light)
   if (dark) parts.push(dark)

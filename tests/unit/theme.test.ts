@@ -28,7 +28,7 @@ test('erzeugt ohne Einstellungen kein CSS', () => {
 })
 
 test('setzt die Variablen der Akzentfarbe', () => {
-  assert.ok(buildThemeCss({ accentColor: '#2563eb' }).includes(':root{--primary:221 83% 53%'))
+  assert.ok(buildThemeCss({ accentColor: '#2563eb' }).includes(':root:where(:not(.dark)){--primary:221 83% 53%'))
   assert.match(buildThemeCss({ accentColorDark: '#60a5fa' }), /^\.dark\{--primary:213 94% 68%/)
 })
 

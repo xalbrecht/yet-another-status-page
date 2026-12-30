@@ -1468,6 +1468,18 @@ export interface Setting {
    */
   logoDark?: (number | null) | Media;
   /**
+   * Color of links and buttons in light mode.
+   */
+  accentColor: string;
+  /**
+   * Color of links and buttons in dark mode.
+   */
+  accentColorDark: string;
+  /**
+   * Added to every public page after the built-in styles. Colors are CSS variables, e.g. :root { --status-operational: 160 84% 39%; }
+   */
+  customCss?: string | null;
+  /**
    * The legend explains the levels of a disruption. "Card below the banner" shows all levels with their explanation. "Names visible, explanation collapsible" needs little space and opens the explanation with a button. "Box in the right column" only exists on the start page with a situation overview. Everywhere else the card is shown.
    */
   legendPlacement?: ('card' | 'compact' | 'side') | null;
@@ -1812,6 +1824,9 @@ export interface SettingsSelect<T extends boolean = true> {
   favicon?: T;
   logoLight?: T;
   logoDark?: T;
+  accentColor?: T;
+  accentColorDark?: T;
+  customCss?: T;
   legendPlacement?: T;
   legendOnHome?: T;
   legendOnIncident?: T;
